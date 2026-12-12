@@ -1,0 +1,139 @@
+{
+  "arch": "whisper",
+  "mode": "stock",
+  "target": "openai/whisper-large-v3-turbo",
+  "batch_size": 32,
+  "clarity_tau": null,
+  "clean_dev10": {
+    "1_1": {
+      "dev_public_7_avg": 10.117,
+      "dev_public_10_avg": 7.918,
+      "rtfx_1xh100": 251.2,
+      "per_dataset": {
+        "ami_cleaned": 15.03,
+        "earnings22_cleaned_aa_chunked": 15.3,
+        "gigaspeech_cleaned": 7.71,
+        "spgispeech": 2.81,
+        "urgent2024": 14.05,
+        "monsoon_en_in": 8.38,
+        "voxpopuli_cleaned_aa": 7.54,
+        "urgent2024_clean": 3.33,
+        "librispeech_test_clean": 1.52,
+        "librispeech_test_other": 3.51
+      }
+    }
+  },
+  "openasr_public_76443": {
+    "1_1": {
+      "loops": 1,
+      "per_dataset": {
+        "ami_cleaned": {
+          "wer": 13.67,
+          "ins": 1730,
+          "del": 6423,
+          "sub": 3104,
+          "audio_length": 28727.59,
+          "inference_time": 244.3309,
+          "single_h100_rtfx": 117.6,
+          "num_utts": 7715
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 8.0,
+          "ins": 135,
+          "del": 545,
+          "sub": 552,
+          "audio_length": 6900.938,
+          "inference_time": 13.0351,
+          "single_h100_rtfx": 529.4,
+          "num_utts": 341
+        },
+        "gigaspeech_cleaned": {
+          "wer": 8.46,
+          "ins": 7286,
+          "del": 10350,
+          "sub": 15953,
+          "audio_length": 126515.196,
+          "inference_time": 614.5601,
+          "single_h100_rtfx": 205.9,
+          "num_utts": 18757
+        },
+        "spgispeech": {
+          "wer": 2.69,
+          "ins": 7074,
+          "del": 7685,
+          "sub": 11286,
+          "audio_length": 360007.5,
+          "inference_time": 1305.8049,
+          "single_h100_rtfx": 275.7,
+          "num_utts": 39341
+        },
+        "urgent2024": {
+          "wer": 13.73,
+          "ins": 312,
+          "del": 1175,
+          "sub": 1059,
+          "audio_length": 6928.642,
+          "inference_time": 22.0649,
+          "single_h100_rtfx": 314.0,
+          "num_utts": 1000
+        },
+        "urgent2024_clean": {
+          "wer": 5.84,
+          "ins": 230,
+          "del": 459,
+          "sub": 394,
+          "audio_length": 6928.642,
+          "inference_time": 21.9104,
+          "single_h100_rtfx": 316.2,
+          "num_utts": 1000
+        },
+        "monsoon_en_in": {
+          "wer": 4.8,
+          "ins": 446,
+          "del": 991,
+          "sub": 909,
+          "audio_length": 20247.607,
+          "inference_time": 46.4619,
+          "single_h100_rtfx": 435.8,
+          "num_utts": 2102
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 6.86,
+          "ins": 97,
+          "del": 907,
+          "sub": 216,
+          "audio_length": 7122.378,
+          "inference_time": 15.2065,
+          "single_h100_rtfx": 468.4,
+          "num_utts": 628
+        },
+        "librispeech_test_clean": {
+          "wer": 1.68,
+          "ins": 106,
+          "del": 129,
+          "sub": 657,
+          "audio_length": 19452.481,
+          "inference_time": 59.2713,
+          "single_h100_rtfx": 328.2,
+          "num_utts": 2620
+        },
+        "librispeech_test_other": {
+          "wer": 3.65,
+          "ins": 194,
+          "del": 253,
+          "sub": 1480,
+          "audio_length": 19229.57,
+          "inference_time": 64.0648,
+          "single_h100_rtfx": 300.2,
+          "num_utts": 2939
+        }
+      },
+      "active_params": 808878080,
+      "public_7_avg": 8.316,
+      "shortform_8_avg": 8.006,
+      "public_10_avg": 6.938,
+      "public_7_pooled_rtfx": 246.1,
+      "public_10_pooled_rtfx": 250.2
+    }
+  }
+}

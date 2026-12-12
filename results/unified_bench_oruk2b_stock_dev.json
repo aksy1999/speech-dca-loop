@@ -1,0 +1,26 @@
+{
+  "arch": "qwen_asr",
+  "mode": "stock",
+  "target": "oruk/oruk-fourier-2b",
+  "batch_size": 48,
+  "clarity_tau": null,
+  "clean_dev10": {
+    "1_1": {
+      "dev_public_7_avg": 6.466,
+      "dev_public_10_avg": 5.165,
+      "rtfx_1xh100": 279.8,
+      "per_dataset": {
+        "ami_cleaned": 7.17,
+        "earnings22_cleaned_aa_chunked": 9.95,
+        "gigaspeech_cleaned": 5.87,
+        "spgispeech": 1.82,
+        "urgent2024": 8.36,
+        "monsoon_en_in": 8.55,
+        "voxpopuli_cleaned_aa": 3.54,
+        "urgent2024_clean": 2.49,
+        "librispeech_test_clean": 1.19,
+        "librispeech_test_other": 2.71
+      }
+    }
+  }
+}

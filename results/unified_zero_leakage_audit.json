@@ -1,0 +1,121 @@
+{
+  "status": "PASS_ZERO_LEAKAGE_VERIFIED",
+  "wall_time_sec": 1159.83,
+  "official_eval_suite": {
+    "total_utterances": 76443,
+    "total_hours": 167.24,
+    "public_7_keys": [
+      "ami_cleaned",
+      "earnings22_cleaned_aa_chunked",
+      "gigaspeech_cleaned",
+      "spgispeech",
+      "urgent2024",
+      "monsoon_en_in",
+      "voxpopuli_cleaned_aa"
+    ],
+    "public_10_keys": [
+      "ami_cleaned",
+      "earnings22_cleaned_aa_chunked",
+      "gigaspeech_cleaned",
+      "spgispeech",
+      "urgent2024",
+      "monsoon_en_in",
+      "voxpopuli_cleaned_aa",
+      "urgent2024_clean",
+      "librispeech_test_clean",
+      "librispeech_test_other"
+    ],
+    "utterances_per_split": {
+      "ami_cleaned": 7715,
+      "earnings22_cleaned_aa_chunked": 341,
+      "gigaspeech_cleaned": 18757,
+      "spgispeech": 39341,
+      "urgent2024": 1000,
+      "urgent2024_clean": 1000,
+      "monsoon_en_in": 2102,
+      "voxpopuli_cleaned_aa": 628,
+      "librispeech_test_clean": 2620,
+      "librispeech_test_other": 2939
+    },
+    "hours_per_split": {
+      "ami_cleaned": 7.98,
+      "earnings22_cleaned_aa_chunked": 1.917,
+      "gigaspeech_cleaned": 35.143,
+      "spgispeech": 100.002,
+      "urgent2024": 1.925,
+      "urgent2024_clean": 1.925,
+      "monsoon_en_in": 5.624,
+      "voxpopuli_cleaned_aa": 1.978,
+      "librispeech_test_clean": 5.403,
+      "librispeech_test_other": 5.342
+    }
+  },
+  "faithful_dev10_clean": {
+    "path": "checkpoints/openasr_faithful_dev10_clean.pt",
+    "total_utterances": 5453,
+    "utterances_per_split": {
+      "ami_cleaned": 600,
+      "earnings22_cleaned_aa_chunked": 340,
+      "gigaspeech_cleaned": 700,
+      "spgispeech": 800,
+      "urgent2024": 406,
+      "monsoon_en_in": 600,
+      "voxpopuli_cleaned_aa": 500,
+      "urgent2024_clean": 407,
+      "librispeech_test_clean": 550,
+      "librispeech_test_other": 550
+    },
+    "eval_waveform_sha1_collisions": 0,
+    "reserved_blacklisted_train_shards": [
+      "train-00010-of-00011-b36976c446bc2ee8.parquet",
+      "train-00023-of-00215.parquet"
+    ]
+  },
+  "training_corpora": {
+    "unified_verified_v10_ws3": {
+      "num_shards": 3,
+      "verified_utterances": 125989,
+      "verified_hours": 245.46,
+      "eval_collisions_after_firewall": 0,
+      "dev_collisions_after_firewall": 0,
+      "initial_eval_collisions_detected_and_purged": 2,
+      "initial_dev_collisions_detected_and_purged": 0,
+      "domain_distribution": {
+        "accented_en": 631,
+        "ami": 16898,
+        "ami_sdm_farfield": 6760,
+        "earnings22": 10552,
+        "giga": 41439,
+        "libri": 10185,
+        "nptel_en_in": 3707,
+        "peoples": 1773,
+        "spgi": 27014,
+        "tedlium": 1397,
+        "vox": 5633
+      }
+    },
+    "v3_merged_144k_ws4": {
+      "num_shards": 4,
+      "verified_utterances": 144000,
+      "verified_hours": 317.02,
+      "eval_collisions_after_firewall": 0,
+      "dev_collisions_after_firewall": 0,
+      "initial_eval_collisions_detected_and_purged": 0,
+      "initial_dev_collisions_detected_and_purged": 0,
+      "domain_distribution": {
+        "accented_en": 4819,
+        "ami": 18837,
+        "ami_sdm_farfield": 12109,
+        "earnings22": 21372,
+        "giga": 23656,
+        "libri": 9031,
+        "nptel_en_in": 14554,
+        "peoples": 788,
+        "peoples_speech": 6123,
+        "spgi": 17298,
+        "tedlium": 2138,
+        "vox": 13275
+      }
+    }
+  }
+}

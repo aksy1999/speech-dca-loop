@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+hf_cache/
+data_cache/
+checkpoints/*.pt
+checkpoints/*.safetensors
+paper/figures/*.png
+.DS_Store

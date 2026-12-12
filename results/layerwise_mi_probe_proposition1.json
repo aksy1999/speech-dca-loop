@@ -1,0 +1,256 @@
+{
+  "num_probe_utterances": 360,
+  "whisper_turbo": {
+    "model": "openai/whisper-large-v3-turbo",
+    "n_layers": 32,
+    "frames": 121309,
+    "curves": [
+      {
+        "layer": 1,
+        "depth_frac": 0.0312,
+        "stock_acoustic_mi_bits": 11.9423,
+        "cdr_dca_acoustic_mi_bits": 10.7077,
+        "stock_lexical_mi_bits": 0.0101,
+        "cdr_dca_lexical_mi_bits": 0.0115
+      },
+      {
+        "layer": 3,
+        "depth_frac": 0.0938,
+        "stock_acoustic_mi_bits": 10.4562,
+        "cdr_dca_acoustic_mi_bits": 9.6033,
+        "stock_lexical_mi_bits": 0.0151,
+        "cdr_dca_lexical_mi_bits": 0.0176
+      },
+      {
+        "layer": 5,
+        "depth_frac": 0.1562,
+        "stock_acoustic_mi_bits": 9.2143,
+        "cdr_dca_acoustic_mi_bits": 11.3585,
+        "stock_lexical_mi_bits": 0.0152,
+        "cdr_dca_lexical_mi_bits": 0.0095
+      },
+      {
+        "layer": 9,
+        "depth_frac": 0.2812,
+        "stock_acoustic_mi_bits": 7.1933,
+        "cdr_dca_acoustic_mi_bits": 11.1675,
+        "stock_lexical_mi_bits": 0.0158,
+        "cdr_dca_lexical_mi_bits": 0.0096
+      },
+      {
+        "layer": 13,
+        "depth_frac": 0.4062,
+        "stock_acoustic_mi_bits": 6.0554,
+        "cdr_dca_acoustic_mi_bits": 10.9461,
+        "stock_lexical_mi_bits": 0.0245,
+        "cdr_dca_lexical_mi_bits": 0.0131
+      },
+      {
+        "layer": 17,
+        "depth_frac": 0.5312,
+        "stock_acoustic_mi_bits": 4.5736,
+        "cdr_dca_acoustic_mi_bits": 10.6068,
+        "stock_lexical_mi_bits": 0.0313,
+        "cdr_dca_lexical_mi_bits": 0.0168
+      },
+      {
+        "layer": 21,
+        "depth_frac": 0.6562,
+        "stock_acoustic_mi_bits": 3.2519,
+        "cdr_dca_acoustic_mi_bits": 10.404,
+        "stock_lexical_mi_bits": 0.0448,
+        "cdr_dca_lexical_mi_bits": 0.0248
+      },
+      {
+        "layer": 25,
+        "depth_frac": 0.7812,
+        "stock_acoustic_mi_bits": 2.3711,
+        "cdr_dca_acoustic_mi_bits": 10.1928,
+        "stock_lexical_mi_bits": 0.0597,
+        "cdr_dca_lexical_mi_bits": 0.0332
+      },
+      {
+        "layer": 29,
+        "depth_frac": 0.9062,
+        "stock_acoustic_mi_bits": 2.1092,
+        "cdr_dca_acoustic_mi_bits": 9.8991,
+        "stock_lexical_mi_bits": 0.0593,
+        "cdr_dca_lexical_mi_bits": 0.0354
+      },
+      {
+        "layer": 32,
+        "depth_frac": 1.0,
+        "stock_acoustic_mi_bits": 1.4996,
+        "cdr_dca_acoustic_mi_bits": 6.4566,
+        "stock_lexical_mi_bits": 0.061,
+        "cdr_dca_lexical_mi_bits": 0.0563
+      }
+    ]
+  },
+  "parakeet_0p6b": {
+    "model": "nvidia/parakeet-tdt-0.6b-v3",
+    "n_layers": 24,
+    "frames": 30444,
+    "curves": [
+      {
+        "layer": 1,
+        "depth_frac": 0.0417,
+        "stock_acoustic_mi_bits": 4.7764,
+        "cdr_dca_acoustic_mi_bits": 4.6009,
+        "stock_lexical_mi_bits": 0.0177,
+        "cdr_dca_lexical_mi_bits": 0.0254
+      },
+      {
+        "layer": 3,
+        "depth_frac": 0.125,
+        "stock_acoustic_mi_bits": 3.6188,
+        "cdr_dca_acoustic_mi_bits": 3.5638,
+        "stock_lexical_mi_bits": 0.0143,
+        "cdr_dca_lexical_mi_bits": 0.0295
+      },
+      {
+        "layer": 6,
+        "depth_frac": 0.25,
+        "stock_acoustic_mi_bits": 2.6437,
+        "cdr_dca_acoustic_mi_bits": 3.8442,
+        "stock_lexical_mi_bits": 0.0237,
+        "cdr_dca_lexical_mi_bits": 0.0207
+      },
+      {
+        "layer": 9,
+        "depth_frac": 0.375,
+        "stock_acoustic_mi_bits": 1.6839,
+        "cdr_dca_acoustic_mi_bits": 3.8147,
+        "stock_lexical_mi_bits": 0.0508,
+        "cdr_dca_lexical_mi_bits": 0.0236
+      },
+      {
+        "layer": 12,
+        "depth_frac": 0.5,
+        "stock_acoustic_mi_bits": 1.327,
+        "cdr_dca_acoustic_mi_bits": 3.8046,
+        "stock_lexical_mi_bits": 0.0631,
+        "cdr_dca_lexical_mi_bits": 0.0241
+      },
+      {
+        "layer": 15,
+        "depth_frac": 0.625,
+        "stock_acoustic_mi_bits": 0.9899,
+        "cdr_dca_acoustic_mi_bits": 3.816,
+        "stock_lexical_mi_bits": 0.053,
+        "cdr_dca_lexical_mi_bits": 0.0231
+      },
+      {
+        "layer": 18,
+        "depth_frac": 0.75,
+        "stock_acoustic_mi_bits": 0.9866,
+        "cdr_dca_acoustic_mi_bits": 3.8114,
+        "stock_lexical_mi_bits": 0.0721,
+        "cdr_dca_lexical_mi_bits": 0.0267
+      },
+      {
+        "layer": 21,
+        "depth_frac": 0.875,
+        "stock_acoustic_mi_bits": 0.4866,
+        "cdr_dca_acoustic_mi_bits": 3.827,
+        "stock_lexical_mi_bits": 0.0763,
+        "cdr_dca_lexical_mi_bits": 0.0251
+      },
+      {
+        "layer": 24,
+        "depth_frac": 1.0,
+        "stock_acoustic_mi_bits": 0.1173,
+        "cdr_dca_acoustic_mi_bits": 3.819,
+        "stock_lexical_mi_bits": 0.0736,
+        "cdr_dca_lexical_mi_bits": 0.0179
+      }
+    ]
+  },
+  "cohere_2p0": {
+    "model": "CohereLabs/cohere-transcribe-2.0",
+    "n_layers": 48,
+    "frames": 30444,
+    "curves": [
+      {
+        "layer": 1,
+        "depth_frac": 0.0208,
+        "stock_acoustic_mi_bits": 5.0117,
+        "cdr_dca_acoustic_mi_bits": 4.8831,
+        "stock_lexical_mi_bits": 0.0086,
+        "cdr_dca_lexical_mi_bits": 0.0206
+      },
+      {
+        "layer": 4,
+        "depth_frac": 0.0833,
+        "stock_acoustic_mi_bits": 3.559,
+        "cdr_dca_acoustic_mi_bits": 2.9276,
+        "stock_lexical_mi_bits": 0.026,
+        "cdr_dca_lexical_mi_bits": 0.024
+      },
+      {
+        "layer": 8,
+        "depth_frac": 0.1667,
+        "stock_acoustic_mi_bits": 2.2916,
+        "cdr_dca_acoustic_mi_bits": 2.1614,
+        "stock_lexical_mi_bits": 0.0568,
+        "cdr_dca_lexical_mi_bits": 0.0417
+      },
+      {
+        "layer": 12,
+        "depth_frac": 0.25,
+        "stock_acoustic_mi_bits": 1.6352,
+        "cdr_dca_acoustic_mi_bits": 1.8537,
+        "stock_lexical_mi_bits": 0.065,
+        "cdr_dca_lexical_mi_bits": 0.0392
+      },
+      {
+        "layer": 18,
+        "depth_frac": 0.375,
+        "stock_acoustic_mi_bits": 0.8508,
+        "cdr_dca_acoustic_mi_bits": 1.6444,
+        "stock_lexical_mi_bits": 0.0593,
+        "cdr_dca_lexical_mi_bits": 0.0334
+      },
+      {
+        "layer": 24,
+        "depth_frac": 0.5,
+        "stock_acoustic_mi_bits": 0.5558,
+        "cdr_dca_acoustic_mi_bits": 1.4579,
+        "stock_lexical_mi_bits": 0.05,
+        "cdr_dca_lexical_mi_bits": 0.0333
+      },
+      {
+        "layer": 30,
+        "depth_frac": 0.625,
+        "stock_acoustic_mi_bits": 0.5308,
+        "cdr_dca_acoustic_mi_bits": 1.2627,
+        "stock_lexical_mi_bits": 0.0463,
+        "cdr_dca_lexical_mi_bits": 0.0336
+      },
+      {
+        "layer": 36,
+        "depth_frac": 0.75,
+        "stock_acoustic_mi_bits": 0.554,
+        "cdr_dca_acoustic_mi_bits": 1.0722,
+        "stock_lexical_mi_bits": 0.0545,
+        "cdr_dca_lexical_mi_bits": 0.0352
+      },
+      {
+        "layer": 42,
+        "depth_frac": 0.875,
+        "stock_acoustic_mi_bits": 0.4043,
+        "cdr_dca_acoustic_mi_bits": 1.0113,
+        "stock_lexical_mi_bits": 0.0721,
+        "cdr_dca_lexical_mi_bits": 0.0461
+      },
+      {
+        "layer": 48,
+        "depth_frac": 1.0,
+        "stock_acoustic_mi_bits": 0.1366,
+        "cdr_dca_acoustic_mi_bits": 2.3607,
+        "stock_lexical_mi_bits": 0.0447,
+        "cdr_dca_lexical_mi_bits": 0.0413
+      }
+    ]
+  }
+}

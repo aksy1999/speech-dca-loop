@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speech-dca-loop"
+version = "1.0.0"
+description = "Improving Speech Recognition with Deep Cross-Layer Attention (DCA) and Uncertainty-Gated Encoder Looping"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+
+[tool.setuptools.packages.find]
+include = ["paper_release*", "normalizer*"]

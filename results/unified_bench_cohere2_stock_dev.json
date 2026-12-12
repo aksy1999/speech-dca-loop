@@ -1,0 +1,26 @@
+{
+  "arch": "cohere",
+  "mode": "stock",
+  "target": "CohereLabs/cohere-transcribe-2.0",
+  "batch_size": 64,
+  "clarity_tau": null,
+  "clean_dev10": {
+    "1_1": {
+      "dev_public_7_avg": 5.831,
+      "dev_public_10_avg": 4.572,
+      "rtfx_1xh100": 338.2,
+      "per_dataset": {
+        "ami_cleaned": 5.83,
+        "earnings22_cleaned_aa_chunked": 9.07,
+        "gigaspeech_cleaned": 5.99,
+        "spgispeech": 3.25,
+        "urgent2024": 6.37,
+        "monsoon_en_in": 7.04,
+        "voxpopuli_cleaned_aa": 3.27,
+        "urgent2024_clean": 2.05,
+        "librispeech_test_clean": 1.06,
+        "librispeech_test_other": 1.79
+      }
+    }
+  }
+}

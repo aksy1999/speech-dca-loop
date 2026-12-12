@@ -1,0 +1,49 @@
+{
+  "arch": "parakeet_tdt",
+  "base_model_id": "nvidia/parakeet-tdt-0.6b-v3",
+  "model_slug": "parakeet_0p6b_abl2",
+  "modes": {
+    "cdr_dca_only": {
+      "checkpoint": "checkpoints/best_v3_parakeet_0p6b_abl2_cdr_dca_only.pt",
+      "faithful_dev10": {
+        "step_0": {
+          "dev_public_7_avg": 8.571,
+          "dev_public_10_avg": 6.853,
+          "rtfx_1xh100": 2072.8,
+          "per_dataset": {
+            "ami_cleaned": 9.06,
+            "earnings22_cleaned_aa_chunked": 13.64,
+            "gigaspeech_cleaned": 7.05,
+            "spgispeech": 3.54,
+            "urgent2024": 11.64,
+            "monsoon_en_in": 11.44,
+            "voxpopuli_cleaned_aa": 3.63,
+            "urgent2024_clean": 3.72,
+            "librispeech_test_clean": 1.68,
+            "librispeech_test_other": 3.13
+          }
+        },
+        "best_step": 300,
+        "best_dev": {
+          "loop_1": {
+            "dev_public_7_avg": 7.6,
+            "dev_public_10_avg": 6.115,
+            "rtfx_1xh100": 2417.8,
+            "per_dataset": {
+              "ami_cleaned": 8.58,
+              "earnings22_cleaned_aa_chunked": 11.44,
+              "gigaspeech_cleaned": 6.8,
+              "spgispeech": 2.96,
+              "urgent2024": 11.43,
+              "monsoon_en_in": 8.44,
+              "voxpopuli_cleaned_aa": 3.55,
+              "urgent2024_clean": 3.49,
+              "librispeech_test_clean": 1.46,
+              "librispeech_test_other": 3.0
+            }
+          }
+        }
+      }
+    }
+  }
+}
