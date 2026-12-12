@@ -144,11 +144,11 @@ def check_4_all_8_models_floor_and_robustness() -> None:
 
 
 def check_5_regenerate_figures_and_tables() -> None:
-    from paper_release.generate_tables_and_figures import main as gen_main
+    from paper_release.generate_tables_and_figures import FIG_DIR, TAB_DIR, main as gen_main
 
     gen_main()
-    fig_dir = ROOT / "paper" / "figures"
-    tab_dir = ROOT / "paper" / "tables"
+    fig_dir = FIG_DIR
+    tab_dir = TAB_DIR
     for fn in (
         "fig1_unified_architecture.pdf",
         "fig2_dca_loop_zoom.pdf",

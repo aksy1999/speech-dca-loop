@@ -26,7 +26,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "results"
-PAPER_DIR = ROOT / "paper"
+PAPER_DIR = (ROOT.parent / "paper") if (ROOT.name == "code" and (ROOT.parent / "paper").exists()) else (ROOT / "paper")
 FIG_DIR = PAPER_DIR / "figures"
 TAB_DIR = PAPER_DIR / "tables"
 
