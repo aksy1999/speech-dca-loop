@@ -35,7 +35,7 @@ for p in (ROOT, ROOT / "pydeps", ROOT):
 
 from normalizer import EnglishTextNormalizer
 from paper_release.utils.hub_datasets import ALL_10_TEST_SPECS, load_full_test_split
-from paper_release.eval.build_openasr_faithful_dev import (
+from paper_release.utils.text_manifold import (
     DEV_PUBLIC_7_KEYS,
     DEV_PUBLIC_10_KEYS,
     RESERVED_DEV_SHARD_BASENAMES,

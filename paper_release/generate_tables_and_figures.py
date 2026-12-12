@@ -17,11 +17,20 @@ import math
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.patches as mpatches
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+    HAS_MPL = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    mpatches = None
+    FancyArrowPatch = None
+    FancyBboxPatch = None
+    HAS_MPL = False
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,21 +39,22 @@ PAPER_DIR = (ROOT.parent / "paper") if (ROOT.name == "code" and (ROOT.parent / "
 FIG_DIR = PAPER_DIR / "figures"
 TAB_DIR = PAPER_DIR / "tables"
 
-plt.rcParams.update(
-    {
-        "font.family": "sans-serif",
-        "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
-        "mathtext.fontset": "dejavusans",
-        "axes.labelsize": 8.8,
-        "axes.titlesize": 9.2,
-        "xtick.labelsize": 8.0,
-        "ytick.labelsize": 8.0,
-        "legend.fontsize": 7.8,
-        "axes.linewidth": 0.75,
-        "pdf.fonttype": 42,
-        "ps.fonttype": 42,
-    }
-)
+if HAS_MPL:
+    plt.rcParams.update(
+        {
+            "font.family": "sans-serif",
+            "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
+            "mathtext.fontset": "dejavusans",
+            "axes.labelsize": 8.8,
+            "axes.titlesize": 9.2,
+            "xtick.labelsize": 8.0,
+            "ytick.labelsize": 8.0,
+            "legend.fontsize": 7.8,
+            "axes.linewidth": 0.75,
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+        }
+    )
 
 DATASET_ROWS: List[Tuple[str, str, bool]] = [
     ("ami_cleaned", "AMI Meeting", True),
@@ -1149,12 +1159,13 @@ def main() -> None:
             f"Pub-10: {b['pub10_3dp']:.3f}% -> {o['pub10_3dp']:.3f}% | RTFx: {b['rtfx']:.1f}x -> {o['rtfx']:.1f}x | INVARIANT={inv_ok}"
         )
 
-    draw_fig1_unified_architecture(FIG_DIR / "fig1_unified_architecture.pdf")
-    draw_fig2_dca_loop_zoom(FIG_DIR / "fig2_dca_loop_zoom.pdf")
-    draw_fig2_layerwise_mi_decay(FIG_DIR / "fig2_layerwise_mi_decay.pdf")
-    draw_fig3_base_vs_ours_and_pareto(models, FIG_DIR / "fig3_base_vs_ours_and_pareto.pdf")
-    if (RESULTS_DIR / "clean_gt_and_treble10_robustness.json").exists():
-        draw_fig5_robustness_bars(FIG_DIR / "fig5_robustness_bars.pdf")
+    if HAS_MPL:
+        draw_fig1_unified_architecture(FIG_DIR / "fig1_unified_architecture.pdf")
+        draw_fig2_dca_loop_zoom(FIG_DIR / "fig2_dca_loop_zoom.pdf")
+        draw_fig2_layerwise_mi_decay(FIG_DIR / "fig2_layerwise_mi_decay.pdf")
+        draw_fig3_base_vs_ours_and_pareto(models, FIG_DIR / "fig3_base_vs_ours_and_pareto.pdf")
+        if (RESULTS_DIR / "clean_gt_and_treble10_robustness.json").exists():
+            draw_fig5_robustness_bars(FIG_DIR / "fig5_robustness_bars.pdf")
     write_latex_tables(models)
     print(f"Generated zero-overlap vector PDFs in {FIG_DIR} and LaTeX tables in {TAB_DIR}!")
 

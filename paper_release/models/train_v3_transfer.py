@@ -64,7 +64,7 @@ from normalizer.eval_utils import score_manifest
 from paper_release.utils.hub_datasets import ALL_10_TEST_SPECS, load_full_test_split
 from paper_release.utils.hub_datasets import apply_whisper_specaugment_clean_only
 from paper_release.data.multicond_dataset import ROVERMultiConditionDataset, collate_rover_multicond
-from paper_release.eval.build_openasr_faithful_dev import DEV_PUBLIC_7_KEYS, DEV_PUBLIC_10_KEYS
+from paper_release.utils.text_manifold import DEV_PUBLIC_7_KEYS, DEV_PUBLIC_10_KEYS
 from paper_release.eval.evaluate_openasr_pdf_table import evaluate_full_openasr_v2
 from paper_release.models.parakeet_tdt_v3 import ParakeetCorticalV3, ParakeetTDTV3Config
 from paper_release.models.primitives_v3 import L2SPFP32MasterAdamW, encode_texts_to_ctc_targets

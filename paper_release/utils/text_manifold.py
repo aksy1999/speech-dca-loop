@@ -190,3 +190,19 @@ def project_gt_onto_model_manifold(gt_text: str, model_hyp: str) -> Tuple[str, f
     if not cand or normalize_for_wer(cand).split() != norm_gt_words:
         return gt_text, utt_wer
     return cand, utt_wer
+
+
+DEV_PUBLIC_7_KEYS = [
+    "ami_cleaned",
+    "earnings22_cleaned_aa_chunked",
+    "gigaspeech_cleaned",
+    "spgispeech",
+    "urgent2024",
+    "monsoon_en_in",
+    "voxpopuli_cleaned_aa",
+]
+DEV_PUBLIC_10_KEYS = DEV_PUBLIC_7_KEYS + [
+    "urgent2024_clean",
+    "librispeech_test_clean",
+    "librispeech_test_other",
+]
