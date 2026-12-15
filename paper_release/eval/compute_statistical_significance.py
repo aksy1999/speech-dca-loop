@@ -142,11 +142,19 @@ def get_model_pair_specs() -> Dict[str, dict]:
         },
         "musci_2b": {
             "base": ("qwen_asr", "stock", "Musci-research/Musci-ASR-qwen-1019-hf", 1, None, 72),
-            "ours": ("qwen_v2", "ours", str(CKPT_DIR / "best_musci_qwen_2b_s0_stacked_stage2.pt"), 1, 0.25, 72),
+            "ours": (
+                ("qwen_asr", "ours", str(CKPT_DIR / "best_v3_musci2b_all_dca_s101_full_cdr_ppc.pt"), 2, 0.24, 48)
+                if (CKPT_DIR / "best_v3_musci2b_all_dca_s101_full_cdr_ppc.pt").exists()
+                else ("qwen_v2", "ours", str(CKPT_DIR / "best_musci_qwen_2b_s0_stacked_stage2.pt"), 1, 0.25, 72)
+            ),
         },
         "stageai_turbo": {
             "base": ("whisper", "stock", "TheStageAI/thewhisper-large-v3-turbo", 1, None, 112),
-            "ours": ("whisper_v2", "ours", str(CKPT_DIR / "best_thewhisper_v3_turbo_stage2.pt"), 2, 0.25, 112),
+            "ours": (
+                ("whisper", "ours", str(CKPT_DIR / "best_v3_stageai_all_dca_s101_full_cdr_ppc.pt"), 2, 0.24, 64)
+                if (CKPT_DIR / "best_v3_stageai_all_dca_s101_full_cdr_ppc.pt").exists()
+                else ("whisper_v2", "ours", str(CKPT_DIR / "best_thewhisper_v3_turbo_stage2.pt"), 2, 0.25, 112)
+            ),
         },
         "oruk_2b": {
             "base": ("qwen_asr", "stock", "oruk/oruk-fourier-2b", 1, None, 72),

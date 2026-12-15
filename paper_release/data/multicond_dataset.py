@@ -87,7 +87,7 @@ def _mulaw_codec_quantize(x: np.ndarray, mu: float = 255.0) -> np.ndarray:
 
 def _extract_clean_wav(rec: dict) -> np.ndarray:
     if "pcm16" in rec:
-        return rec["pcm16"].astype(np.float32) / 32768.0
+        return np.array(rec["pcm16"], dtype=np.float32, copy=True) * (1.0 / 32768.0)
     w, _ = sf.read(io.BytesIO(rec["flac_bytes"]), dtype="float32")
     return w.mean(axis=1).astype(np.float32) if w.ndim > 1 else w.astype(np.float32)
 

@@ -620,3 +620,59 @@ def encode_texts_to_ctc_targets(
         all_t.extend(mapped)
         lens.append(len(mapped))
     return torch.tensor(all_t, dtype=torch.long), torch.tensor(lens, dtype=torch.long)
+
+
+def detect_degenerate_ngram_loop_gpu(gen_tokens: List[torch.Tensor]) -> torch.Tensor:
+    """Detects degenerate greedy repetition loops across all periods P in {1..12} on GPU.
+
+    Requires R >= 8 consecutive repeats for short periods P in {1..4} (never cutting natural
+    emphatic backchannels like 'yeah, yeah, yeah, yeah, yeah') and R >= 4 consecutive repeats
+    for clause periods P in {5..12} (never cutting conversational repeats).
+    """
+    n_tok = len(gen_tokens)
+    bsz = gen_tokens[-1].size(0)
+    dev = gen_tokens[-1].device
+    if n_tok < 20:
+        return torch.zeros((bsz,), dtype=torch.bool, device=dev)
+    w = min(n_tok, 48)
+    tail = torch.stack(gen_tokens[-w:], dim=1)
+    looped = torch.zeros((bsz,), dtype=torch.bool, device=dev)
+    for p in range(1, 13):
+        req_r = 8 if p <= 4 else 4
+        span = req_r * p
+        if span <= w:
+            looped = looped | (tail[:, w - span : w - p] == tail[:, w - span + p : w]).all(dim=1)
+    return looped
+
+
+def trim_degenerate_ngram_tails(
+    tok_mat: torch.Tensor, stop_ids: Tuple[int, ...]
+) -> List[List[int]]:
+    """Strips trailing stop tokens and collapses any degenerate terminal n-gram loop back to one copy."""
+    stop_set = set(int(s) for s in stop_ids)
+    cleaned: List[List[int]] = []
+    for row in tok_mat.tolist():
+        seq: List[int] = []
+        for tid in row:
+            if tid in stop_set:
+                break
+            seq.append(tid)
+        changed = True
+        while changed and len(seq) >= 8:
+            changed = False
+            max_p = min(16, len(seq) // 4)
+            for p in range(1, max_p + 1):
+                req_r = 8 if p <= 4 else 4
+                if len(seq) < req_r * p:
+                    continue
+                unit = seq[-p:]
+                reps = 1
+                while len(seq) >= (reps + 1) * p and seq[-(reps + 1) * p : -reps * p] == unit:
+                    reps += 1
+                if reps >= req_r:
+                    seq = seq[: len(seq) - (reps - 1) * p]
+                    changed = True
+                    break
+        cleaned.append(seq)
+    return cleaned
+

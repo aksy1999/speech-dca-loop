@@ -35,8 +35,10 @@ from .primitives_v3 import (
     build_english_ctc_token_map,
     compute_spectro_temporal_differentials,
     deltas_from_refs,
+    detect_degenerate_ngram_loop_gpu,
     select_tele_refs,
     split_long_waveform_at_energy_valleys,
+    trim_degenerate_ngram_tails,
 )
 
 
@@ -80,6 +82,7 @@ class WhisperV3Config:
         max_dec_loops: int = 2,
         clarity_gate_tau: float = 0.24,
         enable_v4_wpe: bool = False,
+        all_layer_dca: bool = False,
         cache_dir: Optional[str] = None,
         hf_token: Optional[str] = None,
     ) -> "WhisperV3Config":
@@ -88,8 +91,11 @@ class WhisperV3Config:
         n_dec = int(wcfg.decoder_layers)
         d_mod = int(wcfg.d_model)
         n_hd = int(wcfg.encoder_attention_heads)
-        step = max(2, n_enc // 8)
-        miles = tuple(sorted(set(list(range(step - 1, n_enc, step)) + [n_enc - 1])))
+        if all_layer_dca:
+            miles = tuple(range(1, n_enc))
+        else:
+            step = max(2, n_enc // 8)
+            miles = tuple(sorted(set(list(range(step - 1, n_enc, step)) + [n_enc - 1])))
         if ablation_mode in ("data_only", "cdr_dca_only"):
             max_enc_loops = 1
             max_dec_loops = 1
@@ -106,7 +112,7 @@ class WhisperV3Config:
             num_mel_bins=int(getattr(wcfg, "num_mel_bins", 128)),
             enc_milestones=miles,
             enc_apex_layers=min(6, n_enc // 2),
-            base_enc_lora_layers=min(8, n_enc),
+            base_enc_lora_layers=n_enc if all_layer_dca else min(8, n_enc),
             max_enc_loops=max_enc_loops,
             max_dec_loops=max_dec_loops,
             lora_rank=lora_rank,
@@ -171,11 +177,12 @@ class WhisperCorticalV3(nn.Module):
 
         self.eos_id = int(self.whisper.config.eos_token_id)
         self.pad_id = int(self.whisper.config.pad_token_id)
+        self.use_leading_space = "thestageai" not in cfg.base_model_id.lower()
         forced = self.processor.get_decoder_prompt_ids(language="en", task="transcribe", no_timestamps=True)
         self.prompt_prefix = [int(self.whisper.config.decoder_start_token_id)] + [int(tid) for _, tid in forced]
         self.timestamp_begin = int(self.tokenizer.convert_tokens_to_ids("<|notimestamps|>")) + 1
         self.begin_suppress = list(self.whisper.generation_config.begin_suppress_tokens or [220, self.eos_id])
-        sup_raw = list(self.whisper.generation_config.suppress_tokens or [])
+        sup_raw = list(self.whisper.generation_config.suppress_tokens or [50254, 50258, 50359, 50360, 50361, 50362, 50363])
         for sup_ch in ("\u00b2", "\u00b3", " \u00b2", " \u00b3"):
             tids_s = self.tokenizer.encode(sup_ch, add_special_tokens=False)
             if len(tids_s) == 1:
@@ -209,7 +216,13 @@ class WhisperCorticalV3(nn.Module):
             self.enc_dca = nn.ModuleDict(
                 {
                     str(li): CayleyWienerDeRevDCA(
-                        d, h, max_sources=6, num_branches=4, cond_dim=12, dca_mode=dca_kind, enable_temporal_derev=self.is_cdr
+                        d,
+                        h,
+                        max_sources=6,
+                        num_branches=4,
+                        cond_dim=12,
+                        dca_mode=dca_kind,
+                        enable_temporal_derev=(self.is_cdr and ((li + 1) % max(2, cfg.n_enc_layers // 8) == 0 or li == cfg.n_enc_layers - 1)),
                     )
                     for li in cfg.enc_milestones
                 }
@@ -366,7 +379,8 @@ class WhisperCorticalV3(nn.Module):
             }
             md = {}
             for nm, (lin, d1) in pairs.items():
-                w = lin.weight.float() + d1.scale * (d1.lora_B.weight.float() @ d1.lora_A.weight.float())
+                with torch.amp.autocast("cuda", enabled=False):
+                    w = lin.weight.detach().float() + d1.scale * torch.mm(d1.lora_B.weight.detach().float(), d1.lora_A.weight.detach().float())
                 b = lin.bias.to(device=device, dtype=dtype).contiguous() if lin.bias is not None else None
                 md[nm] = (w.to(device=device, dtype=dtype).contiguous(), b)
             out[int(li_s)] = md
@@ -915,9 +929,10 @@ class WhisperCorticalV3(nn.Module):
             }
             md = {}
             for nm, (lin, d1, d2) in pairs.items():
-                w = lin.weight.float() + d1.scale * (d1.lora_B.weight.float() @ d1.lora_A.weight.float())
-                if d2 is not None:
-                    w = w + d2.scale * (d2.lora_B.weight.float() @ d2.lora_A.weight.float())
+                with torch.amp.autocast("cuda", enabled=False):
+                    w = lin.weight.detach().float() + d1.scale * torch.mm(d1.lora_B.weight.detach().float(), d1.lora_A.weight.detach().float())
+                    if d2 is not None:
+                        w = w + d2.scale * torch.mm(d2.lora_B.weight.detach().float(), d2.lora_A.weight.detach().float())
                 b = lin.bias.to(device=device, dtype=dtype).contiguous() if lin.bias is not None else None
                 md[nm] = (w.to(device=device, dtype=dtype).contiguous(), b)
             return md
@@ -950,7 +965,7 @@ class WhisperCorticalV3(nn.Module):
             return []
         B = len(wav_list)
         max_sec = max(len(w) for w in wav_list) / 16000.0
-        max_new = min(256, max(28, int(max_sec * 6.0) + 24))
+        max_new = min(320, max(40, int(max_sec * 8.5) + 32))
 
         mel, smask = self.extract_gpu_whisper_mel_30s(wav_list, device)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16):
@@ -1101,12 +1116,12 @@ class WhisperCorticalV3(nn.Module):
                 next_tok = torch.where(finished, torch.full_like(cand, self.eos_id), cand)
                 gen_tokens.append(next_tok)
                 finished = finished | (next_tok == self.eos_id)
-                if len(gen_tokens) >= 20:
-                    gt16 = torch.stack(gen_tokens[-16:], dim=1)
-                    finished = finished | (gt16[:, :8] == gt16[:, 8:]).all(dim=1)
+                if len(gen_tokens) >= 16 and (len(gen_tokens) % 2 == 0):
+                    finished = finished | detect_degenerate_ngram_loop_gpu(gen_tokens)
 
             tok_mat = torch.stack(gen_tokens, dim=1)
-            hyps = [t.strip() for t in self.tokenizer.batch_decode(tok_mat, skip_special_tokens=True)]
+            clean_rows = trim_degenerate_ngram_tails(tok_mat, (self.eos_id,))
+            hyps = [t.strip() for t in self.tokenizer.batch_decode(clean_rows, skip_special_tokens=True)]
             if return_diagnostics:
                 avg_nll = (-sum_logp / (tok_cnt + 1.0).pow(0.85)).detach().cpu().tolist()
                 mm_list = min_margin.detach().cpu().tolist()
@@ -1189,7 +1204,7 @@ class WhisperCorticalV3(nn.Module):
                 out[idx] = p
         for i, w in enumerate(wav_list):
             if len(w) > max_samples:
-                chunks = [w[s : s + max_samples] for s in range(0, len(w), max_samples) if len(w) - s >= 3200]
+                chunks = split_long_waveform_at_energy_valleys(w, sr=16000)
                 if not chunks:
                     chunks = [w[:max_samples]]
                 cp = self._decode_under30s_v4_contrastive_loop(chunks, device, num_loops=nl)

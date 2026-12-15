@@ -328,5 +328,57 @@
         "num_utts": 3085
       }
     }
+  },
+  "stageai_turbo": {
+    "base": {
+      "treble10_snr10db": {
+        "wer": 5.23,
+        "rtfx": 771.0,
+        "num_utts": 3085
+      },
+      "treble10_snr5db": {
+        "wer": 9.55,
+        "rtfx": 769.3,
+        "num_utts": 3085
+      }
+    },
+    "ours": {
+      "treble10_snr10db": {
+        "wer": 5.05,
+        "rtfx": 149.9,
+        "num_utts": 3085
+      },
+      "treble10_snr5db": {
+        "wer": 9.08,
+        "rtfx": 149.9,
+        "num_utts": 3085
+      }
+    }
+  },
+  "musci_2b": {
+    "base": {
+      "treble10_snr10db": {
+        "wer": 6.07,
+        "rtfx": 470.5,
+        "num_utts": 3085
+      },
+      "treble10_snr5db": {
+        "wer": 13.12,
+        "rtfx": 470.6,
+        "num_utts": 3085
+      }
+    },
+    "ours": {
+      "treble10_snr10db": {
+        "wer": 5.78,
+        "rtfx": 502.0,
+        "num_utts": 3085
+      },
+      "treble10_snr5db": {
+        "wer": 12.57,
+        "rtfx": 501.1,
+        "num_utts": 3085
+      }
+    }
   }
 }

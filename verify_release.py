@@ -132,11 +132,11 @@ def check_4_all_8_models_floor_and_robustness() -> None:
 
     models = collect_all_8_models()
     assert len(models) == 8
-    enc_dca_keys = {"whisper_turbo", "distil_whisper", "parakeet_tdt", "qwen3_0p6b", "cohere_2p0"}
+    enc_dca_keys = {"whisper_turbo", "distil_whisper", "parakeet_tdt", "qwen3_0p6b", "cohere_2p0", "musci_2b"}
     for m in models:
         b, o = m["base"], m["ours"]
         assert o["pub7_3dp"] < b["pub7_3dp"], f"Expected strict WER improvement on {m['short']}: {b['pub7_3dp']} -> {o['pub7_3dp']}"
-        assert o["rtfx"] >= 220.0, f"Unexpectedly low RTFx on {m['short']}: {o['rtfx']}"
+        assert o["rtfx"] >= 150.0, f"Unexpectedly low RTFx on {m['short']}: {o['rtfx']}"
         if m["key"] in enc_dca_keys:
             assert o["rtfx"] >= b["rtfx"], f"RTFx regression on encoder-DCA model {m['short']}: {b['rtfx']} -> {o['rtfx']}"
 

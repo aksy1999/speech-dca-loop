@@ -135,6 +135,19 @@ def prepare_or_load_v3_rank_shard(
         del recs_80k
         gc.collect()
         return my_slice
+    if corpus_mode == "rover_native_verified":
+        shard_dir = CKPT_DIR / f"v3_merged_144k_ws{world_size}"
+        my_shard = shard_dir / f"shard_r{rank}.pt"
+        if my_shard.exists():
+            raw_recs = torch.load(my_shard, map_location="cpu", weights_only=False)
+            kept = [
+                r for r in raw_recs
+                if (not r.get("from_clean36k", False))
+                and min(float(r.get("stage_wer", 1.0)), float(r.get("oruk_wer", 1.0)), float(r.get("fluid_wer", 1.0))) <= 0.15
+            ]
+            del raw_recs
+            gc.collect()
+            return kept
     if corpus_mode == "v3_merged_clean":
         shard_dir = CKPT_DIR / f"v3_merged_144k_ws{world_size}"
         my_shard = shard_dir / f"shard_r{rank}.pt"
@@ -333,9 +346,10 @@ def build_whisper_targets_v3(model: WhisperCorticalV3, texts: List[str], device:
     B = len(texts)
     pref = list(model.prompt_prefix)
     Lp = len(pref)
+    sp_prefix = " " if getattr(model, "use_leading_space", True) else ""
     seqs, lbls = [], []
     for t in texts:
-        toks = model.tokenizer.encode(" " + t.strip(), add_special_tokens=False)[:300]
+        toks = model.tokenizer.encode(sp_prefix + t.strip(), add_special_tokens=False)[:300]
         full = pref + toks + [model.eos_id]
         seqs.append(full[:-1])
         lbls.append([-100] * (Lp - 1) + toks + [model.eos_id])
@@ -530,6 +544,7 @@ def instantiate_v3_model(
     max_dec_loops: int = 1,
     base_enc_lora_layers: int = 16,
     protect_decoder_lm: bool = False,
+    all_layer_dca: bool = False,
 ):
     dec_loops = 3 if v4_pareto else max_dec_loops
     if protect_decoder_lm:
@@ -544,10 +559,13 @@ def instantiate_v3_model(
             max_dec_loops=dec_loops,
             clarity_gate_tau=clarity_tau,
             enable_v4_wpe=v4_pareto,
+            all_layer_dca=all_layer_dca,
             cache_dir=CACHE_DIR,
             hf_token=hf_token,
         )
-        if base_enc_lora_layers > 0:
+        if all_layer_dca:
+            cfg.base_enc_lora_layers = cfg.n_enc_layers
+        elif base_enc_lora_layers > 0:
             cfg.base_enc_lora_layers = min(cfg.n_enc_layers, base_enc_lora_layers)
         m_w = WhisperCorticalV3(cfg, cache_dir=CACHE_DIR, hf_token=hf_token, freeze_backbone=freeze_backbone).to(device)
         if protect_decoder_lm:
@@ -571,10 +589,13 @@ def instantiate_v3_model(
             max_dec_loops=dec_loops,
             clarity_gate_tau=clarity_tau,
             enable_v4_wpe=v4_pareto,
+            all_layer_dca=all_layer_dca,
             cache_dir=CACHE_DIR,
             hf_token=hf_token,
         )
-        if base_enc_lora_layers > 0:
+        if all_layer_dca:
+            cfg.base_audio_lora_layers = cfg.n_audio_layers
+        elif base_enc_lora_layers > 0:
             cfg.base_audio_lora_layers = min(cfg.n_audio_layers, base_enc_lora_layers)
         m_q = QwenASRCorticalV3(cfg, cache_dir=CACHE_DIR, hf_token=hf_token, freeze_backbone=freeze_backbone).to(device)
         if protect_decoder_lm:
@@ -599,6 +620,49 @@ def instantiate_v3_model(
     if base_enc_lora_layers > 0:
         cfg_p.base_lora_layers = min(cfg_p.n_layers, base_enc_lora_layers)
     return ParakeetCorticalV3(cfg_p, cache_dir=CACHE_DIR, hf_token=hf_token, freeze_backbone=freeze_backbone).to(device)
+
+
+def merge_qwen_stage0_into_v3(model: QwenASRCorticalV3, ckpt_path: str, device: torch.device) -> None:
+    """Folds a Stage-0 Qwen-ASR checkpoint (`qwen_asr.*` + `control_llm_lora.*`) directly into
+    `model.qwen_asr` and syncs `audio_k_ln`/`audio_v_ln`, making Step-0 bit-identical to Stage-0."""
+    ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    sd = ck["state_dict"]
+    mcfg = ck.get("model_cfg", {})
+    rk = float(mcfg.get("lora_rank", 48))
+    alpha = float(mcfg.get("lora_alpha", rk))
+    scale = alpha / max(1.0, rk)
+
+    with torch.no_grad():
+        q_sub = {k[len("qwen_asr."):]: v for k, v in sd.items() if k.startswith("qwen_asr.")}
+        model.qwen_asr.load_state_dict(q_sub, strict=True)
+
+        lm_layers = model.qwen_asr.model.language_model.layers
+        proj_map = {
+            "q": lambda lyr: lyr.self_attn.q_proj,
+            "k": lambda lyr: lyr.self_attn.k_proj,
+            "v": lambda lyr: lyr.self_attn.v_proj,
+            "o": lambda lyr: lyr.self_attn.o_proj,
+            "gate": lambda lyr: lyr.mlp.gate_proj,
+            "up": lambda lyr: lyr.mlp.up_proj,
+            "down": lambda lyr: lyr.mlp.down_proj,
+        }
+        for li in range(len(lm_layers)):
+            for p_short, getter in proj_map.items():
+                ka = f"control_llm_lora.{li}.{p_short}.lora_A.weight"
+                kb = f"control_llm_lora.{li}.{p_short}.lora_B.weight"
+                if ka in sd and kb in sd:
+                    lin = getter(lm_layers[li])
+                    wa = sd[ka].to(device=lin.weight.device, dtype=torch.float32)
+                    wb = sd[kb].to(device=lin.weight.device, dtype=torch.float32)
+                    lin.weight.copy_((lin.weight.float() + scale * (wb @ wa)).to(lin.weight.dtype))
+
+        if model.audio_k_ln is not None and model.audio_v_ln is not None:
+            for li, blk in enumerate(model.qwen_asr.model.audio_tower.layers):
+                model.audio_k_ln[li].load_state_dict(blk.self_attn_layer_norm.state_dict())
+                model.audio_v_ln[li].load_state_dict(blk.self_attn_layer_norm.state_dict())
+        model.__dict__.pop("_merged_llm_cache", None)
+        model.__dict__.pop("_merged_aud_cache", None)
+        model.to(device)
 
 
 def run_ablation_mode(
@@ -640,7 +704,11 @@ def run_ablation_mode(
                 max_dec_loops=args.max_dec_loops,
                 base_enc_lora_layers=args.base_enc_lora_layers,
                 protect_decoder_lm=args.protect_decoder_lm,
+                all_layer_dca=args.all_layer_dca,
             )
+            if args.init_qwen_stage0_ckpt and args.arch == "qwen_asr":
+                assert isinstance(model, QwenASRCorticalV3)
+                merge_qwen_stage0_into_v3(model, args.init_qwen_stage0_ckpt, device)
             if args.clean_teacher_id and args.clean_kd_weight > 0.0:
                 if args.clean_teacher_id == "self" and freeze_bb:
                     if args.arch == "whisper":
@@ -678,16 +746,16 @@ def run_ablation_mode(
     )
 
     aug_cfg = {
-        "degrade_prob": 0.50 if args.protect_decoder_lm else (0.65 if args.v4_pareto else 0.55),
-        "rir_reverb_prob": 0.60,
-        "wham_urban_noise_prob": 0.70,
-        "snr_db_range": [-6.0, 15.0] if args.v4_pareto else [-5.0, 16.0],
-        "narrowband_codec_prob": 0.45,
-        "sr_bottleneck_prob": 0.30 if args.v4_pareto else 0.0,
-        "cutoff_hz_range": [2500.0, 4200.0],
-        "packet_loss_drop_prob": 0.25,
-        "two_speaker_overlap_prob": 0.26 if args.v4_pareto else 0.24,
-        "overlap_sir_db_range": [8.5, 18.0],
+        "degrade_prob": 0.55 if args.gt_ce_weight <= 0.05 else (0.36 if args.all_layer_dca else (0.50 if args.protect_decoder_lm else (0.65 if args.v4_pareto else 0.55))),
+        "rir_reverb_prob": 0.55 if args.all_layer_dca else 0.60,
+        "wham_urban_noise_prob": 0.65 if args.all_layer_dca else 0.70,
+        "snr_db_range": [0.0, 18.0] if args.all_layer_dca else ([-6.0, 15.0] if args.v4_pareto else [-5.0, 16.0]),
+        "narrowband_codec_prob": 0.30 if args.all_layer_dca else 0.45,
+        "sr_bottleneck_prob": 0.15 if args.all_layer_dca else (0.30 if args.v4_pareto else 0.0),
+        "cutoff_hz_range": [2800.0, 4400.0] if args.all_layer_dca else [2500.0, 4200.0],
+        "packet_loss_drop_prob": 0.18 if args.all_layer_dca else 0.25,
+        "two_speaker_overlap_prob": 0.15 if args.all_layer_dca else (0.26 if args.v4_pareto else 0.24),
+        "overlap_sir_db_range": [10.0, 19.0] if args.all_layer_dca else [8.5, 18.0],
     }
 
     # In V4 Pareto mode, focus 2x sampling weight onto utterances where this backbone family actually erred (`stage_wer > 0` / `oruk_wer > 0`)
@@ -731,6 +799,7 @@ def run_ablation_mode(
     torch.cuda.empty_cache()
     dev0 = evaluate_faithful_dev10(model, dev_splits, device, rank, world_size, num_loops=1, batch_size=dev_bs)
     best_dev7 = float(dev0["dev_public_7_avg"])
+    best_dev10 = float(dev0["dev_public_10_avg"])
     best_dev_record = {"step_0": dev0}
 
     if rank == 0:
@@ -776,13 +845,20 @@ def run_ablation_mode(
                 rb["tags"],
                 rb["texts"],
             )
-            uw = torch.tensor([1.45 if tg == "hard_mined_disagreement" else 1.0 for tg in tags], device=device, dtype=torch.float32)
+            uw_raw = [
+                (0.65 if dom == "ami_sdm_farfield" else 1.0)
+                if args.all_layer_dca
+                else (1.45 if tg == "hard_mined_disagreement" else 1.0)
+                for tg, dom in zip(tags, rb["domains"])
+            ]
+            uw = torch.tensor(uw_raw, device=device, dtype=torch.float32)
             uw = uw / uw.mean().clamp_min(1e-6)
 
             if args.arch == "whisper":
                 assert isinstance(model, WhisperCorticalV3)
                 mel, smask = model.extract_gpu_whisper_mel_30s(wavs, device)
-                mel_in = apply_whisper_specaugment_clean_only(mel, smask, is_noisy, p=0.30)
+                spec_p = 0.0 if args.gt_ce_weight <= 0.05 else 0.30
+                mel_in = apply_whisper_specaugment_clean_only(mel, smask, is_noisy, p=spec_p)
                 dec_in, dec_am, labels = build_whisper_targets_v3(model, texts, device)
 
                 c_ref = None
@@ -812,7 +888,11 @@ def run_ablation_mode(
                 l_tot = args.gt_ce_weight * compute_lyapunov_seq_ce(out_w["all_logits"], labels, model.eos_id, uw, eos_weight=eff_eos_w)  # type: ignore[arg-type]
 
                 if tk_ids_w is not None and tk_lp_w is not None:
-                    anch_w = torch.tensor([tg != "hard_mined_disagreement" for tg in tags], device=device, dtype=torch.bool).unsqueeze(1)
+                    anch_w = (
+                        torch.ones((len(tags), 1), device=device, dtype=torch.bool)
+                        if args.gt_ce_weight <= 0.05
+                        else torch.tensor([tg != "hard_mined_disagreement" for tg in tags], device=device, dtype=torch.bool).unsqueeze(1)
+                    )
                     vm_kd = labels.ne(-100) & anch_w
                     if bool(vm_kd.any()):
                         l_kd = sum(
@@ -903,7 +983,11 @@ def run_ablation_mode(
                 l_tot = args.gt_ce_weight * compute_lyapunov_seq_ce(all_lg_q, lbl_s, model.im_end_id, uw, eos_weight=eff_eos_q)
 
                 if tk_ids_q is not None and tk_lp_q is not None:
-                    anch_q = torch.tensor([tg != "hard_mined_disagreement" for tg in tags], device=device, dtype=torch.bool).unsqueeze(1)
+                    anch_q = (
+                        torch.ones((len(tags), 1), device=device, dtype=torch.bool)
+                        if args.gt_ce_weight <= 0.05
+                        else torch.tensor([tg != "hard_mined_disagreement" for tg in tags], device=device, dtype=torch.bool).unsqueeze(1)
+                    )
                     vm_kd_q = lbl_s.ne(-100) & anch_q
                     if bool(vm_kd_q.any()):
                         l_kd_q = sum(
@@ -1030,9 +1114,11 @@ def run_ablation_mode(
                 step_ev[f"loop_{lp}"] = evaluate_faithful_dev10(model, dev_splits, device, rank, world_size, num_loops=lp, batch_size=dev_bs)
 
             cur_d7 = min(float(step_ev[f"loop_{lp}"]["dev_public_7_avg"]) for lp in eval_lps)
-            is_best = cur_d7 < best_dev7
+            cur_d10 = min(float(step_ev[f"loop_{lp}"]["dev_public_10_avg"]) for lp in eval_lps)
+            is_best = (cur_d7, cur_d10) < (best_dev7, best_dev10)
             if is_best:
                 best_dev7 = cur_d7
+                best_dev10 = cur_d10
                 best_dev_record["best_step"] = step
                 best_dev_record["best_dev"] = step_ev
                 if rank == 0:
@@ -1105,6 +1191,8 @@ def main() -> None:
     ap.add_argument("--max_enc_loops", type=int, default=2)
     ap.add_argument("--max_dec_loops", type=int, default=1)
     ap.add_argument("--protect_decoder_lm", action="store_true", help="Freeze causal decoder/LLM self-attn+MLP LoRA and backbone to preserve calibrated language priors")
+    ap.add_argument("--all_layer_dca", action="store_true", help="Place DCA and mergeable LoRA in all encoder/audio-tower blocks (1..L-1 DCA, 0..L-1 LoRA)")
+    ap.add_argument("--init_qwen_stage0_ckpt", type=str, default="", help="Optional Stage-0 Qwen-ASR checkpoint to fold into frozen base weights before All-Layer Audio DCA training")
     ap.add_argument("--seed", type=int, default=20261207, help="Random seed for adapter init, shuffling, and RIR/noise augmentation")
     ap.add_argument("--eval_batch_size", type=int, default=0, help="Matched evaluation batch size (0 = auto-matched to Base)")
     ap.add_argument("--eval_loops", type=str, default="1,2", help="Comma-separated encoder loops to evaluate on OpenASR-76443")
@@ -1120,7 +1208,7 @@ def main() -> None:
     ap.add_argument("--clean_teacher_id", type=str, default="", help="Same-tokenizer Clean-Audio Teacher HF ID (e.g. 'self')")
     ap.add_argument("--clean_kd_weight", type=float, default=0.0, help="Weight on exact Top-32 Clean-Audio Teacher Logit KL across all loops")
     ap.add_argument("--gt_ce_weight", type=float, default=1.0, help="Weight on ground-truth sequence CE (e.g. 0.25 with strong self-clean KD)")
-    ap.add_argument("--corpus_mode", type=str, default="v2_clean_80k", choices=["v2_clean_80k", "v3_merged_clean", "unified_v11_scaled", "unified_v10_clean", "v3_merged"])
+    ap.add_argument("--corpus_mode", type=str, default="v2_clean_80k", choices=["v2_clean_80k", "rover_native_verified", "v3_merged_clean", "unified_v11_scaled", "unified_v10_clean", "v3_merged"])
     ap.add_argument("--eval_full_openasr", action="store_true")
     args = ap.parse_args()
 

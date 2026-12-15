@@ -34,9 +34,11 @@ from .primitives_v3 import (
     build_english_ctc_token_map,
     compute_spectro_temporal_differentials,
     deltas_from_refs,
+    detect_degenerate_ngram_loop_gpu,
     extract_tele_deltas,
     select_tele_refs,
     split_long_waveform_at_energy_valleys,
+    trim_degenerate_ngram_tails,
 )
 
 
@@ -87,6 +89,7 @@ class QwenASRV3Config:
         max_dec_loops: int = 2,
         clarity_gate_tau: float = 0.24,
         enable_v4_wpe: bool = False,
+        all_layer_dca: bool = False,
         cache_dir: Optional[str] = None,
         hf_token: Optional[str] = None,
     ) -> "QwenASRV3Config":
@@ -99,8 +102,11 @@ class QwenASRV3Config:
         d_aud = int(acfg.d_model)
         ffn_aud = int(getattr(acfg, "encoder_ffn_dim", d_aud * 4))
         h_aud = int(acfg.encoder_attention_heads)
-        a_step = max(2, n_aud // 6)
-        a_miles = tuple(sorted(set(list(range(a_step - 1, n_aud, a_step)) + [n_aud - 1])))
+        if all_layer_dca:
+            a_miles = tuple(range(1, n_aud))
+        else:
+            a_step = max(2, n_aud // 6)
+            a_miles = tuple(sorted(set(list(range(a_step - 1, n_aud, a_step)) + [n_aud - 1])))
 
         n_llm = int(lcfg.num_hidden_layers)
         d_llm = int(lcfg.hidden_size)
@@ -128,7 +134,7 @@ class QwenASRV3Config:
             audio_n_window_infer=int(getattr(acfg, "n_window_infer", 800)),
             audio_milestones=a_miles,
             audio_apex_layers=min(6, n_aud // 2),
-            base_audio_lora_layers=min(8, n_aud),
+            base_audio_lora_layers=n_aud if all_layer_dca else min(8, n_aud),
             d_llm=d_llm,
             n_llm_subheads=n_sub,
             n_llm_layers=n_llm,
@@ -244,7 +250,13 @@ class QwenASRCorticalV3(nn.Module):
             self.audio_dca = nn.ModuleDict(
                 {
                     str(li): CayleyWienerDeRevDCA(
-                        cfg.d_audio, cfg.n_audio_heads, max_sources=6, num_branches=4, cond_dim=12, dca_mode=dca_kind, enable_temporal_derev=self.is_cdr
+                        cfg.d_audio,
+                        cfg.n_audio_heads,
+                        max_sources=6,
+                        num_branches=4,
+                        cond_dim=12,
+                        dca_mode=dca_kind,
+                        enable_temporal_derev=(self.is_cdr and ((li + 1) % max(2, cfg.n_audio_layers // 6) == 0 or li == cfg.n_audio_layers - 1)),
                     )
                     for li in cfg.audio_milestones
                 }
@@ -343,7 +355,8 @@ class QwenASRCorticalV3(nn.Module):
             }
             md = {}
             for nm, (lin, d1) in pairs.items():
-                w = lin.weight.float() + d1.scale * (d1.lora_B.weight.float() @ d1.lora_A.weight.float())
+                with torch.amp.autocast("cuda", enabled=False):
+                    w = lin.weight.detach().float() + d1.scale * torch.mm(d1.lora_B.weight.detach().float(), d1.lora_A.weight.detach().float())
                 b = lin.bias.to(device=device, dtype=dtype).contiguous() if lin.bias is not None else None
                 md[nm] = (w.to(device=device, dtype=dtype).contiguous(), b)
             out[int(li_s)] = md
@@ -823,7 +836,7 @@ class QwenASRCorticalV3(nn.Module):
 
         mw_l = None
         if (not self.training) and (base_lora is not None) and (loop_lora is None):
-            mw_l = self._get_merged_llm_cache(h.device, h.dtype)[phys_l]
+            mw_l = self._get_merged_llm_cache(h.device, h.dtype).get(f"p0_l{phys_l}")
 
         if mw_l is not None:
             ql = F.linear(qn, *mw_l["q"])
@@ -991,11 +1004,12 @@ class QwenASRCorticalV3(nn.Module):
             }
             md = {}
             for nm, (lin, d1, d2) in pairs.items():
-                w = lin.weight.float()
-                if d1 is not None:
-                    w = w + d1.scale * (d1.lora_B.weight.float() @ d1.lora_A.weight.float())
-                if d2 is not None:
-                    w = w + d2.scale * (d2.lora_B.weight.float() @ d2.lora_A.weight.float())
+                with torch.amp.autocast("cuda", enabled=False):
+                    w = lin.weight.detach().float()
+                    if d1 is not None:
+                        w = w + d1.scale * torch.mm(d1.lora_B.weight.detach().float(), d1.lora_A.weight.detach().float())
+                    if d2 is not None:
+                        w = w + d2.scale * torch.mm(d2.lora_B.weight.detach().float(), d2.lora_A.weight.detach().float())
                 b = lin.bias.to(device=device, dtype=dtype).contiguous() if lin.bias is not None else None
                 md[nm] = (w.to(device=device, dtype=dtype).contiguous(), b)
             return md
@@ -1206,12 +1220,12 @@ class QwenASRCorticalV3(nn.Module):
                 next_tok = torch.where(finished, torch.full_like(cand, self.im_end_id), cand)
                 gen_tokens.append(next_tok)
                 finished = finished | (next_tok == self.im_end_id) | (next_tok == self.eos_id)
-                if len(gen_tokens) >= 20:
-                    gt16 = torch.stack(gen_tokens[-16:], dim=1)
-                    finished = finished | (gt16[:, :8] == gt16[:, 8:]).all(dim=1)
+                if len(gen_tokens) >= 16 and (len(gen_tokens) % 2 == 0):
+                    finished = finished | detect_degenerate_ngram_loop_gpu(gen_tokens)
 
             tok_mat = torch.stack(gen_tokens, dim=1)
-            raw_txts = self.tokenizer.batch_decode(tok_mat, skip_special_tokens=True)
+            clean_rows = trim_degenerate_ngram_tails(tok_mat, (self.im_end_id, self.eos_id))
+            raw_txts = self.tokenizer.batch_decode(clean_rows, skip_special_tokens=True)
             hyps = [(t.split("<asr_text>", 1)[-1] if "<asr_text>" in t else t).strip() for t in raw_txts]
             if return_diagnostics:
                 avg_nll = (-sum_logp / (tok_cnt + 1.0).pow(0.85)).detach().cpu().tolist()
