@@ -4,7 +4,7 @@
   "model_slug": "distil_whisper_v3p5_v34",
   "modes": {
     "full_cdr_ppc": {
-      "checkpoint": "checkpoints/best_v3_distil_whisper_v3p5_v34_full_cdr_ppc.pt",
+      "checkpoint": "/lambda/nfs/fern-robotics/audio-modeling/checkpoints/best_v3_distil_whisper_v3p5_v34_full_cdr_ppc.pt",
       "faithful_dev10": {
         "step_0": {
           "dev_public_7_avg": 8.914,

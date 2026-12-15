@@ -4,7 +4,7 @@
   "stages": {
     "stage0": {
       "stage_name": "stage0_data_only_control",
-      "checkpoint": "checkpoints/best_musci_qwen_2b_stage0.pt",
+      "checkpoint": "/lambda/nfs/fern-robotics/audio-modeling/checkpoints/best_musci_qwen_2b_stage0.pt",
       "openasr_public": {
         "1_1": {
           "loops": 1,
@@ -121,7 +121,7 @@
     },
     "stage1": {
       "stage_name": "stage1_stsdca_pass1",
-      "checkpoint": "checkpoints/best_musci_qwen_2b_stage1.pt",
+      "checkpoint": "/lambda/nfs/fern-robotics/audio-modeling/checkpoints/best_musci_qwen_2b_stage1.pt",
       "openasr_public": {
         "1_1": {
           "loops": 1,
@@ -238,7 +238,7 @@
     },
     "stage2": {
       "stage_name": "stage2_deliberation_loops",
-      "checkpoint": "checkpoints/best_musci_qwen_2b_stage2.pt",
+      "checkpoint": "/lambda/nfs/fern-robotics/audio-modeling/checkpoints/best_musci_qwen_2b_stage2.pt",
       "openasr_public": {
         "1_1": {
           "loops": 1,
@@ -577,7 +577,7 @@
     },
     "stage3": {
       "stage_name": "stage3_mwer_sequence",
-      "checkpoint": "checkpoints/best_musci_qwen_2b_stage3.pt",
+      "checkpoint": "/lambda/nfs/fern-robotics/audio-modeling/checkpoints/best_musci_qwen_2b_stage3.pt",
       "openasr_public": {
         "1_1": {
           "loops": 1,
