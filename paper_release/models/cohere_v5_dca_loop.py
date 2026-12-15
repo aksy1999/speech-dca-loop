@@ -973,9 +973,17 @@ class CohereHDDCALoopModel(nn.Module):
                     if taps_final is not None:
                         taps_u = self._extract_projected_taps(hist_u)
                         if taps_u is not None:
-                            taps_next = taps_final.clone()
-                            taps_next[:, idx_u] = taps_u
-                            taps_final = taps_next
+                            if isinstance(taps_final, list):
+                                taps_next = []
+                                for tf_i, tu_i in zip(taps_final, taps_u):
+                                    tn_i = tf_i.clone()
+                                    tn_i[idx_u] = tu_i
+                                    taps_next.append(tn_i)
+                                taps_final = taps_next
+                            else:
+                                taps_next = taps_final.clone()
+                                taps_next[:, idx_u] = taps_u
+                                taps_final = taps_next
 
                     if self.apex_ctc_head is not None:
                         ctc_u = self.apex_ctc_head(ecur_u, voc_w)

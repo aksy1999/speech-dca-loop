@@ -262,5 +262,71 @@
         "num_utts": 3085
       }
     }
+  },
+  "qwen3_0p6b": {
+    "base": {
+      "ls_other_clean": {
+        "wer": 4.01,
+        "rtfx": 521.5,
+        "num_utts": 2939
+      },
+      "ls_other_codec_8khz": {
+        "wer": 4.63,
+        "rtfx": 516.3,
+        "num_utts": 2939
+      },
+      "ls_other_codec_5khz": {
+        "wer": 6.37,
+        "rtfx": 517.7,
+        "num_utts": 2939
+      },
+      "treble10_farfield": {
+        "wer": 4.24,
+        "rtfx": 574.3,
+        "num_utts": 3085
+      },
+      "treble10_snr10db": {
+        "wer": 9.89,
+        "rtfx": 564.1,
+        "num_utts": 3085
+      },
+      "treble10_snr5db": {
+        "wer": 18.78,
+        "rtfx": 512.9,
+        "num_utts": 3085
+      }
+    },
+    "ours": {
+      "ls_other_clean": {
+        "wer": 4.19,
+        "rtfx": 706.0,
+        "num_utts": 2939
+      },
+      "ls_other_codec_8khz": {
+        "wer": 4.86,
+        "rtfx": 710.5,
+        "num_utts": 2939
+      },
+      "ls_other_codec_5khz": {
+        "wer": 6.45,
+        "rtfx": 717.0,
+        "num_utts": 2939
+      },
+      "treble10_farfield": {
+        "wer": 4.31,
+        "rtfx": 828.2,
+        "num_utts": 3085
+      },
+      "treble10_snr10db": {
+        "wer": 8.99,
+        "rtfx": 809.3,
+        "num_utts": 3085
+      },
+      "treble10_snr5db": {
+        "wer": 17.85,
+        "rtfx": 702.5,
+        "num_utts": 3085
+      }
+    }
   }
 }

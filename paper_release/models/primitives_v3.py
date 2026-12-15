@@ -464,8 +464,8 @@ class ParallelPredictiveCodingHead(nn.Module):
         )
         self.reentry_alpha = nn.Parameter(torch.zeros(n_ref, dtype=torch.float32))  # Exact 0.0 at Step 0!
 
-        # Exit contraction & 20 ms consonant velocity restoration per refinement loop (`lambda_0 = sigmoid(-2.2) = 0.10` gentle Halpern contraction)
-        self.halpern_logit = nn.Parameter(torch.full((n_ref,), -2.2, dtype=torch.float32))
+        # Exit contraction & 20 ms consonant velocity restoration per refinement loop (`lambda_0 = sigmoid(0.0) = 0.50` balanced Halpern anchor)
+        self.halpern_logit = nn.Parameter(torch.zeros(n_ref, dtype=torch.float32))
         self.vel_restore_raw = nn.Parameter(torch.zeros(n_ref, dtype=torch.float32))
 
         for mlp in self.reentry_mlps:

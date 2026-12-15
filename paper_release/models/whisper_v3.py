@@ -623,6 +623,7 @@ class WhisperCorticalV3(nn.Module):
                         stem_hist_sub = [sh_t[idx_u] for sh_t in stem_hist]
                         delta_sub = fb["reentry_delta"][idx_u]
 
+                        bands_sub = [b[idx_u] for b in bands_p1]
                         for sp_i in range(p_idx, k_loops):
                             if sp_i > p_idx:
                                 fb_s = self.ppc_head.compute_ctc_and_feedback(e_sub, sp_i - 1, valid_mask_bt=sm_sub)
@@ -636,14 +637,19 @@ class WhisperCorticalV3(nn.Module):
                                 llp = self.apex_loop_lora[f"p{sp_i}_l{li}"]
                                 hs_c = self._run_enc_layer(li, hs_c, anch, r2, r1, cv_sub, blp, llp)
                                 hist_s.append(hs_c)
-                            e_cand_s, _ = self._compute_readout_and_bands(hist_s, cv_sub)
+                            e_cand_s, bands_cand_s = self._compute_readout_and_bands(hist_s, cv_sub)
                             e_sub = self.ppc_head.apply_exit_contraction(e_p1[idx_u], e_cand_s, sp_i - 1)
+                            vel_s, lap_s = compute_spectro_temporal_differentials(e_sub)
+                            bands_sub = list(bands_cand_s[:-2]) + [vel_s, lap_s]
 
-                        # Merge refined uncertain subset back into full batch & recompute final bands
+                        # Merge refined uncertain subset back into full batch & splice all 11 cross-KV bands
                         e_merged = e_cur.clone()
                         e_merged[idx_u] = e_sub
-                        vel_t, lap_t = compute_spectro_temporal_differentials(e_merged)
-                        bands_m = list(bands_p1[:-2]) + [vel_t, lap_t]
+                        bands_m = []
+                        for bp1, bsub in zip(bands_p1, bands_sub):
+                            bm = bp1.clone()
+                            bm[idx_u] = bsub
+                            bands_m.append(bm)
                         enc_passes.append(e_merged)
                         return {
                             "e_out": e_merged,

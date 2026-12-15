@@ -1,0 +1,224 @@
+{
+  "whisper_turbo": {
+    "rows_treble10_5db": {
+      "r1_base": {
+        "wer_5db": 16.14,
+        "rtfx": 732.4
+      },
+      "r2_data_only": {
+        "wer_5db": 13.69,
+        "rtfx": 632.6
+      },
+      "r3_naive_loop": {
+        "wer_5db": 13.47,
+        "rtfx": 362.9
+      },
+      "r4_dca_only": {
+        "wer_5db": 12.63,
+        "rtfx": 319.4
+      },
+      "r5_dca_loop": {
+        "wer_5db": 12.68,
+        "rtfx": 297.9
+      }
+    },
+    "paired_bootstrap": {
+      "dca_vs_data": {
+        "wer_a": 13.69,
+        "wer_b": 12.63,
+        "delta": -1.061,
+        "ci95": [
+          -1.477,
+          -0.66
+        ],
+        "p_boot": 0.0001,
+        "wins_b": 597,
+        "wins_a": 439
+      },
+      "loop_vs_dca": {
+        "wer_a": 12.63,
+        "wer_b": 12.68,
+        "delta": 0.048,
+        "ci95": [
+          -0.079,
+          0.205
+        ],
+        "p_boot": 0.5354,
+        "wins_b": 31,
+        "wins_a": 36
+      },
+      "loop_vs_data": {
+        "wer_a": 13.69,
+        "wer_b": 12.68,
+        "delta": -1.014,
+        "ci95": [
+          -1.411,
+          -0.631
+        ],
+        "p_boot": 0.0001,
+        "wins_b": 599,
+        "wins_a": 438
+      },
+      "naive_vs_data": {
+        "wer_a": 13.69,
+        "wer_b": 13.47,
+        "delta": -0.221,
+        "ci95": [
+          -0.645,
+          0.206
+        ],
+        "p_boot": 0.3094,
+        "wins_b": 561,
+        "wins_a": 584
+      }
+    }
+  },
+  "parakeet_tdt": {
+    "rows_treble10_5db": {
+      "r1_base": {
+        "wer_5db": 19.54,
+        "rtfx": 3276.1
+      },
+      "r2_data_only": {
+        "wer_5db": 17.27,
+        "rtfx": 3539.1
+      },
+      "r3_naive_loop": {
+        "wer_5db": 17.7,
+        "rtfx": 2856.0
+      },
+      "r4_dca_only": {
+        "wer_5db": 17.39,
+        "rtfx": 2949.1
+      },
+      "r5_dca_loop": {
+        "wer_5db": 17.41,
+        "rtfx": 2280.2
+      }
+    },
+    "paired_bootstrap": {
+      "dca_vs_data": {
+        "wer_a": 17.27,
+        "wer_b": 17.39,
+        "delta": 0.119,
+        "ci95": [
+          -0.184,
+          0.422
+        ],
+        "p_boot": 0.4508,
+        "wins_b": 273,
+        "wins_a": 305
+      },
+      "loop_vs_dca": {
+        "wer_a": 17.39,
+        "wer_b": 17.41,
+        "delta": 0.026,
+        "ci95": [
+          -0.033,
+          0.088
+        ],
+        "p_boot": 0.4184,
+        "wins_b": 18,
+        "wins_a": 22
+      },
+      "loop_vs_data": {
+        "wer_a": 17.27,
+        "wer_b": 17.41,
+        "delta": 0.145,
+        "ci95": [
+          -0.156,
+          0.445
+        ],
+        "p_boot": 0.3558,
+        "wins_b": 275,
+        "wins_a": 311
+      },
+      "naive_vs_data": {
+        "wer_a": 17.27,
+        "wer_b": 17.7,
+        "delta": 0.436,
+        "ci95": [
+          0.085,
+          0.789
+        ],
+        "p_boot": 0.0158,
+        "wins_b": 331,
+        "wins_a": 462
+      }
+    }
+  },
+  "cohere_2p0": {
+    "rows_treble10_5db": {
+      "r1_base": {
+        "wer_5db": 11.49,
+        "rtfx": 477.2
+      },
+      "r2_data_only": {
+        "wer_5db": 4.06,
+        "rtfx": 835.8
+      },
+      "r3_naive_loop": {
+        "wer_5db": 3.66,
+        "rtfx": 686.9
+      },
+      "r4_dca_only": {
+        "wer_5db": 3.66,
+        "rtfx": 433.2
+      },
+      "r5_dca_loop": {
+        "wer_5db": 3.58,
+        "rtfx": 238.8
+      }
+    },
+    "paired_bootstrap": {
+      "dca_vs_data": {
+        "wer_a": 4.06,
+        "wer_b": 3.66,
+        "delta": -0.398,
+        "ci95": [
+          -0.664,
+          -0.174
+        ],
+        "p_boot": 0.0001,
+        "wins_b": 161,
+        "wins_a": 121
+      },
+      "loop_vs_dca": {
+        "wer_a": 3.66,
+        "wer_b": 3.58,
+        "delta": -0.078,
+        "ci95": [
+          -0.15,
+          -0.015
+        ],
+        "p_boot": 0.0134,
+        "wins_b": 45,
+        "wins_a": 28
+      },
+      "loop_vs_data": {
+        "wer_a": 4.06,
+        "wer_b": 3.58,
+        "delta": -0.476,
+        "ci95": [
+          -0.761,
+          -0.239
+        ],
+        "p_boot": 0.0001,
+        "wins_b": 178,
+        "wins_a": 122
+      },
+      "naive_vs_data": {
+        "wer_a": 4.06,
+        "wer_b": 3.66,
+        "delta": -0.401,
+        "ci95": [
+          -0.714,
+          -0.142
+        ],
+        "p_boot": 0.0004,
+        "wins_b": 159,
+        "wins_a": 168
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "whisper_turbo": {
+    "pub7_data_only": 5.68,
+    "pub7_ours": 5.598,
+    "delta": -0.081,
+    "ci95": [
+      -0.179,
+      0.017
+    ],
+    "p_boot": 0.1082,
+    "wins_ours_vs_data": 4218,
+    "losses_ours_vs_data": 3083
+  },
+  "parakeet_tdt": {
+    "pub7_data_only": 6.153,
+    "pub7_ours": 6.019,
+    "delta": -0.134,
+    "ci95": [
+      -0.182,
+      -0.086
+    ],
+    "p_boot": 0.0001,
+    "wins_ours_vs_data": 3103,
+    "losses_ours_vs_data": 2400
+  },
+  "cohere_2p0": {
+    "pub7_data_only": 4.429,
+    "pub7_ours": 4.334,
+    "delta": -0.095,
+    "ci95": [
+      -0.139,
+      -0.055
+    ],
+    "p_boot": 0.0001,
+    "wins_ours_vs_data": 2085,
+    "losses_ours_vs_data": 1684
+  }
+}
