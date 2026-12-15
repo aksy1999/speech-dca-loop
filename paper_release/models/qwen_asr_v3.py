@@ -624,16 +624,17 @@ class QwenASRCorticalV3(nn.Module):
         input_features_mask: torch.Tensor,
         enc_loops: Optional[int] = None,
         force_all_loops: bool = False,
+        bypass_adapters: bool = False,
     ) -> Dict[str, object]:
         from transformers.models.qwen3_asr.modeling_qwen3_asr import get_audio_cu_seqlens
 
-        k_loops = (self.cfg.max_enc_loops if enc_loops is None else enc_loops) if self.has_loop else 1
+        k_loops = 1 if bypass_adapters else ((self.cfg.max_enc_loops if enc_loops is None else enc_loops) if self.has_loop else 1)
         audio_tower = self.qwen_asr.model.audio_tower
         projector = self.qwen_asr.model.multi_modal_projector
 
         B, num_mel_bins, padded_len = input_features.shape
-        cond_vec = self.sensor(input_features, valid_frames=input_features_mask.bool()) if (self.is_cdr and self.sensor is not None) else None
-        feats_proc = self.wpe_enhancer(input_features, cond_vec) if (self.wpe_enhancer is not None and cond_vec is not None) else input_features
+        cond_vec = None if bypass_adapters else (self.sensor(input_features, valid_frames=input_features_mask.bool()) if (self.is_cdr and self.sensor is not None) else None)
+        feats_proc = input_features if bypass_adapters else (self.wpe_enhancer(input_features, cond_vec) if (self.wpe_enhancer is not None and cond_vec is not None) else input_features)
 
         chunk_len = audio_tower.n_window * 2
         num_chunks = padded_len // chunk_len
@@ -669,8 +670,8 @@ class QwenASRCorticalV3(nn.Module):
 
         stem_hist: List[torch.Tensor] = [h]
         for li in range(apex_s):
-            anch, r2, r1 = select_tele_refs(stem_hist, anchor_idx=0) if self.has_dca else (None, None, None)  # type: ignore[arg-type]
-            blp = self.base_audio_lora[str(li)] if str(li) in self.base_audio_lora else None
+            anch, r2, r1 = select_tele_refs(stem_hist, anchor_idx=0) if (self.has_dca and not bypass_adapters) else (None, None, None)  # type: ignore[arg-type]
+            blp = None if bypass_adapters else (self.base_audio_lora[str(li)] if str(li) in self.base_audio_lora else None)
             if use_ckpt:
                 h = grad_ckpt(self._run_audio_layer, li, h, anch, r2, r1, valid_indices, n_act, max_wlen, chunk_attn_mask, cond_per_tok, blp, None, use_reentrant=False)
             else:
@@ -681,17 +682,26 @@ class QwenASRCorticalV3(nn.Module):
         hist_p1 = list(stem_hist)
         hc = h_stem
         for li in range(apex_s, self.cfg.n_audio_layers):
-            anch, r2, r1 = select_tele_refs(hist_p1, anchor_idx=0) if self.has_dca else (None, None, None)  # type: ignore[arg-type]
-            blp = self.base_audio_lora[str(li)] if str(li) in self.base_audio_lora else None
+            anch, r2, r1 = select_tele_refs(hist_p1, anchor_idx=0) if (self.has_dca and not bypass_adapters) else (None, None, None)  # type: ignore[arg-type]
+            blp = None if bypass_adapters else (self.base_audio_lora[str(li)] if str(li) in self.base_audio_lora else None)
             if use_ckpt:
                 hc = grad_ckpt(self._run_audio_layer, li, hc, anch, r2, r1, valid_indices, n_act, max_wlen, chunk_attn_mask, cond_per_tok, blp, None, use_reentrant=False)
             else:
                 hc = self._run_audio_layer(li, hc, anch, r2, r1, valid_indices, n_act, max_wlen, chunk_attn_mask, cond_per_tok, blp, None)
             hist_p1.append(hc)
 
-        a_p1 = self._readout_audio_tower(hist_p1, valid_indices, n_act, max_wlen, cond_per_tok)
+        a_p1 = audio_tower.ln_post(hist_p1[-1]) if bypass_adapters else self._readout_audio_tower(hist_p1, valid_indices, n_act, max_wlen, cond_per_tok)
         a_passes = [a_p1]
         ctc_log_probs_list: List[torch.Tensor] = []
+
+        if bypass_adapters:
+            return {
+                "audio_embeds": projector(a_p1),
+                "a_passes": a_passes,
+                "utt_lens": utt_lens_list,
+                "cond_vec": None,
+                "ctc_log_probs": ctc_log_probs_list,
+            }
 
         if k_loops <= 1:
             if self.is_ppc and self.ppc_head is not None and self.training:
@@ -1023,7 +1033,7 @@ class QwenASRCorticalV3(nn.Module):
             return []
         B = len(wav_list)
         max_sec = max(len(w) for w in wav_list) / 16000.0
-        max_new = min(256, max(28, int(max_sec * 6.0) + 24))
+        max_new = min(512, max(28, int(max_sec * 6.0) + 24))
 
         feats, fmask, a_tok_lens = self.extract_gpu_qwen_mel(wav_list, device)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16):
@@ -1268,7 +1278,7 @@ class QwenASRCorticalV3(nn.Module):
         num_loops: Optional[int] = None,
     ) -> List[str]:
         nl = self.cfg.max_enc_loops if num_loops is None else num_loops
-        max_samples = 16000 * 30
+        max_samples = 16000 * 90
         if all(len(w) <= max_samples for w in wav_list):
             return self._decode_under30s_v4_contrastive_loop(wav_list, device, num_loops=nl)
 

@@ -1183,7 +1183,9 @@ class WhisperCorticalV3(nn.Module):
                 out[idx] = p
         for i, w in enumerate(wav_list):
             if len(w) > max_samples:
-                chunks = split_long_waveform_at_energy_valleys(w, sr=16000)
+                chunks = [w[s : s + max_samples] for s in range(0, len(w), max_samples) if len(w) - s >= 3200]
+                if not chunks:
+                    chunks = [w[:max_samples]]
                 cp = self._decode_under30s_v4_contrastive_loop(chunks, device, num_loops=nl)
                 out[i] = " ".join(x for x in cp if x).strip()
         return out

@@ -164,6 +164,7 @@ class ROVERMultiConditionDataset(Dataset):
             rir = self.rirs[rng.randrange(len(self.rirs))].astype(np.float32)
             if len(rir) > 16:
                 pk = int(np.argmax(np.abs(rir)))
+                rir = rir[: min(len(rir), pk + 8000)]
                 rir_n = rir / (np.sqrt(np.sum(rir * rir)) + 1e-8)
                 conv = scipy.signal.fftconvolve(out, rir_n, mode="full")
                 out = conv[pk : pk + L].astype(np.float32)
@@ -214,9 +215,10 @@ class ROVERMultiConditionDataset(Dataset):
 
         # URGENT-style 8kHz / 12kHz sample-rate bottleneck (resampled back to 16kHz)
         if rng.random() < float(self.aug.get("sr_bottleneck_prob", 0.28)):
-            sr_low = rng.choice([8000, 11025, 12000])
-            t_w = torch.from_numpy(out).unsqueeze(0)
-            out = AF.resample(AF.resample(t_w, 16000, sr_low), sr_low, 16000).squeeze(0).numpy().astype(np.float32)
+            sr_low = rng.choice([8000, 12000])
+            up, down = (1, 2) if sr_low == 8000 else (3, 4)
+            low_w = scipy.signal.resample_poly(out, up, down).astype(np.float32)
+            out = scipy.signal.resample_poly(low_w, down, up).astype(np.float32)
             out = out[:L] if len(out) >= L else np.pad(out, (0, L - len(out)))
 
         peak = float(np.max(np.abs(out)) + 1e-8)

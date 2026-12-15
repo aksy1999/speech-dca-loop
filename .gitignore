@@ -11,5 +11,5 @@ hf_cache/
 data_cache/
 checkpoints/*.pt
 checkpoints/*.safetensors
-paper/figures/*.png
+paper/
 .DS_Store

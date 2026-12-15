@@ -184,6 +184,20 @@ def build_model_for_eval(
             return StockCohereWrapper(mod, proc, language="en", transcript_mode="verbatim")
         raise ValueError(f"Unknown arch={arch}")
 
+    if arch == "whisper_v2":
+        from paper_release.models.whisper_v2 import WhisperDeliberationSTSDCAV2
+        mv2 = WhisperDeliberationSTSDCAV2.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
+        if clarity_tau is not None:
+            mv2.cfg.conf_gate_pass2 = float(clarity_tau)
+            mv2.cfg.conf_gate_pass3 = float(clarity_tau) * 0.80
+        return mv2.eval()
+    if arch == "qwen_v2":
+        from paper_release.models.qwen_asr_v2 import QwenASRDeliberationSTSDCAV2
+        qv2 = QwenASRDeliberationSTSDCAV2.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
+        if clarity_tau is not None:
+            qv2.cfg.conf_gate_pass2 = float(clarity_tau)
+            qv2.cfg.conf_gate_pass3 = float(clarity_tau) * 0.80
+        return qv2.eval()
     if arch == "whisper":
         m = WhisperCorticalV3.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
         m.cfg.enable_v4_wpe = False
@@ -219,7 +233,7 @@ def build_model_for_eval(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arch", required=True, choices=["whisper", "qwen_asr", "parakeet_tdt", "parakeet_tdt_vec", "cohere", "cohere_v9"])
+    ap.add_argument("--arch", required=True, choices=["whisper", "whisper_v2", "qwen_asr", "qwen_v2", "parakeet_tdt", "parakeet_tdt_vec", "cohere", "cohere_v9"])
     ap.add_argument("--mode", required=True, choices=["stock", "ours"])
     ap.add_argument("--target", required=True, help="HF model ID (for stock) or checkpoint path (for ours)")
     ap.add_argument("--loops", type=str, default="1,2,3")
