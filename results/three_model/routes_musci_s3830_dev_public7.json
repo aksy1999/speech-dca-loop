@@ -1,0 +1,331 @@
+{
+  "lock_sha256": "4004591ea928b6ddc67471e8f16dc6a9b417c608e42933c5e679468e2484c8dc",
+  "reference": {
+    "1_2": {
+      "loops": 2,
+      "per_dataset": {
+        "ami_cleaned": {
+          "wer": 6.553893233594016,
+          "num_utts": 7715,
+          "num_recordings": 7715,
+          "total_ref_words": 82348,
+          "total_errors": 5397,
+          "ins": 1089,
+          "del": 1875,
+          "sub": 2433,
+          "audio_length": 28727.590312500022,
+          "inference_time": 78.80969209480165,
+          "single_h100_rtfx": 364.5
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 5.566380878150169,
+          "num_utts": 341,
+          "num_recordings": 6,
+          "total_ref_words": 15396,
+          "total_errors": 857,
+          "ins": 109,
+          "del": 225,
+          "sub": 523,
+          "audio_length": 6900.937625000003,
+          "inference_time": 13.846434328937905,
+          "single_h100_rtfx": 498.4
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.466940119805712,
+          "num_utts": 18757,
+          "num_recordings": 18757,
+          "total_ref_words": 397143,
+          "total_errors": 25683,
+          "ins": 6715,
+          "del": 4220,
+          "sub": 14748,
+          "audio_length": 126515.19600000019,
+          "inference_time": 307.22616138669656,
+          "single_h100_rtfx": 411.8
+        },
+        "spgispeech": {
+          "wer": 1.8510316489347973,
+          "num_utts": 39341,
+          "num_recordings": 39341,
+          "total_ref_words": 968595,
+          "total_errors": 17929,
+          "ins": 4208,
+          "del": 3671,
+          "sub": 10050,
+          "audio_length": 360007.49950000306,
+          "inference_time": 699.452832027904,
+          "single_h100_rtfx": 514.7
+        },
+        "urgent2024": {
+          "wer": 9.479644108924239,
+          "num_utts": 1000,
+          "num_recordings": 1000,
+          "total_ref_words": 18545,
+          "total_errors": 1758,
+          "ins": 222,
+          "del": 648,
+          "sub": 888,
+          "audio_length": 6928.642312499995,
+          "inference_time": 15.45117920590584,
+          "single_h100_rtfx": 448.4
+        },
+        "monsoon_en_in": {
+          "wer": 3.3477255519859215,
+          "num_utts": 2102,
+          "num_recordings": 2102,
+          "total_ref_words": 48869,
+          "total_errors": 1636,
+          "ins": 356,
+          "del": 353,
+          "sub": 927,
+          "audio_length": 20247.60743749999,
+          "inference_time": 37.19687364657874,
+          "single_h100_rtfx": 544.3
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 1.4903548731792362,
+          "num_utts": 628,
+          "num_recordings": 628,
+          "total_ref_words": 17781,
+          "total_errors": 265,
+          "ins": 34,
+          "del": 90,
+          "sub": 141,
+          "audio_length": 7122.378374999999,
+          "inference_time": 14.266169857350143,
+          "single_h100_rtfx": 499.2
+        }
+      },
+      "active_params": 2120649500,
+      "public_7_avg": 4.965138630653442,
+      "public_7_totals": {
+        "num_utts": 69884,
+        "num_recordings": 69549,
+        "total_ref_words": 1548677,
+        "total_errors": 53525,
+        "ins": 12733,
+        "del": 11082,
+        "sub": 29710
+      },
+      "public_7_pooled_rtfx": 477.1
+    }
+  },
+  "candidate": {
+    "1_1": {
+      "loops": 1,
+      "per_dataset": {
+        "ami_cleaned": {
+          "wer": 6.6000388594744255,
+          "num_utts": 7715,
+          "num_recordings": 7715,
+          "total_ref_words": 82348,
+          "total_errors": 5435,
+          "ins": 1147,
+          "del": 1854,
+          "sub": 2434,
+          "audio_length": 28727.590312500022,
+          "inference_time": 75.83285954710931,
+          "single_h100_rtfx": 378.8
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 5.683294362171993,
+          "num_utts": 341,
+          "num_recordings": 6,
+          "total_ref_words": 15396,
+          "total_errors": 875,
+          "ins": 118,
+          "del": 224,
+          "sub": 533,
+          "audio_length": 6900.937625000003,
+          "inference_time": 13.275633896002565,
+          "single_h100_rtfx": 519.8
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.515789023097474,
+          "num_utts": 18757,
+          "num_recordings": 18757,
+          "total_ref_words": 397143,
+          "total_errors": 25877,
+          "ins": 6861,
+          "del": 4188,
+          "sub": 14828,
+          "audio_length": 126515.19600000019,
+          "inference_time": 297.33654515596515,
+          "single_h100_rtfx": 425.5
+        },
+        "spgispeech": {
+          "wer": 1.8676536632958047,
+          "num_utts": 39341,
+          "num_recordings": 39341,
+          "total_ref_words": 968595,
+          "total_errors": 18090,
+          "ins": 4279,
+          "del": 3722,
+          "sub": 10089,
+          "audio_length": 360007.49950000306,
+          "inference_time": 667.3970709434576,
+          "single_h100_rtfx": 539.4
+        },
+        "urgent2024": {
+          "wer": 9.555136155297925,
+          "num_utts": 1000,
+          "num_recordings": 1000,
+          "total_ref_words": 18545,
+          "total_errors": 1772,
+          "ins": 241,
+          "del": 632,
+          "sub": 899,
+          "audio_length": 6928.642312499995,
+          "inference_time": 14.839426321443145,
+          "single_h100_rtfx": 466.9
+        },
+        "monsoon_en_in": {
+          "wer": 3.3927438662546807,
+          "num_utts": 2102,
+          "num_recordings": 2102,
+          "total_ref_words": 48869,
+          "total_errors": 1658,
+          "ins": 379,
+          "del": 344,
+          "sub": 935,
+          "audio_length": 20247.60743749999,
+          "inference_time": 35.681560064898896,
+          "single_h100_rtfx": 567.5
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 1.5240987571002755,
+          "num_utts": 628,
+          "num_recordings": 628,
+          "total_ref_words": 17781,
+          "total_errors": 271,
+          "ins": 35,
+          "del": 95,
+          "sub": 141,
+          "audio_length": 7122.378374999999,
+          "inference_time": 13.717169051989776,
+          "single_h100_rtfx": 519.2
+        }
+      },
+      "active_params": 2109073688,
+      "public_7_avg": 5.01982209809894,
+      "public_7_totals": {
+        "num_utts": 69884,
+        "num_recordings": 69549,
+        "total_ref_words": 1548677,
+        "total_errors": 53978,
+        "ins": 13060,
+        "del": 11059,
+        "sub": 29859
+      },
+      "public_7_pooled_rtfx": 497.7
+    },
+    "1_2": {
+      "loops": 2,
+      "per_dataset": {
+        "ami_cleaned": {
+          "wer": 6.583037839413222,
+          "num_utts": 7715,
+          "num_recordings": 7715,
+          "total_ref_words": 82348,
+          "total_errors": 5421,
+          "ins": 1142,
+          "del": 1855,
+          "sub": 2424,
+          "audio_length": 28727.590312500022,
+          "inference_time": 80.53860734030611,
+          "single_h100_rtfx": 356.7
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 5.670303975058457,
+          "num_utts": 341,
+          "num_recordings": 6,
+          "total_ref_words": 15396,
+          "total_errors": 873,
+          "ins": 115,
+          "del": 227,
+          "sub": 531,
+          "audio_length": 6900.937625000003,
+          "inference_time": 13.765756566892401,
+          "single_h100_rtfx": 501.3
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.512012046038833,
+          "num_utts": 18757,
+          "num_recordings": 18757,
+          "total_ref_words": 397143,
+          "total_errors": 25862,
+          "ins": 6869,
+          "del": 4173,
+          "sub": 14820,
+          "audio_length": 126515.19600000019,
+          "inference_time": 311.64695616104035,
+          "single_h100_rtfx": 406.0
+        },
+        "spgispeech": {
+          "wer": 1.868479601897594,
+          "num_utts": 39341,
+          "num_recordings": 39341,
+          "total_ref_words": 968595,
+          "total_errors": 18098,
+          "ins": 4263,
+          "del": 3733,
+          "sub": 10102,
+          "audio_length": 360007.49950000306,
+          "inference_time": 699.1747590133692,
+          "single_h100_rtfx": 514.9
+        },
+        "urgent2024": {
+          "wer": 9.576705311404691,
+          "num_utts": 1000,
+          "num_recordings": 1000,
+          "total_ref_words": 18545,
+          "total_errors": 1776,
+          "ins": 239,
+          "del": 635,
+          "sub": 902,
+          "audio_length": 6928.642312499995,
+          "inference_time": 15.342750444891887,
+          "single_h100_rtfx": 451.6
+        },
+        "monsoon_en_in": {
+          "wer": 3.400929014303546,
+          "num_utts": 2102,
+          "num_recordings": 2102,
+          "total_ref_words": 48869,
+          "total_errors": 1662,
+          "ins": 378,
+          "del": 347,
+          "sub": 937,
+          "audio_length": 20247.60743749999,
+          "inference_time": 37.18865449004811,
+          "single_h100_rtfx": 544.5
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 1.5240987571002755,
+          "num_utts": 628,
+          "num_recordings": 628,
+          "total_ref_words": 17781,
+          "total_errors": 271,
+          "ins": 34,
+          "del": 95,
+          "sub": 142,
+          "audio_length": 7122.378374999999,
+          "inference_time": 14.410002818913163,
+          "single_h100_rtfx": 494.3
+        }
+      },
+      "active_params": 2117995292,
+      "public_7_avg": 5.01936664931666,
+      "public_7_totals": {
+        "num_utts": 69884,
+        "num_recordings": 69549,
+        "total_ref_words": 1548677,
+        "total_errors": 53963,
+        "ins": 13040,
+        "del": 11065,
+        "sub": 29858
+      },
+      "public_7_pooled_rtfx": 474.8
+    }
+  }
+}

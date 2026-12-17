@@ -1,0 +1,3369 @@
+{
+  "checkpoint": "best_v3_routes_stageai_s3830_full_cdr_ppc.pt",
+  "sha256": "ccc6b99c0d055933cecf5d25276a364508ed6f50a094a5577440b4b5797d08ee",
+  "reference": "best_v3_stageai_all_dca_s101_full_cdr_ppc.pt",
+  "reference_sha256": "270d2c00b660b81aac4c46a3aeab23492e1201af7cbd5ee7c7a5c8006293caa3",
+  "reference_tau": 0.24,
+  "dev_sha256": "0b89f3cd8dab82ef08c0161da4ae396da30c75fdd7a9d4e24f3606d8815963d4",
+  "matched_batch": 64,
+  "limit": 128,
+  "batch": 32,
+  "runs": [
+    {
+      "placement": "off",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.346783832681953,
+      "rtfx": 555.1165931028637,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 16,
+          "del": 20,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.170073870468991,
+          "n": 128,
+          "ins": 176,
+          "del": 166,
+          "sub": 250,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 89,
+          "del": 29,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6433353621424223,
+          "n": 128,
+          "ins": 16,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.546659304251795,
+          "n": 128,
+          "ins": 27,
+          "del": 25,
+          "sub": 139,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.590909090909091,
+          "n": 128,
+          "ins": 66,
+          "del": 37,
+          "sub": 64,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4292845257903495,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 14.448285796446726,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "full",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.297835580605411,
+      "rtfx": 210.0665437886331,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.058905058905059,
+          "n": 128,
+          "ins": 17,
+          "del": 19,
+          "sub": 37,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.238790585809998,
+          "n": 128,
+          "ins": 181,
+          "del": 162,
+          "sub": 253,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.887992553521564,
+          "n": 128,
+          "ins": 87,
+          "del": 29,
+          "sub": 106,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.582471089470481,
+          "n": 128,
+          "ins": 17,
+          "del": 9,
+          "sub": 26,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.160132523467698,
+          "n": 128,
+          "ins": 26,
+          "del": 25,
+          "sub": 133,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.727272727272727,
+          "n": 128,
+          "ins": 70,
+          "del": 39,
+          "sub": 61,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4292845257903495,
+          "n": 128,
+          "ins": 30,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 38.18067857378628,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.234491607776264,
+      "rtfx": 165.60336377059056,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.058905058905059,
+          "n": 128,
+          "ins": 16,
+          "del": 22,
+          "sub": 35,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.04981961862223,
+          "n": 128,
+          "ins": 179,
+          "del": 154,
+          "sub": 252,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.981073533974557,
+          "n": 128,
+          "ins": 90,
+          "del": 28,
+          "sub": 107,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.704199634814364,
+          "n": 128,
+          "ins": 18,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 9.939260077305356,
+          "n": 128,
+          "ins": 25,
+          "del": 29,
+          "sub": 126,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.545454545454546,
+          "n": 128,
+          "ins": 64,
+          "del": 40,
+          "sub": 62,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3627287853577372,
+          "n": 128,
+          "ins": 29,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 48.43188571103383,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6289832592010498,
+        0.8071198463439941
+      ]
+    },
+    {
+      "placement": "milestones",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.409543809031999,
+      "rtfx": 348.0580117797523,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.197505197505198,
+          "n": 128,
+          "ins": 17,
+          "del": 19,
+          "sub": 39,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.15289469163374,
+          "n": 128,
+          "ins": 178,
+          "del": 162,
+          "sub": 251,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.981073533974557,
+          "n": 128,
+          "ins": 88,
+          "del": 30,
+          "sub": 107,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.55203895313451,
+          "n": 128,
+          "ins": 16,
+          "del": 9,
+          "sub": 26,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.657095527332965,
+          "n": 128,
+          "ins": 29,
+          "del": 22,
+          "sub": 142,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.863636363636364,
+          "n": 128,
+          "ins": 70,
+          "del": 37,
+          "sub": 66,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4625623960066556,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 23.04352411394939,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "milestones",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.3326262341779715,
+      "rtfx": 264.58168836745546,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 16,
+          "del": 24,
+          "sub": 34,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.998282082116475,
+          "n": 128,
+          "ins": 177,
+          "del": 154,
+          "sub": 251,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 7.012100527458889,
+          "n": 128,
+          "ins": 89,
+          "del": 29,
+          "sub": 108,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.704199634814364,
+          "n": 128,
+          "ins": 18,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.325786858089453,
+          "n": 128,
+          "ins": 24,
+          "del": 32,
+          "sub": 131,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.863636363636364,
+          "n": 128,
+          "ins": 68,
+          "del": 40,
+          "sub": 65,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.2961730449251245,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 24,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 30.313825711025856,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.627672553062439,
+        0.8178972601890564
+      ]
+    },
+    {
+      "placement": "early",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.380221241763027,
+      "rtfx": 346.7247007787877,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 17,
+          "del": 19,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.94674454561072,
+          "n": 128,
+          "ins": 176,
+          "del": 156,
+          "sub": 247,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 90,
+          "del": 29,
+          "sub": 104,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6129032258064515,
+          "n": 128,
+          "ins": 16,
+          "del": 9,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.546659304251795,
+          "n": 128,
+          "ins": 25,
+          "del": 26,
+          "sub": 140,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 8.045454545454547,
+          "n": 128,
+          "ins": 71,
+          "del": 38,
+          "sub": 68,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4625623960066556,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 23.13213673408609,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "early",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.341433870131875,
+      "rtfx": 281.06289148296213,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 16,
+          "del": 23,
+          "sub": 35,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.04981961862223,
+          "n": 128,
+          "ins": 179,
+          "del": 154,
+          "sub": 252,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 91,
+          "del": 27,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.704199634814364,
+          "n": 128,
+          "ins": 18,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.60187741579238,
+          "n": 128,
+          "ins": 28,
+          "del": 32,
+          "sub": 132,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.590909090909091,
+          "n": 128,
+          "ins": 64,
+          "del": 40,
+          "sub": 63,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3960066555740434,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 27,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 28.53625800681766,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6132487654685974,
+        0.8113135099411011
+      ]
+    },
+    {
+      "placement": "middle",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.360294765117755,
+      "rtfx": 330.97455084320126,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.2668052668052665,
+          "n": 128,
+          "ins": 19,
+          "del": 19,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.170073870468991,
+          "n": 128,
+          "ins": 180,
+          "del": 160,
+          "sub": 252,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.887992553521564,
+          "n": 128,
+          "ins": 87,
+          "del": 29,
+          "sub": 106,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.582471089470481,
+          "n": 128,
+          "ins": 16,
+          "del": 10,
+          "sub": 26,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.491441192711209,
+          "n": 128,
+          "ins": 27,
+          "del": 24,
+          "sub": 139,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.727272727272727,
+          "n": 128,
+          "ins": 70,
+          "del": 38,
+          "sub": 62,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3960066555740434,
+          "n": 128,
+          "ins": 30,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 24.232930196798407,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "middle",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.37115912939129,
+      "rtfx": 270.84112045071817,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.197505197505198,
+          "n": 128,
+          "ins": 17,
+          "del": 23,
+          "sub": 35,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.04981961862223,
+          "n": 128,
+          "ins": 179,
+          "del": 152,
+          "sub": 254,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 89,
+          "del": 27,
+          "sub": 107,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.704199634814364,
+          "n": 128,
+          "ins": 18,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.546659304251795,
+          "n": 128,
+          "ins": 27,
+          "del": 29,
+          "sub": 135,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.818181818181818,
+          "n": 128,
+          "ins": 67,
+          "del": 40,
+          "sub": 65,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3627287853577372,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 29.6132403165102,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6154729127883911,
+        0.808294415473938
+      ]
+    },
+    {
+      "placement": "late",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.334548259499897,
+      "rtfx": 340.61815224000526,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 16,
+          "del": 20,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.221611406974747,
+          "n": 128,
+          "ins": 180,
+          "del": 162,
+          "sub": 253,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.856965560037233,
+          "n": 128,
+          "ins": 87,
+          "del": 29,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.55203895313451,
+          "n": 128,
+          "ins": 16,
+          "del": 9,
+          "sub": 26,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.381004969630037,
+          "n": 128,
+          "ins": 24,
+          "del": 23,
+          "sub": 141,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.7727272727272725,
+          "n": 128,
+          "ins": 69,
+          "del": 37,
+          "sub": 65,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4292845257903495,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 23.546846034936607,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "late",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.288310286459951,
+      "rtfx": 236.81644777010087,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.197505197505198,
+          "n": 128,
+          "ins": 17,
+          "del": 23,
+          "sub": 35,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.066998797457481,
+          "n": 128,
+          "ins": 180,
+          "del": 155,
+          "sub": 251,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.856965560037233,
+          "n": 128,
+          "ins": 87,
+          "del": 29,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.704199634814364,
+          "n": 128,
+          "ins": 18,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.160132523467698,
+          "n": 128,
+          "ins": 23,
+          "del": 29,
+          "sub": 132,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.636363636363637,
+          "n": 128,
+          "ins": 65,
+          "del": 40,
+          "sub": 63,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3960066555740434,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 27,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 33.86793131567538,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6270698308944702,
+        0.8095031976699829
+      ]
+    },
+    {
+      "placement": "readout",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.392238378136498,
+      "rtfx": 483.547199522216,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 16,
+          "del": 20,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.170073870468991,
+          "n": 128,
+          "ins": 177,
+          "del": 161,
+          "sub": 254,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 88,
+          "del": 29,
+          "sub": 106,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6433353621424223,
+          "n": 128,
+          "ins": 16,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.546659304251795,
+          "n": 128,
+          "ins": 27,
+          "del": 24,
+          "sub": 140,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.909090909090908,
+          "n": 128,
+          "ins": 70,
+          "del": 38,
+          "sub": 66,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4292845257903495,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 16.58676380594261,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "readout",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.324937985761813,
+      "rtfx": 365.1796028879178,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.2668052668052665,
+          "n": 128,
+          "ins": 16,
+          "del": 24,
+          "sub": 36,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.04981961862223,
+          "n": 128,
+          "ins": 182,
+          "del": 151,
+          "sub": 252,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.794911573068569,
+          "n": 128,
+          "ins": 87,
+          "del": 28,
+          "sub": 104,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.704199634814364,
+          "n": 128,
+          "ins": 18,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.381004969630037,
+          "n": 128,
+          "ins": 24,
+          "del": 29,
+          "sub": 135,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.681818181818182,
+          "n": 128,
+          "ins": 66,
+          "del": 40,
+          "sub": 63,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3960066555740434,
+          "n": 128,
+          "ins": 29,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 21.96311930916272,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6175863146781921,
+        0.8144226670265198
+      ]
+    },
+    {
+      "placement": "full:no_readout",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.292877757471881,
+      "rtfx": 231.515301361713,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.197505197505198,
+          "n": 128,
+          "ins": 17,
+          "del": 19,
+          "sub": 39,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.032640439786979,
+          "n": 128,
+          "ins": 176,
+          "del": 158,
+          "sub": 250,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.887992553521564,
+          "n": 128,
+          "ins": 88,
+          "del": 29,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6129032258064515,
+          "n": 128,
+          "ins": 16,
+          "del": 9,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.104914411927112,
+          "n": 128,
+          "ins": 23,
+          "del": 27,
+          "sub": 133,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.818181818181818,
+          "n": 128,
+          "ins": 70,
+          "del": 39,
+          "sub": 63,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3960066555740434,
+          "n": 128,
+          "ins": 29,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 34.64342590025626,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "full:no_readout",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.2935454155323,
+      "rtfx": 180.69186022200566,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.058905058905059,
+          "n": 128,
+          "ins": 18,
+          "del": 18,
+          "sub": 37,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.135715512798487,
+          "n": 128,
+          "ins": 178,
+          "del": 162,
+          "sub": 250,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.950046540490226,
+          "n": 128,
+          "ins": 90,
+          "del": 27,
+          "sub": 107,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6737674984783932,
+          "n": 128,
+          "ins": 17,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.270568746548868,
+          "n": 128,
+          "ins": 26,
+          "del": 29,
+          "sub": 131,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.636363636363637,
+          "n": 128,
+          "ins": 67,
+          "del": 40,
+          "sub": 61,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.329450915141431,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 44.38762862724252,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6497586965560913,
+        0.8274627923965454
+      ]
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.273693123177236,
+      "rtfx": 227.3038401823651,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 17,
+          "del": 19,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.135715512798487,
+          "n": 128,
+          "ins": 179,
+          "del": 160,
+          "sub": 251,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.887992553521564,
+          "n": 128,
+          "ins": 88,
+          "del": 29,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6129032258064515,
+          "n": 128,
+          "ins": 16,
+          "del": 9,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 9.99447818884594,
+          "n": 128,
+          "ins": 25,
+          "del": 26,
+          "sub": 130,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.727272727272727,
+          "n": 128,
+          "ins": 71,
+          "del": 38,
+          "sub": 61,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4292845257903495,
+          "n": 128,
+          "ins": 30,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 35.28529558086302,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.291567672959279,
+      "rtfx": 175.9250796684094,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 18,
+          "del": 19,
+          "sub": 37,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.066998797457481,
+          "n": 128,
+          "ins": 180,
+          "del": 156,
+          "sub": 250,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.981073533974557,
+          "n": 128,
+          "ins": 90,
+          "del": 27,
+          "sub": 108,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6737674984783932,
+          "n": 128,
+          "ins": 17,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.270568746548868,
+          "n": 128,
+          "ins": 27,
+          "del": 27,
+          "sub": 132,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.590909090909091,
+          "n": 128,
+          "ins": 66,
+          "del": 40,
+          "sub": 61,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.329450915141431,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 45.59033426397946,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6289832592010498,
+        0.8071198463439941
+      ]
+    },
+    {
+      "placement": "milestones:encoder",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.375401567175625,
+      "rtfx": 389.5954183744226,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.197505197505198,
+          "n": 128,
+          "ins": 17,
+          "del": 19,
+          "sub": 39,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.221611406974747,
+          "n": 128,
+          "ins": 181,
+          "del": 165,
+          "sub": 249,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 88,
+          "del": 30,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.582471089470481,
+          "n": 128,
+          "ins": 16,
+          "del": 10,
+          "sub": 26,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.381004969630037,
+          "n": 128,
+          "ins": 25,
+          "del": 25,
+          "sub": 138,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.863636363636364,
+          "n": 128,
+          "ins": 70,
+          "del": 37,
+          "sub": 66,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4625623960066556,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 20.586697915918194,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "milestones:encoder",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.392542302843899,
+      "rtfx": 287.98187673991646,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.058905058905059,
+          "n": 128,
+          "ins": 17,
+          "del": 20,
+          "sub": 36,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.032640439786979,
+          "n": 128,
+          "ins": 178,
+          "del": 158,
+          "sub": 248,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 7.012100527458889,
+          "n": 128,
+          "ins": 89,
+          "del": 28,
+          "sub": 109,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6737674984783932,
+          "n": 128,
+          "ins": 17,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.82274986195472,
+          "n": 128,
+          "ins": 31,
+          "del": 25,
+          "sub": 140,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.818181818181818,
+          "n": 128,
+          "ins": 66,
+          "del": 40,
+          "sub": 66,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.329450915141431,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 27.85065254208166,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.627672553062439,
+        0.8178972601890564
+      ]
+    },
+    {
+      "placement": "early:encoder",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.323547086330222,
+      "rtfx": 389.1343475754658,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.2668052668052665,
+          "n": 128,
+          "ins": 18,
+          "del": 19,
+          "sub": 39,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.015461260951726,
+          "n": 128,
+          "ins": 173,
+          "del": 160,
+          "sub": 250,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 90,
+          "del": 29,
+          "sub": 104,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6129032258064515,
+          "n": 128,
+          "ins": 16,
+          "del": 9,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.215350635008283,
+          "n": 128,
+          "ins": 25,
+          "del": 25,
+          "sub": 135,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.7727272727272725,
+          "n": 128,
+          "ins": 68,
+          "del": 38,
+          "sub": 65,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4625623960066556,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 20.61109032772947,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "early:encoder",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.353231373149517,
+      "rtfx": 308.7445911486388,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.058905058905059,
+          "n": 128,
+          "ins": 17,
+          "del": 20,
+          "sub": 36,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.015461260951726,
+          "n": 128,
+          "ins": 178,
+          "del": 154,
+          "sub": 251,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.981073533974557,
+          "n": 128,
+          "ins": 90,
+          "del": 27,
+          "sub": 108,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.704199634814364,
+          "n": 128,
+          "ins": 17,
+          "del": 11,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.60187741579238,
+          "n": 128,
+          "ins": 28,
+          "del": 26,
+          "sub": 138,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.681818181818182,
+          "n": 128,
+          "ins": 66,
+          "del": 40,
+          "sub": 63,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4292845257903495,
+          "n": 128,
+          "ins": 29,
+          "del": 17,
+          "sub": 27,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 25.97772857383825,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6132487654685974,
+        0.8113135099411011
+      ]
+    },
+    {
+      "placement": "middle:encoder",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.353798165309627,
+      "rtfx": 370.08234957549706,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.197505197505198,
+          "n": 128,
+          "ins": 18,
+          "del": 19,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.221611406974747,
+          "n": 128,
+          "ins": 181,
+          "del": 160,
+          "sub": 254,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.950046540490226,
+          "n": 128,
+          "ins": 87,
+          "del": 29,
+          "sub": 108,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6129032258064515,
+          "n": 128,
+          "ins": 16,
+          "del": 9,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.325786858089453,
+          "n": 128,
+          "ins": 25,
+          "del": 26,
+          "sub": 136,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.7727272727272725,
+          "n": 128,
+          "ins": 69,
+          "del": 38,
+          "sub": 64,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3960066555740434,
+          "n": 128,
+          "ins": 30,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 21.672158093191683,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "middle:encoder",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.3149578104855255,
+      "rtfx": 296.12769569510795,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.058905058905059,
+          "n": 128,
+          "ins": 17,
+          "del": 20,
+          "sub": 36,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.084177976292734,
+          "n": 128,
+          "ins": 180,
+          "del": 155,
+          "sub": 252,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.825938566552901,
+          "n": 128,
+          "ins": 87,
+          "del": 28,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6737674984783932,
+          "n": 128,
+          "ins": 17,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.381004969630037,
+          "n": 128,
+          "ins": 26,
+          "del": 31,
+          "sub": 131,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.818181818181818,
+          "n": 128,
+          "ins": 67,
+          "del": 40,
+          "sub": 65,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3627287853577372,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 27.084542594617233,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6154729127883911,
+        0.808294415473938
+      ]
+    },
+    {
+      "placement": "late:encoder",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.325182343078788,
+      "rtfx": 381.78043423548314,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 16,
+          "del": 20,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.204432228139495,
+          "n": 128,
+          "ins": 179,
+          "del": 165,
+          "sub": 250,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 89,
+          "del": 29,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.55203895313451,
+          "n": 128,
+          "ins": 16,
+          "del": 9,
+          "sub": 26,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.270568746548868,
+          "n": 128,
+          "ins": 24,
+          "del": 26,
+          "sub": 136,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.7727272727272725,
+          "n": 128,
+          "ins": 69,
+          "del": 37,
+          "sub": 65,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4292845257903495,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 21.008104314096272,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "late:encoder",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.3749427290009075,
+      "rtfx": 255.94600881128093,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 17,
+          "del": 22,
+          "sub": 35,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.04981961862223,
+          "n": 128,
+          "ins": 181,
+          "del": 157,
+          "sub": 247,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.825938566552901,
+          "n": 128,
+          "ins": 87,
+          "del": 28,
+          "sub": 105,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6737674984783932,
+          "n": 128,
+          "ins": 17,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.877967973495306,
+          "n": 128,
+          "ins": 31,
+          "del": 24,
+          "sub": 142,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.7727272727272725,
+          "n": 128,
+          "ins": 67,
+          "del": 39,
+          "sub": 65,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.2961730449251245,
+          "n": 128,
+          "ins": 27,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 31.336621441179886,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6270698308944702,
+        0.8095031976699829
+      ]
+    },
+    {
+      "placement": "readout:encoder",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.344520038805203,
+      "rtfx": 574.8082388314192,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 16,
+          "del": 20,
+          "sub": 38,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.118536333963236,
+          "n": 128,
+          "ins": 173,
+          "del": 161,
+          "sub": 255,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.919019547005894,
+          "n": 128,
+          "ins": 88,
+          "del": 29,
+          "sub": 106,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6433353621424223,
+          "n": 128,
+          "ins": 16,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 10.491441192711209,
+          "n": 128,
+          "ins": 26,
+          "del": 24,
+          "sub": 140,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.681818181818182,
+          "n": 128,
+          "ins": 67,
+          "del": 38,
+          "sub": 64,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.4292845257903495,
+          "n": 128,
+          "ins": 31,
+          "del": 17,
+          "sub": 25,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 13.953319812892005,
+      "audio": 8020.483187500002
+    },
+    {
+      "placement": "readout:encoder",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.404862437881644,
+      "rtfx": 415.2993030660592,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 5.128205128205128,
+          "n": 128,
+          "ins": 17,
+          "del": 20,
+          "sub": 37,
+          "ref_len": 1443
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 10.101357155127985,
+          "n": 128,
+          "ins": 182,
+          "del": 155,
+          "sub": 251,
+          "ref_len": 5821
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.887992553521564,
+          "n": 128,
+          "ins": 88,
+          "del": 28,
+          "sub": 106,
+          "ref_len": 3223
+        },
+        "spgispeech": {
+          "wer": 1.6737674984783932,
+          "n": 128,
+          "ins": 17,
+          "del": 10,
+          "sub": 28,
+          "ref_len": 3286
+        },
+        "urgent2024": {
+          "wer": 11.043622308117062,
+          "n": 128,
+          "ins": 34,
+          "del": 23,
+          "sub": 143,
+          "ref_len": 1811
+        },
+        "monsoon_en_in": {
+          "wer": 7.636363636363637,
+          "n": 128,
+          "ins": 65,
+          "del": 40,
+          "sub": 63,
+          "ref_len": 2200
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 2.3627287853577372,
+          "n": 128,
+          "ins": 28,
+          "del": 17,
+          "sub": 26,
+          "ref_len": 3005
+        }
+      },
+      "seconds": 19.31253707455471,
+      "audio": 8020.483187500002,
+      "decisions": 897,
+      "refined": 897,
+      "thresholds": [
+        0.6175863146781921,
+        0.8144226670265198
+      ]
+    }
+  ],
+  "reference_dev": {
+    "dev7": 6.27120351127322,
+    "rtfx": 161.62959484672763,
+    "splits": {
+      "ami_cleaned": {
+        "wer": 6.037174721189591,
+        "n": 600,
+        "ins": 93,
+        "del": 103,
+        "sub": 210,
+        "ref_len": 6725
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "wer": 9.69908651262762,
+        "n": 340,
+        "ins": 444,
+        "del": 385,
+        "sub": 615,
+        "ref_len": 14888
+      },
+      "gigaspeech_cleaned": {
+        "wer": 6.45446507515473,
+        "n": 700,
+        "ins": 443,
+        "del": 136,
+        "sub": 516,
+        "ref_len": 16965
+      },
+      "spgispeech": {
+        "wer": 1.6872260169232336,
+        "n": 800,
+        "ins": 93,
+        "del": 57,
+        "sub": 181,
+        "ref_len": 19618
+      },
+      "urgent2024": {
+        "wer": 9.164110429447852,
+        "n": 406,
+        "ins": 45,
+        "del": 84,
+        "sub": 349,
+        "ref_len": 5216
+      },
+      "monsoon_en_in": {
+        "wer": 7.335010644474551,
+        "n": 600,
+        "ins": 305,
+        "del": 193,
+        "sub": 260,
+        "ref_len": 10334
+      },
+      "voxpopuli_cleaned_aa": {
+        "wer": 3.5213511790949648,
+        "n": 500,
+        "ins": 135,
+        "del": 111,
+        "sub": 196,
+        "ref_len": 12552
+      }
+    },
+    "seconds": 205.05749098071828,
+    "audio": 33143.3591875
+  },
+  "speed_floor": 145.46663536205486,
+  "finalists": [
+    {
+      "placement": "full:encoder",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.2799022329015015,
+      "rtfx": 220.9824978595171,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.275092936802975,
+          "n": 600,
+          "ins": 99,
+          "del": 101,
+          "sub": 222,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.658785599140247,
+          "n": 340,
+          "ins": 444,
+          "del": 383,
+          "sub": 611,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.442676097848511,
+          "n": 700,
+          "ins": 439,
+          "del": 137,
+          "sub": 517,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7178101743296974,
+          "n": 800,
+          "ins": 95,
+          "del": 59,
+          "sub": 183,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 8.876533742331288,
+          "n": 406,
+          "ins": 42,
+          "del": 82,
+          "sub": 339,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.451132185020322,
+          "n": 600,
+          "ins": 317,
+          "del": 193,
+          "sub": 260,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5372848948374758,
+          "n": 500,
+          "ins": 138,
+          "del": 111,
+          "sub": 195,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 149.98182891646866,
+      "audio": 33143.3591875
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.259873881089087,
+      "rtfx": 169.6266058510771,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.230483271375465,
+          "n": 600,
+          "ins": 97,
+          "del": 104,
+          "sub": 218,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.450564212788823,
+          "n": 340,
+          "ins": 438,
+          "del": 370,
+          "sub": 599,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.389625699970527,
+          "n": 700,
+          "ins": 434,
+          "del": 136,
+          "sub": 514,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.77388112957488,
+          "n": 800,
+          "ins": 103,
+          "del": 62,
+          "sub": 183,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.144938650306749,
+          "n": 406,
+          "ins": 62,
+          "del": 63,
+          "sub": 352,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.364041029610993,
+          "n": 600,
+          "ins": 304,
+          "del": 196,
+          "sub": 261,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.4655831739961758,
+          "n": 500,
+          "ins": 139,
+          "del": 103,
+          "sub": 193,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 195.39009827619884,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 3948,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.6289832592010498,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.241841889464986,
+      "rtfx": 194.0865931770272,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.289962825278811,
+          "n": 600,
+          "ins": 96,
+          "del": 104,
+          "sub": 223,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.477431488447072,
+          "n": 340,
+          "ins": 440,
+          "del": 370,
+          "sub": 601,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.401414677276747,
+          "n": 700,
+          "ins": 437,
+          "del": 135,
+          "sub": 514,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7636864104393923,
+          "n": 800,
+          "ins": 97,
+          "del": 63,
+          "sub": 186,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 8.857361963190185,
+          "n": 406,
+          "ins": 44,
+          "del": 81,
+          "sub": 337,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.373717824656474,
+          "n": 600,
+          "ins": 314,
+          "del": 189,
+          "sub": 259,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5293180369662203,
+          "n": 500,
+          "ins": 142,
+          "del": 108,
+          "sub": 193,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 170.76583521289285,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 1893,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.8071198463439941,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.2634593915192465,
+      "rtfx": 212.14382110270876,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.275092936802975,
+          "n": 600,
+          "ins": 99,
+          "del": 101,
+          "sub": 222,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.618484685652874,
+          "n": 340,
+          "ins": 446,
+          "del": 376,
+          "sub": 610,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.419098143236074,
+          "n": 700,
+          "ins": 439,
+          "del": 136,
+          "sub": 514,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7178101743296974,
+          "n": 800,
+          "ins": 96,
+          "del": 59,
+          "sub": 182,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 8.876533742331288,
+          "n": 406,
+          "ins": 44,
+          "del": 80,
+          "sub": 339,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.4317785949293595,
+          "n": 600,
+          "ins": 316,
+          "del": 193,
+          "sub": 259,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5054174633524537,
+          "n": 500,
+          "ins": 139,
+          "del": 110,
+          "sub": 191,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 156.23061287018936,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 447,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.6289832592010498,
+      "loop_mix": 0.2,
+      "tied": false,
+      "dev7": 6.261596619996985,
+      "rtfx": 194.08537095327006,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.304832713754646,
+          "n": 600,
+          "ins": 98,
+          "del": 103,
+          "sub": 223,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.584900591080064,
+          "n": 340,
+          "ins": 446,
+          "del": 373,
+          "sub": 608,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.354258768051871,
+          "n": 700,
+          "ins": 432,
+          "del": 133,
+          "sub": 513,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7432969721684166,
+          "n": 800,
+          "ins": 96,
+          "del": 60,
+          "sub": 186,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 8.876533742331288,
+          "n": 406,
+          "ins": 41,
+          "del": 83,
+          "sub": 339,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.422101799883879,
+          "n": 600,
+          "ins": 317,
+          "del": 189,
+          "sub": 261,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5452517527087313,
+          "n": 500,
+          "ins": 140,
+          "del": 111,
+          "sub": 194,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 170.76691058534198,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 1893,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.6289832592010498,
+      "loop_mix": 0.85,
+      "tied": false,
+      "dev7": 6.263827044132631,
+      "rtfx": 194.10086595349878,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.275092936802975,
+          "n": 600,
+          "ins": 95,
+          "del": 105,
+          "sub": 222,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.537882858678131,
+          "n": 340,
+          "ins": 442,
+          "del": 369,
+          "sub": 609,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.395520188623636,
+          "n": 700,
+          "ins": 431,
+          "del": 134,
+          "sub": 520,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.738199612600673,
+          "n": 800,
+          "ins": 95,
+          "del": 63,
+          "sub": 183,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 8.953220858895705,
+          "n": 406,
+          "ins": 47,
+          "del": 86,
+          "sub": 334,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.441455389974841,
+          "n": 600,
+          "ins": 320,
+          "del": 190,
+          "sub": 259,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5054174633524537,
+          "n": 500,
+          "ins": 139,
+          "del": 103,
+          "sub": 198,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 170.75327832612675,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 1893,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": true,
+      "dev7": 6.282300076059585,
+      "rtfx": 177.92453304903697,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.245353159851301,
+          "n": 600,
+          "ins": 99,
+          "del": 105,
+          "sub": 216,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.658785599140247,
+          "n": 340,
+          "ins": 448,
+          "del": 380,
+          "sub": 610,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.442676097848511,
+          "n": 700,
+          "ins": 435,
+          "del": 138,
+          "sub": 520,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7127128147619533,
+          "n": 800,
+          "ins": 96,
+          "del": 59,
+          "sub": 181,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 8.895705521472392,
+          "n": 406,
+          "ins": 40,
+          "del": 80,
+          "sub": 344,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.499516160247725,
+          "n": 600,
+          "ins": 315,
+          "del": 194,
+          "sub": 266,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5213511790949648,
+          "n": 500,
+          "ins": 136,
+          "del": 111,
+          "sub": 195,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 186.27762354933657,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 3948,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.6289832592010498,
+      "loop_mix": null,
+      "tied": true,
+      "dev7": 6.282905620647588,
+      "rtfx": 198.37703976965759,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.275092936802975,
+          "n": 600,
+          "ins": 99,
+          "del": 102,
+          "sub": 221,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.658785599140247,
+          "n": 340,
+          "ins": 447,
+          "del": 381,
+          "sub": 610,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.424992631889184,
+          "n": 700,
+          "ins": 436,
+          "del": 137,
+          "sub": 517,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7178101743296974,
+          "n": 800,
+          "ins": 96,
+          "del": 59,
+          "sub": 182,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 8.876533742331288,
+          "n": 406,
+          "ins": 41,
+          "del": 83,
+          "sub": 339,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.489839365202244,
+          "n": 600,
+          "ins": 315,
+          "del": 193,
+          "sub": 266,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5372848948374758,
+          "n": 500,
+          "ins": 137,
+          "del": 111,
+          "sub": 196,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 167.072556511499,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 1893,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full:encoder",
+      "loops": 2,
+      "tau": 0.8071198463439941,
+      "loop_mix": null,
+      "tied": true,
+      "dev7": 6.274174769875997,
+      "rtfx": 212.81462063552493,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.260223048327138,
+          "n": 600,
+          "ins": 99,
+          "del": 100,
+          "sub": 222,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.625201504567436,
+          "n": 340,
+          "ins": 443,
+          "del": 382,
+          "sub": 608,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.436781609195402,
+          "n": 700,
+          "ins": 438,
+          "del": 137,
+          "sub": 517,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7127128147619533,
+          "n": 800,
+          "ins": 95,
+          "del": 59,
+          "sub": 182,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 8.876533742331288,
+          "n": 406,
+          "ins": 42,
+          "del": 82,
+          "sub": 339,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.470485775111284,
+          "n": 600,
+          "ins": 318,
+          "del": 193,
+          "sub": 261,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5372848948374758,
+          "n": 500,
+          "ins": 138,
+          "del": 111,
+          "sub": 195,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 155.7381682166597,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 447,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full",
+      "loops": 1,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.298799625629975,
+      "rtfx": 205.36115611526395,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.200743494423792,
+          "n": 600,
+          "ins": 100,
+          "del": 103,
+          "sub": 214,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.672219236969372,
+          "n": 340,
+          "ins": 448,
+          "del": 382,
+          "sub": 610,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.401414677276747,
+          "n": 700,
+          "ins": 436,
+          "del": 134,
+          "sub": 516,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7127128147619533,
+          "n": 800,
+          "ins": 96,
+          "del": 58,
+          "sub": 182,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.125766871165645,
+          "n": 406,
+          "ins": 57,
+          "del": 65,
+          "sub": 354,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.441455389974841,
+          "n": 600,
+          "ins": 316,
+          "del": 194,
+          "sub": 259,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5372848948374758,
+          "n": 500,
+          "ins": 138,
+          "del": 110,
+          "sub": 196,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 161.3905950592598,
+      "audio": 33143.3591875
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.288008705209073,
+      "rtfx": 160.30373135552747,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.200743494423792,
+          "n": 600,
+          "ins": 95,
+          "del": 108,
+          "sub": 214,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.551316496507255,
+          "n": 340,
+          "ins": 456,
+          "del": 369,
+          "sub": 597,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.395520188623636,
+          "n": 700,
+          "ins": 433,
+          "del": 139,
+          "sub": 513,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7993679274135996,
+          "n": 800,
+          "ins": 105,
+          "del": 64,
+          "sub": 184,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.259969325153374,
+          "n": 406,
+          "ins": 62,
+          "del": 61,
+          "sub": 360,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.383394619701955,
+          "n": 600,
+          "ins": 303,
+          "del": 198,
+          "sub": 262,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.4257488846398982,
+          "n": 500,
+          "ins": 139,
+          "del": 99,
+          "sub": 192,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 206.753510397044,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 3948,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.6289832592010498,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.277650493377162,
+      "rtfx": 182.01004113025215,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.185873605947955,
+          "n": 600,
+          "ins": 96,
+          "del": 105,
+          "sub": 215,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.558033315421815,
+          "n": 340,
+          "ins": 457,
+          "del": 368,
+          "sub": 598,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.389625699970527,
+          "n": 700,
+          "ins": 436,
+          "del": 133,
+          "sub": 515,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7585890508716486,
+          "n": 800,
+          "ins": 98,
+          "del": 62,
+          "sub": 185,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.202453987730062,
+          "n": 406,
+          "ins": 61,
+          "del": 64,
+          "sub": 355,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.383394619701955,
+          "n": 600,
+          "ins": 311,
+          "del": 192,
+          "sub": 260,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.4655831739961758,
+          "n": 500,
+          "ins": 140,
+          "del": 103,
+          "sub": 192,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 182.09632271761075,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 1893,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.8071198463439941,
+      "loop_mix": null,
+      "tied": false,
+      "dev7": 6.290793747176961,
+      "rtfx": 197.73368309635308,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.200743494423792,
+          "n": 600,
+          "ins": 100,
+          "del": 103,
+          "sub": 214,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.66550241805481,
+          "n": 340,
+          "ins": 456,
+          "del": 379,
+          "sub": 604,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.401414677276747,
+          "n": 700,
+          "ins": 438,
+          "del": 133,
+          "sub": 515,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7178101743296974,
+          "n": 800,
+          "ins": 97,
+          "del": 58,
+          "sub": 182,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.164110429447852,
+          "n": 406,
+          "ins": 59,
+          "del": 65,
+          "sub": 354,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.412425004838398,
+          "n": 600,
+          "ins": 315,
+          "del": 194,
+          "sub": 257,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.4735500318674313,
+          "n": 500,
+          "ins": 137,
+          "del": 106,
+          "sub": 193,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 167.61615253658965,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 447,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.6289832592010498,
+      "loop_mix": 0.2,
+      "tied": false,
+      "dev7": 6.310476484101991,
+      "rtfx": 182.05738907184391,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.200743494423792,
+          "n": 600,
+          "ins": 99,
+          "del": 103,
+          "sub": 215,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.645351961311123,
+          "n": 340,
+          "ins": 447,
+          "del": 379,
+          "sub": 610,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.383731211317419,
+          "n": 700,
+          "ins": 437,
+          "del": 132,
+          "sub": 514,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.733102253032929,
+          "n": 800,
+          "ins": 96,
+          "del": 59,
+          "sub": 185,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.183282208588956,
+          "n": 406,
+          "ins": 58,
+          "del": 63,
+          "sub": 358,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.489839365202244,
+          "n": 600,
+          "ins": 317,
+          "del": 194,
+          "sub": 263,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5372848948374758,
+          "n": 500,
+          "ins": 139,
+          "del": 111,
+          "sub": 194,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 182.0489646504866,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 1893,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.6289832592010498,
+      "loop_mix": 0.85,
+      "tied": false,
+      "dev7": 6.323264685546463,
+      "rtfx": 181.99987128794928,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.200743494423792,
+          "n": 600,
+          "ins": 97,
+          "del": 106,
+          "sub": 214,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.605051047823752,
+          "n": 340,
+          "ins": 444,
+          "del": 375,
+          "sub": 611,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.407309165929856,
+          "n": 700,
+          "ins": 432,
+          "del": 133,
+          "sub": 522,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7483943317361608,
+          "n": 800,
+          "ins": 96,
+          "del": 62,
+          "sub": 185,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.317484662576687,
+          "n": 406,
+          "ins": 65,
+          "del": 64,
+          "sub": 357,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.470485775111284,
+          "n": 600,
+          "ins": 320,
+          "del": 193,
+          "sub": 259,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5133843212237093,
+          "n": 500,
+          "ins": 140,
+          "del": 103,
+          "sub": 198,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 182.10649794945493,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 1893,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.0,
+      "loop_mix": null,
+      "tied": true,
+      "dev7": 6.31091886386681,
+      "rtfx": 167.4197421130275,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.200743494423792,
+          "n": 600,
+          "ins": 99,
+          "del": 105,
+          "sub": 213,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.678936055883932,
+          "n": 340,
+          "ins": 452,
+          "del": 382,
+          "sub": 607,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.395520188623636,
+          "n": 700,
+          "ins": 436,
+          "del": 133,
+          "sub": 516,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7280048934651853,
+          "n": 800,
+          "ins": 97,
+          "del": 59,
+          "sub": 183,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.202453987730062,
+          "n": 406,
+          "ins": 60,
+          "del": 64,
+          "sub": 356,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.441455389974841,
+          "n": 600,
+          "ins": 313,
+          "del": 194,
+          "sub": 262,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5293180369662203,
+          "n": 500,
+          "ins": 138,
+          "del": 110,
+          "sub": 195,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 197.9656566734193,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 3948,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.6289832592010498,
+      "loop_mix": null,
+      "tied": true,
+      "dev7": 6.3101349788059755,
+      "rtfx": 185.73588504676707,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.230483271375465,
+          "n": 600,
+          "ins": 100,
+          "del": 103,
+          "sub": 216,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.66550241805481,
+          "n": 340,
+          "ins": 449,
+          "del": 382,
+          "sub": 608,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.407309165929856,
+          "n": 700,
+          "ins": 437,
+          "del": 133,
+          "sub": 517,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7229075338974411,
+          "n": 800,
+          "ins": 97,
+          "del": 58,
+          "sub": 183,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.144938650306749,
+          "n": 406,
+          "ins": 59,
+          "del": 66,
+          "sub": 352,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.470485775111284,
+          "n": 600,
+          "ins": 314,
+          "del": 195,
+          "sub": 263,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5293180369662203,
+          "n": 500,
+          "ins": 138,
+          "del": 110,
+          "sub": 195,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 178.4434880699264,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 1893,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    },
+    {
+      "placement": "full",
+      "loops": 2,
+      "tau": 0.8071198463439941,
+      "loop_mix": null,
+      "tied": true,
+      "dev7": 6.29575093853783,
+      "rtfx": 198.04733208755664,
+      "splits": {
+        "ami_cleaned": {
+          "wer": 6.185873605947955,
+          "n": 600,
+          "ins": 100,
+          "del": 102,
+          "sub": 214,
+          "ref_len": 6725
+        },
+        "earnings22_cleaned_aa_chunked": {
+          "wer": 9.652068780225685,
+          "n": 340,
+          "ins": 449,
+          "del": 382,
+          "sub": 606,
+          "ref_len": 14888
+        },
+        "gigaspeech_cleaned": {
+          "wer": 6.407309165929856,
+          "n": 700,
+          "ins": 437,
+          "del": 134,
+          "sub": 516,
+          "ref_len": 16965
+        },
+        "spgispeech": {
+          "wer": 1.7127128147619533,
+          "n": 800,
+          "ins": 96,
+          "del": 58,
+          "sub": 182,
+          "ref_len": 19618
+        },
+        "urgent2024": {
+          "wer": 9.144938650306749,
+          "n": 406,
+          "ins": 58,
+          "del": 65,
+          "sub": 354,
+          "ref_len": 5216
+        },
+        "monsoon_en_in": {
+          "wer": 7.422101799883879,
+          "n": 600,
+          "ins": 315,
+          "del": 194,
+          "sub": 258,
+          "ref_len": 10334
+        },
+        "voxpopuli_cleaned_aa": {
+          "wer": 3.5452517527087313,
+          "n": 500,
+          "ins": 139,
+          "del": 110,
+          "sub": 196,
+          "ref_len": 12552
+        }
+      },
+      "seconds": 167.3506976243807,
+      "audio": 33143.3591875,
+      "decisions": 3948,
+      "refined": 447,
+      "thresholds": [
+        0.6193040609359741,
+        0.7867686152458191
+      ]
+    }
+  ],
+  "locked": {
+    "placement": "full:encoder",
+    "tau": 0.6289832592010498,
+    "loops": 2,
+    "loop_mix": null,
+    "tied": false,
+    "dev7": 6.241841889464986,
+    "rtfx": 194.0865931770272,
+    "meets_speed_floor": true
+  }
+}

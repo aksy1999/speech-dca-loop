@@ -4,7 +4,7 @@ Official single-model codebase and reproduction suite for our ICASSP paper:
 **"Improving Speech Recognition with Deep Cross-Layer Attention and Uncertainty-Gated Encoder Looping."**
 
 For the separate, single-seed StageAI, Musci and Oruk comparison, see the
-[three-model experiment protocol](paper_release/THREE_MODEL.md). The tables
+[three-model results and protocol](paper_release/THREE_MODEL.md). The tables
 below describe the original experiments.
 
 ---
