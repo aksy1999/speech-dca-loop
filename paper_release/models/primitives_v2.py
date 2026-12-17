@@ -48,9 +48,12 @@ from paper_release.utils.dca_base import (
 class AcousticConditionExtractor(nn.Module):
     """Computes an `8`-dim physical SNR / bandwidth / modulation signature from `(B, 128, T)` log-Mel."""
 
-    def __init__(self, n_mels: int = 128) -> None:
+    def __init__(self, n_mels: int = 128, *, duration_chunk_frames: int | None = None) -> None:
         super().__init__()
+        if duration_chunk_frames is not None and duration_chunk_frames <= 0:
+            raise ValueError("duration_chunk_frames must be positive")
         self.n_mels = n_mels
+        self.duration_chunk_frames = duration_chunk_frames
         self.norm = nn.LayerNorm(8)
 
     def forward(self, log_mel_bmt: torch.Tensor, valid_frames: Optional[torch.Tensor] = None) -> torch.Tensor:
@@ -74,7 +77,16 @@ class AcousticConditionExtractor(nn.Module):
                     vm[empty_rows, : min(T, 50)] = True
 
             vf = vm.float()
-            denom = vf.sum(dim=-1, keepdim=True).clamp_min(1.0)
+            frame_count = vf.sum(dim=-1, keepdim=True)
+            denom = frame_count.clamp_min(1.0)
+            if self.duration_chunk_frames is not None:
+                # Qwen pads each batch to a chunk boundary. Reproduce the
+                # single-utterance ratio, independent of the longest neighbor.
+                chunk = self.duration_chunk_frames
+                dur_ratio = frame_count / ((denom / chunk).ceil() * chunk)
+                m = m.masked_fill(~vm.unsqueeze(1), 0.0)
+            else:
+                dur_ratio = (denom / float(max(1, T))).clamp(0.0, 1.0)
 
             low_e = (m[:, :half, :].mean(dim=1) * vf).sum(dim=-1, keepdim=True) / denom
             high_e = (m[:, half:, :].mean(dim=1) * vf).sum(dim=-1, keepdim=True) / denom
@@ -106,7 +118,6 @@ class AcousticConditionExtractor(nn.Module):
                 flux_hi = torch.zeros_like(low_e)
 
             spec_std = (m.std(dim=1) * vf).sum(dim=-1, keepdim=True) / denom
-            dur_ratio = (denom / float(max(1, T))).clamp(0.0, 1.0)
 
             raw8 = torch.cat([bw_tilt, formant_prom, snr_dyn, noise_fl, flux_all, flux_hi, spec_std, dur_ratio], dim=-1)
             return self.norm(raw8)

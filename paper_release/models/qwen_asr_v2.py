@@ -1,5 +1,7 @@
 """V2 Qwen3-ASR / Oruk-Fourier / Musci Model (`paper_release/models/qwen_asr_v2.py`):
-SNR/Bandwidth-Conditioned `64x64 STS-DCA` + Multi-Pass Sequence-Level Draft Deliberation (`K = 1, 2, 3`).
+SNR/Bandwidth-Conditioned `64x64 STS-DCA` + confidence-gated decoding (`K = 1, 2, 3`).
+The released checkpoints refine hidden states, not text prompts. Distinct hypotheses
+are rescored under the same audio-only prompt and the same number of passes.
 
 Works out-of-the-box on `oruk/oruk-fourier-2b` (`2.04B`), `Musci-research/Musci-ASR-qwen-1019-hf` (`2.04B`),
 `Qwen/Qwen3-ASR-1.7B-hf` (`2.04B`), and `Qwen/Qwen3-ASR-0.6B-hf` (`0.78B`), supporting every row of the
@@ -13,7 +15,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import asdict, dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 import numpy as np
 import torch
@@ -30,13 +32,13 @@ from .primitives_v2 import (
     HeadDisagreementODEGate,
     LoRADelta,
     LoopEntryBridge,
-    TelescopingVisitDCA,
     compute_spectro_temporal_differentials,
     deltas_from_refs,
     extract_tele_deltas,
     lyapunov_trajectory_consensus,
     select_tele_refs,
 )
+from .primitives_v3 import detect_degenerate_ngram_loop_gpu, trim_degenerate_ngram_tails
 
 
 @dataclass
@@ -68,6 +70,9 @@ class QwenASRV2Config:
     conf_gate_pass2: float = 0.55
     conf_gate_pass3: float = 0.45
     critic_risk_weight: float = 0.35
+    # Legacy checkpoints contain a reference-trained critic, not a calibrated
+    # hypothesis scorer. A nonzero saved weight alone must not enable it.
+    use_legacy_critic: bool = False
 
     @classmethod
     def from_pretrained_id(
@@ -195,7 +200,9 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
             )
         else:
             self.control_llm_lora = None
-            self.cond_extractor = AcousticConditionExtractor(128)
+            self.cond_extractor = AcousticConditionExtractor(
+                128, duration_chunk_frames=2 * self.qwen_asr.model.audio_tower.n_window
+            )
             a_layers = self.qwen_asr.model.audio_tower.layers
             self.audio_k_ln = nn.ModuleList([copy.deepcopy(blk.self_attn_layer_norm) for blk in a_layers])
             self.audio_v_ln = nn.ModuleList([copy.deepcopy(blk.self_attn_layer_norm) for blk in a_layers])
@@ -222,8 +229,14 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
                 self.llm_ode_end = nn.ModuleList(
                     [HeadDisagreementODEGate(cfg.d_llm, cfg.n_llm_subheads, cfg.d_llm // cfg.n_llm_subheads, cfg.ode_bottleneck) for _ in range(n_ref)]
                 )
-                self.llm_halpern_mid = nn.ModuleList([HalpernAnchorDamper(cfg.d_llm, cfg.n_llm_subheads, init_logit=-6.5) for _ in range(n_ref)])
-                self.llm_halpern_end = nn.ModuleList([HalpernAnchorDamper(cfg.d_llm, cfg.n_llm_subheads, init_logit=-6.5) for _ in range(n_ref)])
+                # A zero ODE step would also make both damper inputs identical,
+                # killing d(output)/d(lambda). Take a small initial step and
+                # start just above the 0.0025 cutoff, even in bf16. Strict
+                # checkpoint loading restores both original biases and logits.
+                for gate in (*self.llm_ode_mid, *self.llm_ode_end):
+                    nn.init.constant_(gate.w2.bias, 0.01)
+                self.llm_halpern_mid = nn.ModuleList([HalpernAnchorDamper(cfg.d_llm, cfg.n_llm_subheads, init_logit=-5.95) for _ in range(n_ref)])
+                self.llm_halpern_end = nn.ModuleList([HalpernAnchorDamper(cfg.d_llm, cfg.n_llm_subheads, init_logit=-5.95) for _ in range(n_ref)])
 
                 self.llm_ref_lora = nn.ModuleDict()
                 for p in range(1, cfg.max_delib_loops):
@@ -231,16 +244,31 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
                         self.llm_ref_lora[f"p{p}_l{li}"] = QwenLLMLoRAPackV2(cfg.d_llm, q_dim, kv_dim, mlp_dim, cfg.lora_rank, cfg.lora_alpha)
 
     def train(self, mode: bool = True):
-        if mode:
-            self.__dict__.pop("_merged_llm_cache", None)
+        # Re-entering eval also covers EMA swaps made through parameter.data.
+        self.__dict__.pop("_merged_llm_cache", None)
         return super().train(mode)
+
+    def _load_from_state_dict(self, *args, **kwargs):
+        self.__dict__.pop("_merged_llm_cache", None)
+        return super()._load_from_state_dict(*args, **kwargs)
+
+    def _apply(self, *args, **kwargs):
+        self.__dict__.pop("_merged_llm_cache", None)
+        return super()._apply(*args, **kwargs)
 
     def active_param_count(self, num_loops: int = 1) -> int:
         seen = set()
         tot = 0
+        num_loops = max(1, min(num_loops, self.cfg.max_delib_loops, 3))
         for name, p in self.named_parameters():
-            if num_loops <= 1 and any(name.startswith(k) for k in ("draft_critic.", "llm_bridges.", "llm_ode_", "llm_halpern_", "llm_ref_lora.")):
+            if name.startswith("draft_critic.") and not (num_loops > 1 and self.cfg.use_legacy_critic and self.cfg.critic_risk_weight):
                 continue
+            if name.startswith(("llm_bridges.", "llm_ode_", "llm_halpern_")):
+                if int(name.split(".", 2)[1]) >= num_loops - 1:
+                    continue
+            if name.startswith("llm_ref_lora."):
+                if int(name.split(".", 2)[1].split("_")[0][1:]) >= num_loops:
+                    continue
             if p.data_ptr() not in seen:
                 seen.add(p.data_ptr())
                 tot += p.numel()
@@ -277,37 +305,23 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
         return model.eval()
 
     @torch.no_grad()
-    def _get_merged_llm_cache(self, device: torch.device, dtype: torch.dtype) -> dict:
-        cached = self.__dict__.get("_merged_llm_cache")
-        if cached is not None and cached.get("_meta") == (device, dtype):
-            return cached
+    def _get_merged_llm_cache(self, device: torch.device, dtype: torch.dtype, pass_idx: int | None = None) -> dict:
+        """Merge only the adapters the current pass actually visits."""
+        if pass_idx is None:
+            pass_idx = self.cfg.max_delib_loops - 1
+        if self.cfg.enable_stsdca and pass_idx == 0:
+            return {}
+        out = self.__dict__.get("_merged_llm_cache")
+        if out is None or out["_meta"] != (device, dtype):
+            out = {"_meta": (device, dtype), "_versions": {}}
+            self.__dict__["_merged_llm_cache"] = out
         lm = self.qwen_asr.model.language_model
-        out: dict = {"_meta": (device, dtype)}
-        if self.cfg.enable_stsdca and self.cfg.max_delib_loops > 1:
-            for p_idx in range(1, self.cfg.max_delib_loops):
-                for li in range(self.cfg.llm_loop_start, self.cfg.llm_loop_end):
-                    key = f"p{p_idx}_l{li}"
-                    layer = lm.layers[li]
-                    lp: QwenLLMLoRAPackV2 = self.llm_ref_lora[key]
-                    pairs = {
-                        "q": (layer.self_attn.q_proj, lp.q),
-                        "k": (layer.self_attn.k_proj, lp.k),
-                        "v": (layer.self_attn.v_proj, lp.v),
-                        "o": (layer.self_attn.o_proj, lp.o),
-                        "gate": (layer.mlp.gate_proj, lp.gate),
-                        "up": (layer.mlp.up_proj, lp.up),
-                        "down": (layer.mlp.down_proj, lp.down),
-                    }
-                    ml = {}
-                    for nm, (bl, lm_d) in pairs.items():
-                        wm = (bl.weight.float() + lm_d.scale * (lm_d.lora_B.weight.float() @ lm_d.lora_A.weight.float())).to(device=device, dtype=dtype).contiguous()
-                        bm = bl.bias.to(device=device, dtype=dtype).contiguous() if bl.bias is not None else None
-                        ml[nm] = (wm, bm)
-                    out[key] = ml
-        elif not self.cfg.enable_stsdca and self.control_llm_lora is not None:
+        passes = range(1, pass_idx + 1) if self.cfg.enable_stsdca else (0,)
+        for p_idx in passes:
             for li in range(self.cfg.llm_loop_start, self.cfg.llm_loop_end):
+                key = f"p{p_idx}_l{li}" if p_idx else f"ctrl_l{li}"
                 layer = lm.layers[li]
-                lp = self.control_llm_lora[str(li)]
+                lp = self.llm_ref_lora[key] if p_idx else self.control_llm_lora[str(li)]
                 pairs = {
                     "q": (layer.self_attn.q_proj, lp.q),
                     "k": (layer.self_attn.k_proj, lp.k),
@@ -317,13 +331,22 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
                     "up": (layer.mlp.up_proj, lp.up),
                     "down": (layer.mlp.down_proj, lp.down),
                 }
+                # Also catch in-place updates in eval without a model reload.
+                params = [p for base, delta in pairs.values()
+                          for p in (base.weight, base.bias, delta.lora_A.weight, delta.lora_B.weight)
+                          if p is not None]
+                version = None
+                if not any(p.is_inference() for p in params):
+                    version = tuple((id(p), p._version) for p in params), tuple(d.scale for _, d in pairs.values())
+                    if out["_versions"].get(key) == version:
+                        continue
                 ml = {}
                 for nm, (bl, lm_d) in pairs.items():
                     wm = (bl.weight.float() + lm_d.scale * (lm_d.lora_B.weight.float() @ lm_d.lora_A.weight.float())).to(device=device, dtype=dtype).contiguous()
                     bm = bl.bias.to(device=device, dtype=dtype).contiguous() if bl.bias is not None else None
                     ml[nm] = (wm, bm)
-                out[f"ctrl_l{li}"] = ml
-        self.__dict__["_merged_llm_cache"] = out
+                out[key] = ml
+                out["_versions"][key] = version
         return out
 
     @torch.no_grad()
@@ -331,35 +354,37 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
         self, wav_list: List[np.ndarray], device: torch.device
     ) -> Tuple[torch.Tensor, torch.Tensor, List[int]]:
         B = len(wav_list)
-        raw_lens = [len(w) for w in wav_list]
-        max_samples = max(raw_lens)
-        wt_cpu = np.zeros((B, max_samples), dtype=np.float32)
-        for i, w in enumerate(wav_list):
-            if len(w) > 0:
-                wt_cpu[i, : len(w)] = w
+        # Reflect around each real endpoint, not around the batch maximum.
+        # The legacy four-frame minimum needs at least 640 samples *before*
+        # reflection (also handles clips shorter than half the FFT window).
+        sample_lens = [max(4 * 160, len(w)) for w in wav_list]
+        wt_cpu = np.zeros((B, max(sample_lens) + 400), dtype=np.float32)
+        for row, w, n in zip(wt_cpu, wav_list, sample_lens):
+            signal = row[200 : 200 + n]
+            signal[: len(w)] = w
+            row[:200] = signal[200:0:-1]
+            row[200 + n : 400 + n] = signal[-2:-202:-1]
         wt = torch.from_numpy(wt_cpu).to(device, non_blocking=True)
 
-        stft = torch.stft(wt, n_fft=400, hop_length=160, window=self.hann_win, center=True, pad_mode="reflect", return_complex=True)
+        stft = torch.stft(wt, n_fft=400, hop_length=160, window=self.hann_win, center=False, return_complex=True)
         mag = stft[..., :-1].abs() ** 2
         mel = torch.matmul(mag.transpose(1, 2), self.mel_filters).transpose(1, 2)
         log_spec = torch.clamp(mel, min=1e-10).log10()
 
-        feat_lens = [max(4, L // 160) for L in raw_lens]
-        max_fl = max(feat_lens)
-        chunk_len = self.qwen_asr.model.audio_tower.n_window * 2
-        padded_len = ((max_fl + chunk_len - 1) // chunk_len) * chunk_len
-
-        feats = torch.zeros((B, 128, padded_len), device=device, dtype=torch.bfloat16)
-        fmask = torch.zeros((B, padded_len), device=device, dtype=torch.int32)
-        for i, fl in enumerate(feat_lens):
-            s = log_spec[i, :, :fl]
-            s = (torch.maximum(s, s.max() - 8.0) + 4.0) / 4.0
-            feats[i, :, :fl] = s.to(torch.bfloat16)
-            fmask[i, :fl] = 1
-
         at = self.qwen_asr.model.audio_tower
+        feat_lens = torch.tensor([n // 160 for n in sample_lens], device=device)
+        max_fl = log_spec.size(-1)
+        chunk_len = at.n_window * 2
+        padded_len = ((max_fl + chunk_len - 1) // chunk_len) * chunk_len
+        valid = torch.arange(padded_len, device=device)[None, :] < feat_lens[:, None]
+        log_spec.masked_fill_(~valid[:, None, :max_fl], -torch.inf)
+        peak = log_spec.amax(dim=(1, 2), keepdim=True)
+        scaled = (torch.maximum(log_spec, peak - 8.0) + 4.0) / 4.0
+        feats = F.pad(scaled.to(torch.bfloat16), (0, padded_len - max_fl))
+        feats.masked_fill_(~valid[:, None, :], 0.0)
+        fmask = valid.to(torch.int32)
         c_lens = fmask.view(B, padded_len // chunk_len, chunk_len).sum(-1)
-        a_tok_lens = [int(at._post_cnn_length(c_lens[i]).sum().item()) for i in range(B)]
+        a_tok_lens = at._post_cnn_length(c_lens).sum(-1).tolist()
         return feats, fmask, a_tok_lens
 
     def build_prompt_ids(
@@ -397,13 +422,25 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
     def _packed_differentials(
         self, h_flat: torch.Tensor, valid_indices: torch.Tensor, N_c: int, t_s: int
     ) -> Tuple[torch.Tensor, torch.Tensor]:
-        D = h_flat.size(-1)
-        h_win = h_flat.new_zeros((N_c * t_s, D)).index_copy_(0, valid_indices, h_flat).view(N_c, t_s, D)
-        vel_w, lap_w = compute_spectro_temporal_differentials(h_win)
-        return (
-            torch.index_select(vel_w.reshape(N_c * t_s, D), 0, valid_indices),
-            torch.index_select(lap_w.reshape(N_c * t_s, D), 0, valid_indices),
-        )
+        """Apply the legacy finite differences to each unpadded attention window."""
+        if h_flat.size(0) == N_c * t_s:
+            vel, lap = compute_spectro_temporal_differentials(h_flat.view(N_c, t_s, -1))
+            return vel.reshape_as(h_flat), lap.reshape_as(h_flat)
+        if t_s < 3 or h_flat.size(0) < 3:
+            return torch.zeros_like(h_flat), torch.zeros_like(h_flat)
+        # Each row of the window mask is a nonempty, left-aligned valid prefix.
+        first = (valid_indices % t_s == 0).unsqueeze(-1)
+        last = first.roll(-1, 0)
+        interior = ~(first | last)
+        prev, nxt = h_flat.roll(1, 0), h_flat.roll(-1, 0)
+        vel = torch.where(interior, (nxt - prev) * 0.5, 0.0)
+        lap = torch.where(interior, nxt - 2.0 * h_flat + prev, 0.0)
+        # Copy curvature from the nearest interior frame. One- and two-frame
+        # windows have no interior and both derivatives stay zero.
+        vel = torch.where(first & interior.roll(-1, 0), nxt - h_flat, vel)
+        vel = torch.where(last & interior.roll(1, 0), h_flat - prev, vel)
+        lap = torch.where(first, lap.roll(-1, 0), torch.where(last, lap.roll(1, 0), lap))
+        return vel, lap
 
     def _run_audio_layer_v2(
         self,
@@ -465,8 +502,10 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
 
         audio_tower = self.qwen_asr.model.audio_tower
         projector = self.qwen_asr.model.multi_modal_projector
+        input_features = input_features.to(audio_tower.conv2d1.weight.dtype)
+        input_features = input_features.masked_fill(~input_features_mask[:, None, :].bool(), 0.0)
         if not self.cfg.enable_stsdca:
-            a_out = self.qwen_asr.model.get_audio_features(input_features=input_features.to(torch.bfloat16), input_features_mask=input_features_mask)
+            a_out = self.qwen_asr.model.get_audio_features(input_features=input_features, input_features_mask=input_features_mask)
             a_emb = a_out.pooler_output if hasattr(a_out, "pooler_output") and a_out.pooler_output is not None else (a_out[0] if isinstance(a_out, (tuple, list)) else a_out)
             if isinstance(a_emb, (tuple, list)):
                 per_lens = torch.tensor([x.size(0) for x in a_emb], device=input_features.device, dtype=torch.long)
@@ -475,7 +514,7 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
                 B = input_features.size(0)
                 chunk_len = audio_tower.n_window * 2
                 c_lens = input_features_mask.view(B, input_features.size(-1) // chunk_len, chunk_len).sum(-1)
-                per_lens = torch.tensor([int(audio_tower._post_cnn_length(c_lens[i]).sum().item()) for i in range(B)], device=input_features.device, dtype=torch.long)
+                per_lens = audio_tower._post_cnn_length(c_lens).sum(-1)
             return (a_emb, [a_emb], per_lens, None) if return_cond else (a_emb, [a_emb], per_lens)
 
         B, num_mel_bins, padded_len = input_features.shape
@@ -495,7 +534,7 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
             win_lens = (cu_seqlens[1:] - cu_seqlens[:-1]).to(torch.long)
             win_lens = win_lens[win_lens > 0]
 
-            chunked = input_features.to(torch.bfloat16).view(B, num_mel_bins, num_chunks, chunk_len).permute(0, 2, 1, 3).reshape(B * num_chunks, 1, num_mel_bins, chunk_len)
+            chunked = input_features.view(B, num_mel_bins, num_chunks, chunk_len).permute(0, 2, 1, 3).reshape(B * num_chunks, 1, num_mel_bins, chunk_len)
             conv_out = F.gelu(audio_tower.conv2d3(F.gelu(audio_tower.conv2d2(F.gelu(audio_tower.conv2d1(chunked))))))
             tot_c, c_ch, f_b, t_s = conv_out.size()
             conv_out = audio_tower.conv_out(conv_out.permute(0, 3, 1, 2).contiguous().view(tot_c, t_s, c_ch * f_b))
@@ -600,8 +639,15 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
         attention_mask: torch.Tensor,
         num_loops: int = 1,
         cond_vec: Optional[torch.Tensor] = None,
+        *,
+        return_hidden: bool = False,
     ) -> List[torch.Tensor]:
         lm = self.qwen_asr.model.language_model
+
+        def readout(h):
+            # Reranking only needs logits at actual target positions.
+            return h if return_hidden else self.qwen_asr.lm_head(lm.norm(h))
+
         inputs_embeds = lm.embed_tokens(input_ids)
         a_tok_mask = (input_ids == self.audio_token_id).unsqueeze(-1).expand_as(inputs_embeds)
         inputs_embeds = inputs_embeds.masked_scatter(a_tok_mask, audio_embeds.to(inputs_embeds.dtype))
@@ -626,7 +672,7 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
                     if (self.training and torch.is_grad_enabled())
                     else self._run_llm_layer(li, h, None, None, None, cos, sin, causal_mask, lp, None)
                 )
-            return [self.qwen_asr.lm_head(lm.norm(h))]
+            return [readout(h)]
 
         h = inputs_embeds
         stem_hist: List[torch.Tensor] = [h]
@@ -663,7 +709,7 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
                 else self._run_llm_layer(li, hr0, anch, r2, r1, cos, sin, causal_mask, None, cond_vec)
             )
             hs_r0.append(hr0)
-        pass_logits: List[torch.Tensor] = [self.qwen_asr.lm_head(lm.norm(hr0))]
+        outputs = [readout(hr0)]
 
         h_mid_cur, h_end_cur = h_mid_p0, h_end_p0
         for p_idx in range(1, min(num_loops, self.cfg.max_delib_loops)):
@@ -700,8 +746,8 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
                     else self._run_llm_layer(li, hrp, anch, r2, r1, cos, sin, causal_mask, None, cond_vec)
                 )
                 hs_rp.append(hrp)
-            pass_logits.append(self.qwen_asr.lm_head(lm.norm(hrp)))
-        return pass_logits
+            outputs.append(readout(hrp))
+        return outputs
 
     @torch.inference_mode()
     def _decode_llm_pass_static_kv(
@@ -711,13 +757,19 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
         device: torch.device,
         pass_idx: int = 0,
         draft_texts: Optional[List[str]] = None,
-        max_new_tokens: int = 256,
+        max_new_tokens: int | list[int] = 256,
         cond_vec: Optional[torch.Tensor] = None,
-    ) -> Tuple[List[str], torch.Tensor, torch.Tensor]:
-        """Static-KV decode returning `(texts, min_probs, risk_scores)` for a subset batch."""
+        return_confidence: bool = True,
+    ) -> tuple[list[str], torch.Tensor | None, torch.Tensor | None]:
+        """Return texts and, when needed for routing, token P10 and mean NLL."""
         from transformers.models.qwen3.modeling_qwen3 import apply_rotary_pos_emb, repeat_kv
 
         B = len(audio_embeds_list)
+        limits = [max_new_tokens] * B if isinstance(max_new_tokens, int) else max_new_tokens
+        if len(limits) != B or min(limits) < 1:
+            raise ValueError("Expected one positive generation limit per utterance")
+        row_limits = torch.tensor(limits, device=device)
+        max_steps = max(limits)
         lm = self.qwen_asr.model.language_model
         in_ids, amask = self.build_prompt_ids(a_tok_lens, device, draft_texts=draft_texts)
         audio_cat = torch.cat(audio_embeds_list, dim=0)
@@ -730,11 +782,12 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
         n_loop = l_end - l_start
         mid_off = n_loop // 2
         total_slots = self.cfg.n_llm_layers + (pass_idx * n_loop if self.cfg.enable_stsdca else 0)
-        total_cap = Lp + max_new_tokens + 4
+        total_cap = Lp + max_steps
 
-        k_cache = torch.zeros((total_slots, B, self.cfg.n_kv_heads, total_cap, self.cfg.head_dim), device=device, dtype=dtype)
-        v_cache = torch.zeros((total_slots, B, self.cfg.n_kv_heads, total_cap, self.cfg.head_dim), device=device, dtype=dtype)
-        merged_llm = self._get_merged_llm_cache(device, dtype)
+        # Each slot is written before attention reads its live prefix.
+        k_cache = torch.empty((total_slots, B, self.cfg.n_kv_heads, total_cap, self.cfg.head_dim), device=device, dtype=dtype)
+        v_cache = torch.empty_like(k_cache)
+        merged_llm = self._get_merged_llm_cache(device, dtype, pass_idx)
 
         pos_ids = amask.long().cumsum(-1) - 1
         pos_ids.masked_fill_(amask == 0, 0)
@@ -758,8 +811,8 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
             Lq = hc.size(1)
             sh = (B, Lq, -1, attn.head_dim)
             qn = layer.input_layernorm(q_in)
-            kn = self.llm_k_ln[phys_l](k_in) if self.cfg.enable_stsdca else layer.input_layernorm(k_in)
-            vn = self.llm_v_ln[phys_l](v_in) if self.cfg.enable_stsdca else layer.input_layernorm(v_in)
+            kn = self.llm_k_ln[phys_l](k_in) if self.cfg.enable_stsdca else qn
+            vn = self.llm_v_ln[phys_l](v_in) if self.cfg.enable_stsdca else qn
 
             if mw_key is None:
                 q = attn.q_norm(attn.q_proj(qn).view(sh)).transpose(1, 2)
@@ -841,65 +894,51 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
                 hs_r.append(hr)
             return self.qwen_asr.lm_head(lm.norm(hr[:, -1:, :]))[:, 0, :]
 
-        def _t_stat(lg: torch.Tensor):
-            pr = F.softmax(lg.float(), dim=-1)
-            tp, ti = torch.topk(pr, k=2, dim=-1)
-            return ti[:, 0], tp[:, 0], tp[:, 0] - tp[:, 1], torch.log(tp[:, 0].clamp_min(1e-8))
-
-        lg0 = _f_step(inputs_embeds, pos_ids, slice(0, Lp), Lp, prefill_mask)
-        next_tok, p1_0, mar_0, lp_0 = _t_stat(lg0)
-        finished = (next_tok == self.im_end_id) | (next_tok == self.eos_id)
-        gen_tokens = [next_tok]
-        gen_p1 = [torch.where(finished, torch.ones_like(p1_0), p1_0)]
-        gen_mar = [torch.where(finished, torch.ones_like(mar_0), mar_0)]
-        sum_lp = torch.where(finished, torch.zeros_like(lp_0), lp_0)
-        tok_cnt = (~finished).float()
-
         step_mask_buf = None
         if not bool(amask.all()):
             step_mask_buf = torch.zeros((B, 1, 1, total_cap), device=device, dtype=dtype)
             step_mask_buf[:, 0, 0, :Lp].masked_fill_(~amask.bool(), -1e4)
 
-        cur_len = Lp
-        for step_i in range(max_new_tokens - 1):
-            if step_i % 4 == 0 and bool(finished.all()):
-                break
-            cur_max_pos = cur_max_pos + 1
-            m_step = step_mask_buf[:, :, :, : cur_len + 1] if step_mask_buf is not None else None
-            lg_t = _f_step(lm.embed_tokens(next_tok.unsqueeze(1)), cur_max_pos.unsqueeze(1), slice(cur_len, cur_len + 1), cur_len + 1, m_step)
-            cur_len += 1
-            cand, p1_t, mar_t, lp_t = _t_stat(lg_t)
-            was_fin = finished
-            next_tok = torch.where(was_fin, torch.full_like(cand, self.im_end_id), cand)
+        gen_tokens, token_probs = [], []
+        finished = torch.zeros(B, dtype=torch.bool, device=device)
+        logits = _f_step(inputs_embeds, pos_ids, slice(0, Lp), Lp, prefill_mask)
+        for step in range(1, max_steps + 1):
+            if return_confidence:
+                prob, next_tok = logits.float().softmax(-1).max(-1)
+                token_probs.append(prob)
+            else:
+                next_tok = logits.argmax(-1)
+            next_tok = next_tok.masked_fill(finished, self.im_end_id)
             gen_tokens.append(next_tok)
-            gen_p1.append(torch.where(was_fin | (next_tok == self.im_end_id) | (next_tok == self.eos_id), torch.ones_like(p1_t), p1_t))
-            gen_mar.append(torch.where(was_fin | (next_tok == self.im_end_id) | (next_tok == self.eos_id), torch.ones_like(mar_t), mar_t))
-            act = ~was_fin
-            sum_lp = sum_lp + torch.where(act, lp_t, torch.zeros_like(lp_t))
-            tok_cnt = tok_cnt + act.float()
-            finished = finished | (next_tok == self.im_end_id) | (next_tok == self.eos_id)
-            if len(gen_tokens) >= 20:
-                gt16 = torch.stack(gen_tokens[-16:], dim=1)
-                finished = finished | (gt16[:, :8] == gt16[:, 8:]).all(dim=1)
+            finished |= (next_tok == self.im_end_id) | (next_tok == self.eos_id) | (row_limits <= step)
+            # Two occurrences of a phrase are quite normal in speech.
+            if step >= 20 and step % 2 == 0:
+                finished |= detect_degenerate_ngram_loop_gpu(gen_tokens)
+            if step == max_steps or bool(finished.all()):
+                break
+            end = Lp + step
+            m_step = step_mask_buf[..., :end] if step_mask_buf is not None else None
+            logits = _f_step(lm.embed_tokens(next_tok[:, None]), (cur_max_pos + step)[:, None],
+                             slice(end - 1, end), end, m_step)
 
         tok_mat = torch.stack(gen_tokens, dim=1)
-        p1_mat = torch.stack(gen_p1, dim=1)
-        mar_mat = torch.stack(gen_mar, dim=1)
-        pad_m = (tok_mat == self.im_end_id) | (tok_mat == self.eos_id)
-        unc_3 = torch.stack([p1_mat, 1.0 - p1_mat, mar_mat], dim=-1)
-        min_probs = p1_mat.amin(dim=-1)
-        avg_nll = -(sum_lp / tok_cnt.clamp_min(1.0))
+        clean = trim_degenerate_ngram_tails(tok_mat, (self.im_end_id, self.eos_id))
+        raw_txts = self.tokenizer.batch_decode(clean, skip_special_tokens=True)
+        txts = [t.split("<asr_text>", 1)[-1].strip() for t in raw_txts]
+        if not return_confidence:
+            return txts, None, None
 
-        if self.cfg.enable_stsdca and hasattr(self, "draft_critic"):
-            aud_sum = torch.stack([ae.float().mean(dim=0) for ae in audio_embeds_list], dim=0)
-            _, pred_wer = self.draft_critic(lm.embed_tokens(tok_mat), unc_3, pad_m, aud_sum)
-            risk_score = avg_nll + self.cfg.critic_risk_weight * pred_wer
-        else:
-            risk_score = avg_nll
-
-        raw_txts = self.tokenizer.batch_decode(tok_mat, skip_special_tokens=True)
-        txts = [(t.split("<asr_text>", 1)[-1] if "<asr_text>" in t else t).strip() for t in raw_txts]
-        return txts, min_probs, risk_score
+        # A single low-probability token shouldn't force long utterances into
+        # every pass. Ignore EOS, trailing cache steps and any trimmed suffix.
+        counts = torch.tensor([len(row) for row in clean], device=device)
+        keep = torch.arange(tok_mat.size(1), device=device)[None, :] < counts[:, None]
+        probs = torch.stack(token_probs, dim=1).masked_fill(~keep, 1.0)
+        confidence = probs.sort(dim=1).values.gather(1, (counts // 10)[:, None]).squeeze(1)
+        avg_nll = -probs.clamp_min(1e-8).log().sum(-1) / counts.clamp_min(1)
+        generated = ((tok_mat != self.im_end_id) & (tok_mat != self.eos_id)).sum(-1)
+        empty = torch.tensor([not t for t in txts], device=device)
+        unreliable = empty | (counts != generated) | (counts >= row_limits) | ~torch.isfinite(avg_nll)
+        return txts, confidence.masked_fill(unreliable, 0.0), avg_nll.masked_fill(empty, torch.inf)
 
     @torch.inference_mode()
     def _score_qwen_candidates_calibrated(
@@ -911,135 +950,140 @@ class QwenASRDeliberationSTSDCAV2(nn.Module):
         num_loops: int,
         device: torch.device,
     ) -> torch.Tensor:
-        """Scores `cand_texts` under identical Joint Multi-Pass Causal-LM NLL + Bidirectional Critic."""
+        """Score every candidate against the same audio-only prompt, including one EOS."""
         N = len(cand_texts)
-        in_ids_p, amask_p = self.build_prompt_ids(a_lens_sub, device, draft_texts=None)
-        _, max_p = in_ids_p.shape
-        p_lens = amask_p.sum(-1).tolist()
-        raw_toks = [self.tokenizer.encode(t.strip(), add_special_tokens=False)[:240] for t in cand_texts]
-        tgt_list = [(tk if tk else [self.im_end_id]) + [self.im_end_id] for tk in raw_toks]
-        tot_lens = [int(pl) + len(ti) for pl, ti in zip(p_lens, tgt_list)]
+        if not N:
+            return torch.empty(0, device=device)
+        in_ids_p, _ = self.build_prompt_ids(a_lens_sub, device)
+        p_lens = [self.prefix_ids.numel() + n + self.suffix_ids_p1.numel() for n in a_lens_sub]
+        raw_toks = [self.tokenizer.encode(t.strip(), add_special_tokens=False) for t in cand_texts]
+        tot_lens = [pl + len(tk) for pl, tk in zip(p_lens, raw_toks)]
         max_tot = max(tot_lens)
 
         full_ids = torch.full((N, max_tot), self.eos_id, device=device, dtype=torch.long)
         full_am = torch.zeros((N, max_tot), device=device, dtype=torch.long)
         labels = torch.full((N, max_tot), -100, device=device, dtype=torch.long)
-        for i, (pl, ti, tl) in enumerate(zip(p_lens, tgt_list, tot_lens)):
-            pl = int(pl)
+        for i, (pl, tk, tl) in enumerate(zip(p_lens, raw_toks, tot_lens)):
             st = max_tot - tl
             full_am[i, st:] = 1
-            full_ids[i, st : st + pl] = in_ids_p[i, max_p - pl :]
-            tt = torch.tensor(ti, device=device, dtype=torch.long)
-            full_ids[i, st + pl :] = tt
-            labels[i, st + pl :] = tt
+            full_ids[i, st : st + pl] = in_ids_p[i, -pl:]
+            targets = torch.tensor(tk + [self.im_end_id], device=device)
+            full_ids[i, st + pl :] = targets[:-1]
+            labels[i, st + pl - 1 :] = targets
 
         aud_cat = torch.cat(aud_sub_list, dim=0)
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
-            p_logits = self.forward_llm_from_audio_embeds(aud_cat, full_ids, full_am, num_loops=num_loops, cond_vec=cond_sub)
+        lm = self.qwen_asr.model.language_model
+        use_critic = self.cfg.use_legacy_critic and self.cfg.critic_risk_weight and hasattr(self, "draft_critic")
+        rows, cols = (labels != -100).nonzero(as_tuple=True)
+        target = labels[rows, cols]
+        lengths = torch.tensor([len(tk) + 1 for tk in raw_toks], device=device)
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=aud_cat.is_cuda):
+            states = self.forward_llm_from_audio_embeds(
+                aud_cat, full_ids, full_am, num_loops=num_loops, cond_vec=cond_sub, return_hidden=True
+            )
+            weights = {1: (1.0,), 2: (0.5, 0.5), 3: (0.4, 0.3, 0.3)}[len(states)]
+            joint_nll = torch.zeros_like(labels, dtype=torch.float32)
+            margins = []
+            for pass_i, (h, weight) in enumerate(zip(states, weights)):
+                # Never materialize [passes, candidates, prompt+text, vocab].
+                losses = []
+                for chunk, tokens in zip(h[rows, cols].split(256), target.split(256)):
+                    logits = self.qwen_asr.lm_head(lm.norm(chunk)).float()
+                    losses.append(F.cross_entropy(logits, tokens, reduction="none"))
+                    if use_critic and pass_i == len(states) - 1:
+                        top = logits.softmax(-1).topk(2).values
+                        margins.append(top[:, 0] - top[:, 1])
+                token_nll = torch.cat(losses)
+                joint_nll[rows, cols] += weight * token_nll
+            joint_nll = joint_nll.sum(-1) / lengths.float().pow(1.03)
 
-        lbl_s = labels[:, 1:].contiguous()
-        vm = (lbl_s != -100).float()
-        Vq = p_logits[0].size(-1)
-        nlls = []
-        for lg in p_logits:
-            ce = F.cross_entropy(lg[:, :-1, :].contiguous().float().view(-1, Vq), lbl_s.view(-1), ignore_index=-100, reduction="none").view(N, -1)
-            nlls.append((ce * vm).sum(-1) / (vm.sum(-1).clamp_min(1.0).pow(1.03)))
-        joint_nll = (0.50 * nlls[0] + 0.50 * nlls[1]) if len(nlls) == 2 else (0.40 * nlls[0] + 0.30 * nlls[1] + 0.30 * nlls[2])
-
-        if hasattr(self, "draft_critic"):
-            md = max(4, max(len(x) for x in raw_toks))
+        if use_critic:
+            # Use actual last-pass teacher-forced token probabilities and
+            # margins, not the same fabricated sentence score at every token.
+            md = max(len(tk) for tk in raw_toks) + 1
             d_mat = torch.full((N, md), self.im_end_id, device=device, dtype=torch.long)
-            pm = torch.ones((N, md), device=device, dtype=torch.bool)
-            u3 = torch.zeros((N, md, 3), device=device, dtype=torch.float32)
-            for i, tk in enumerate(raw_toks):
-                Li = min(md, len(tk))
-                if Li > 0:
-                    d_mat[i, :Li] = torch.tensor(tk[:Li], device=device, dtype=torch.long)
-                    pm[i, :Li] = False
-                    p_est = float(torch.exp(-joint_nll[i]).clamp(0.35, 0.99).item())
-                    u3[i, :Li, 0] = p_est
-                    u3[i, :Li, 1] = 1.0 - p_est
-                    u3[i, :Li, 2] = max(0.08, 2.0 * p_est - 1.0)
+            u3 = torch.zeros((N, md, 3), device=device)
+            offsets = cols - max_tot + lengths[rows]
+            d_mat[rows, offsets] = target
+            p = (-token_nll).exp()
+            u3[rows, offsets] = torch.stack((p, 1.0 - p, torch.cat(margins)), dim=-1)
+            pm = torch.arange(md, device=device)[None, :] >= lengths[:, None] - 1
             aud_s = torch.stack([ae.float().mean(dim=0) for ae in aud_sub_list], dim=0)
-            _, pw = self.draft_critic(self.qwen_asr.model.language_model.embed_tokens(d_mat), u3, pm, aud_s)
+            _, pw = self.draft_critic(lm.embed_tokens(d_mat), u3, pm, aud_s)
             joint_nll = joint_nll + self.cfg.critic_risk_weight * pw
-        return joint_nll
+        return joint_nll.masked_fill(lengths == 1, torch.inf)
 
     @torch.inference_mode()
     def transcribe(self, wav_list: List[np.ndarray], device: torch.device, num_loops: int = 1) -> List[str]:
-        if not wav_list:
-            return []
-        max_sec = max(len(w) for w in wav_list) / 16000.0
-        max_new = min(256, max(28, int(max_sec * 6.0) + 24))
-
+        result = [""] * len(wav_list)
+        nonempty = [i for i, wav in enumerate(wav_list) if len(wav)]
+        if not nonempty:
+            return result
+        wav_list = [wav_list[i] for i in nonempty]
+        # Same duration policy as Qwen V3, including for gated subsets.
+        limits = [min(512, max(28, int(len(w) / 16000.0 * 6.0) + 24)) for w in wav_list]
         feats, fmask, a_tok_lens = self.extract_gpu_qwen_mel(wav_list, device)
         audio_embeds_flat, _, _, cond_vec = self.encode_audio(feats, fmask, return_cond=True)
         aud_list = list(torch.split(audio_embeds_flat, a_tok_lens, dim=0))
 
-        # Pass 1 (`1:1`)
-        txts_1, minp_1, _ = self._decode_llm_pass_static_kv(
-            aud_list, a_tok_lens, device, pass_idx=0, max_new_tokens=max_new, cond_vec=cond_vec
-        )
-        if num_loops <= 1 or not self.cfg.enable_stsdca:
-            return txts_1
+        loops = max(1, min(num_loops, self.cfg.max_delib_loops, 3)) if self.cfg.enable_stsdca else 1
+        gates = (self.cfg.conf_gate_pass2, self.cfg.conf_gate_pass3)
+        hypotheses = [[] for _ in wav_list]
+        active = list(range(len(wav_list)))
+        for pass_idx in range(loops):
+            route = pass_idx + 1 < loops and gates[pass_idx] > 0
+            texts, confidence, _ = self._decode_llm_pass_static_kv(
+                [aud_list[i] for i in active],
+                [a_tok_lens[i] for i in active],
+                device,
+                pass_idx=pass_idx,
+                max_new_tokens=[limits[i] for i in active],
+                cond_vec=cond_vec[active] if pass_idx and cond_vec is not None else cond_vec,
+                return_confidence=route,
+            )
+            for i, text in zip(active, texts):
+                hypotheses[i].append(text.strip())
+            if not route:
+                break
+            low = (confidence < gates[pass_idx]).tolist()
+            active = [i for i, uncertain in zip(active, low) if uncertain]
+            if not active:
+                break
 
-        best_txts = list(txts_1)
-        idx_p2 = (minp_1 < self.cfg.conf_gate_pass2).nonzero(as_tuple=False).squeeze(-1).tolist()
-        if not idx_p2:
-            return best_txts
+        # Group by the number of passes actually used, so rows exiting at
+        # pass 2 never run a third pass even during teacher-forced scoring.
+        pending = {2: [], 3: []}
+        for i, texts in enumerate(hypotheses):
+            unique = list(dict.fromkeys(t for t in texts if t))
+            if unique:
+                result[nonempty[i]] = unique[0]
+            if len(unique) > 1:
+                pending[len(texts)].extend((i, t) for t in unique)
 
-        c_p2 = cond_vec[idx_p2] if cond_vec is not None else None
-        txts_2, _, _ = self._decode_llm_pass_static_kv(
-            [aud_list[i] for i in idx_p2],
-            [a_tok_lens[i] for i in idx_p2],
-            device,
-            pass_idx=1,
-            draft_texts=None,
-            max_new_tokens=max_new,
-            cond_vec=c_p2,
-        )
-        if num_loops <= 2:
-            diff_pairs = [(lj, gi) for lj, gi in enumerate(idx_p2) if txts_2[lj].strip() and txts_2[lj] != txts_1[gi]]
-            if diff_pairs:
-                d_loc = [x[0] for x in diff_pairs]
-                d_glo = [x[1] for x in diff_pairs]
-                aud_2x = [aud_list[gi] for gi in d_glo] + [aud_list[gi] for gi in d_glo]
-                al_2x = [a_tok_lens[gi] for gi in d_glo] + [a_tok_lens[gi] for gi in d_glo]
-                cv_2x = torch.cat([cond_vec[d_glo], cond_vec[d_glo]], dim=0) if cond_vec is not None else None
-                cands_2x = [txts_1[gi] for gi in d_glo] + [txts_2[lj] for lj in d_loc]
-                sc_2x = self._score_qwen_candidates_calibrated(aud_2x, al_2x, cv_2x, cands_2x, num_loops=2, device=device)
-                M = len(diff_pairs)
-                for m_i, (lj, gi) in enumerate(diff_pairs):
-                    if float(sc_2x[M + m_i].item()) < float(sc_2x[m_i].item()) - 0.025:
-                        best_txts[gi] = txts_2[lj]
-            return best_txts
-
-        txts_3, _, _ = self._decode_llm_pass_static_kv(
-            [aud_list[i] for i in idx_p2],
-            [a_tok_lens[i] for i in idx_p2],
-            device,
-            pass_idx=2,
-            draft_texts=None,
-            max_new_tokens=max_new,
-            cond_vec=c_p2,
-        )
-        diff_triples = [(lj, gi) for lj, gi in enumerate(idx_p2) if not (txts_1[gi] == txts_2[lj] == txts_3[lj])]
-        if diff_triples:
-            d_loc = [x[0] for x in diff_triples]
-            d_glo = [x[1] for x in diff_triples]
-            aud_3x = [aud_list[gi] for gi in d_glo] * 3
-            al_3x = [a_tok_lens[gi] for gi in d_glo] * 3
-            cv_3x = torch.cat([cond_vec[d_glo], cond_vec[d_glo], cond_vec[d_glo]], dim=0) if cond_vec is not None else None
-            cands_3x = [txts_1[gi] for gi in d_glo] + [txts_2[lj] for lj in d_loc] + [txts_3[lj] for lj in d_loc]
-            sc_3x = self._score_qwen_candidates_calibrated(aud_3x, al_3x, cv_3x, cands_3x, num_loops=3, device=device)
-            M = len(diff_triples)
-            for m_i, (lj, gi) in enumerate(diff_triples):
-                best_txts[gi] = lyapunov_trajectory_consensus(
-                    txts_1[gi],
-                    float(sc_3x[m_i].item()),
-                    txts_2[lj],
-                    float(sc_3x[M + m_i].item()),
-                    txts_3[lj],
-                    float(sc_3x[2 * M + m_i].item()),
-                )
-        return best_txts
+        for depth, candidates in pending.items():
+            if not candidates:
+                continue
+            indices = [i for i, _ in candidates]
+            scores = self._score_qwen_candidates_calibrated(
+                [aud_list[i] for i in indices],
+                [a_tok_lens[i] for i in indices],
+                cond_vec[indices] if cond_vec is not None else None,
+                [t for _, t in candidates],
+                num_loops=depth,
+                device=device,
+            ).tolist()
+            by_row = {}
+            for (i, text), score in zip(candidates, scores):
+                by_row.setdefault(i, {})[text] = score
+            for i, risks in by_row.items():
+                texts = hypotheses[i]
+                if depth == 3 and all(texts):
+                    a, b, c = texts
+                    result[nonempty[i]] = lyapunov_trajectory_consensus(a, risks[a], b, risks[b], c, risks[c])
+                else:
+                    # Keep the earlier valid transcript unless the alternative
+                    # clears the original two-pass improvement margin.
+                    a, b = risks
+                    if risks[b] < risks[a] - 0.025:
+                        result[nonempty[i]] = b
+        return result
