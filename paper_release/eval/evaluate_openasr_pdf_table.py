@@ -1,20 +1,20 @@
-"""Unified OpenASR v1.18.0 Evaluator (`paper_release/eval/evaluate_openasr_pdf_table.py`).
+"""OpenASR v1.18 evaluation for V2/V3 checkpoints.
 
-Evaluates any `WhisperDeliberationSTSDCAV2` or `QwenASRDeliberationSTSDCAV2` checkpoint
-across `DEV-400` (`10` dev splits) and all `10` Official Public OpenASR Leaderboard splits
-(`76,443` utterances / `167.24h`), reporting:
-  - `Public-7 Avg WER %` (exact OpenASR v1.18.0 default public average) + `Pooled RTFx`
-  - `10-Public Avg WER %` (all 7 default + `URGENT-Clean`, `LS-Clean`, `LS-Other`)
-  - Per-loop marginal gains (`1:1 -> 1:2 -> 1:3`) for the paper's reviewer ablation table
-  - Ready-to-paste Markdown row matching `OpenASR_Top5_Under3B_2026-12-05_decoding.pdf`!
+``evaluate_full_openasr_v2(..., public7_only=True)`` (CLI: ``--public7_only``)
+loads only the seven leaderboard splits. The default also runs URGENT-Clean
+and both LibriSpeech tests. See ``score_openasr_manifest`` for the JSON counts.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import os
 import sys
 from datetime import timedelta
+from functools import wraps
+from importlib import import_module
 from pathlib import Path
 from typing import Dict, List
 
@@ -26,10 +26,8 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 import numpy as np
 import torch
-import torch._inductor.config as _inductor_cfg
 import torch.distributed as dist
 
-_inductor_cfg.compile_threads = 1
 torch.set_num_threads(1)
 
 torch.backends.mkldnn.enabled = False
@@ -37,24 +35,20 @@ torch.backends.cuda.matmul.allow_tf32 = True
 torch.backends.cudnn.allow_tf32 = True
 
 ROOT = Path(__file__).resolve().parents[2]
-PYDEPS = ROOT / "pydeps"
-OASR_SRC = ROOT
-for p in (OASR_SRC, PYDEPS, ROOT):
+for p in (ROOT / "pydeps", ROOT):
     if p.exists() and str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from normalizer.eval_utils import score_manifest
+from normalizer.eval_utils import align_manifests, merge_chunked_manifest
 from paper_release.utils.hub_datasets import (
     ALL_10_TEST_SPECS,
     SHORTFORM_8_KEYS,
+    get_hf_token,
+    load_all_10_dev_splits,
     load_full_test_split,
-)
-from paper_release.utils.hub_datasets import run_dist_wav_list_eval
-from paper_release.utils.hub_datasets import OPENASR_8_KEYS, load_all_10_dev_splits
-from paper_release.models import (
-    ParakeetCorticalV3,
-    QwenASRCorticalV3,
-    WhisperCorticalV3,
+    run_dist_wav_list_eval,
+    validate_chunked_rows,
+    validate_predictions,
 )
 
 CACHE_DIR = os.environ.get("HF_HOME", str(ROOT / "hf_cache"))
@@ -69,6 +63,107 @@ LIVE_PUBLIC_7_KEYS = [
 ]
 
 
+def load_evaluation_checkpoint(arch, ckpt, device, hf_token):
+    """Load a V2/V3 checkpoint by its saved architecture name, without importing training code."""
+    classes = {
+        "whisper_v2": "WhisperDeliberationSTSDCAV2",
+        "qwen_asr_v2": "QwenASRDeliberationSTSDCAV2",
+        "parakeet_tdt_v2": "ParakeetDeliberationSTSDCAV2",
+        "whisper_v3": "WhisperCorticalV3",
+        "qwen_asr_v3": "QwenASRCorticalV3",
+        "parakeet_tdt_v3": "ParakeetCorticalV3",
+    }
+    if arch not in classes:
+        raise ValueError(f"Unsupported checkpoint architecture: {arch}")
+    cls = getattr(import_module(f"paper_release.models.{arch}"), classes[arch])
+    return cls.from_checkpoint(ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
+
+
+def resolve_eval_loops(model, loops: List[int] | None = None) -> List[int]:
+    """Default to supported passes through 3; never clamp an explicit request."""
+    cfg = getattr(model, "h_cfg", None) or getattr(model, "cfg", None)
+    if not getattr(model, "has_loop", True) or not getattr(cfg, "enable_stsdca", True):
+        limit = 1
+    elif hasattr(cfg, "max_delib_loops"):
+        # V2 has only three decode paths even if a larger value is serialized.
+        limit = min(3, cfg.max_delib_loops)
+    else:
+        limit = getattr(cfg, "max_enc_loops", getattr(cfg, "max_bi_loops", 3))
+    if loops is None:
+        loops = list(range(1, min(limit, 3) + 1))
+    if not loops or any(type(k) is not int or not 1 <= k <= limit for k in loops):
+        raise ValueError(f"Invalid loops {loops}: model supports 1 through {limit}")
+    if len(set(loops)) != len(loops):
+        raise ValueError(f"Duplicate loop counts: {loops}")
+    return loops
+
+
+def set_clarity_tau(model, tau: float) -> None:
+    """Apply one threshold using the same mapping for model loading and dev sweeps."""
+    if not math.isfinite(tau):
+        raise ValueError("Threshold must be finite")
+    cfg = getattr(model, "h_cfg", None) or getattr(model, "cfg", None)
+    if hasattr(cfg, "conf_gate_pass2"):
+        cfg.conf_gate_pass2 = tau
+        if hasattr(cfg, "conf_gate_pass3"):
+            cfg.conf_gate_pass3 = 0.8 * tau
+    elif hasattr(cfg, "clarity_gate_tau"):
+        cfg.clarity_gate_tau = tau
+    elif hasattr(cfg, "clarity_tau"):
+        cfg.clarity_tau = tau
+    elif hasattr(cfg, "word_margin_tau"):
+        cfg.word_margin_tau = tau
+        if hasattr(cfg, "word_nll_tau"):
+            cfg.word_nll_tau = 0.28
+    else:
+        raise ValueError("Model has no supported clarity threshold")
+
+
+def score_openasr_manifest(manifest: List[dict], num_workers: int = 8) -> dict:
+    """Exact English OpenASR WER (%) and integer counts, after session reassembly.
+
+    ``num_utts`` counts model inputs (chunks); ``num_recordings`` counts alignments.
+    The official ``score_manifest`` rounds to two decimals, so use its underlying
+    normalization, compound-aware aligner and denominator directly.
+    """
+    if any("parent_id" in row or "chunk_index" in row for row in manifest):
+        validate_chunked_rows(manifest)
+    recordings = merge_chunked_manifest(manifest)
+    counts = align_manifests([recordings], language="en", num_workers=num_workers)[0]
+    words, errors = int(counts["ref_len"]), int(counts["total"])
+    if not words:
+        raise ValueError("Cannot score a split with zero reference words")
+    return {
+        "wer": 100.0 * errors / words,
+        "num_utts": len(manifest),
+        "num_recordings": len(recordings),
+        "total_ref_words": words,
+        "total_errors": errors,
+        **{key: int(counts[key]) for key in ("ins", "del", "sub")},
+    }
+
+
+def _public7_totals(scores):
+    return {
+        field: sum(scores[k][field] for k in LIVE_PUBLIC_7_KEYS)
+        for field in ("num_utts", "num_recordings", "total_ref_words", "total_errors", "ins", "del", "sub")
+    }
+
+
+def _in_eval_mode(fn):
+    @wraps(fn)
+    def evaluate(model, *args, **kwargs):
+        was_training = getattr(model, "training", False)
+        model.eval()
+        try:
+            return fn(model, *args, **kwargs)
+        finally:
+            if was_training:
+                model.train()
+    return evaluate
+
+
+@_in_eval_mode
 def evaluate_dev400_v2(
     model,
     dev_splits: Dict[str, list],
@@ -78,33 +173,51 @@ def evaluate_dev400_v2(
     num_loops: int = 1,
     batch_size: int = 80,
 ) -> dict:
-    was_train = model.training
-    model.eval()
-    wers = {}
-    td_tot, tt_tot = 0.0, 0.0
-    for sname, items in dev_splits.items():
-        rows = [{"audio_filepath": f"{sname}_{i}", "wav": items[i].wav, "duration": len(items[i].wav) / 16000.0, "text": items[i].text} for i in range(len(items))]
-        fn = lambda ws, _k=num_loops: model.transcribe(ws, device, num_loops=_k)
+    """Evaluate the supplied Dev-10 rows. Only the PDF CLI caps each split at 400."""
+    resolve_eval_loops(model, [num_loops])
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive")
+    scores = {}
+    td_tot = tt_tot = td7 = tt7 = 0.0
+
+    def fn(ws):
+        return model.transcribe(ws, device, num_loops=num_loops)
+
+    # Keep the faithful Dev-10 untimed warmup out of the pooled RTFx.
+    warm = dev_splits["librispeech_test_clean"][:min(16, batch_size)]
+    if warm:
+        validate_predictions(fn([r["wav"] if isinstance(r, dict) else r.wav for r in warm]), len(warm))
+    for sname, _, _ in ALL_10_TEST_SPECS:
+        rows = []
+        for i, item in enumerate(dev_splits[sname]):
+            row = dict(item) if isinstance(item, dict) else {"wav": item.wav, "text": item.text}
+            row.setdefault("audio_filepath", f"{sname}_{i}")
+            rows.append(row)
         mf, td, tt = run_dist_wav_list_eval(fn, rows, device, rank, world_size, batch_size=batch_size)
         if rank == 0:
-            wers[sname] = round(float(score_manifest(mf, language="en", num_workers=6)["wer"]), 3)
+            scores[sname] = score_openasr_manifest(mf, num_workers=1)
             td_tot += td
             tt_tot += tt
-    if was_train:
-        model.train()
+            if sname in LIVE_PUBLIC_7_KEYS:
+                td7 += td
+                tt7 += tt
     if rank != 0:
         return {}
-    clean_8 = ["libri_dev_clean", "libri_dev_other", "spgi_dev", "tedlium_dev", "ami_dev", "giga_dev", "urgent_dev_clean", "urgent_dev_noisy"]
+    wers = {k: sc["wer"] for k, sc in scores.items()}
     return {
         "loops": num_loops,
-        "mean_10": round(sum(wers.values()) / 10.0, 3),
-        "mean_8_openasr": round(sum(wers[k] for k in OPENASR_8_KEYS) / 8.0, 3),
-        "clean_dev_8": round(sum(wers[k] for k in clean_8) / 8.0, 3),
+        "mean_10": sum(wers.values()) / len(wers),
+        "mean_8_openasr": sum(wers[k] for k in SHORTFORM_8_KEYS) / len(SHORTFORM_8_KEYS),
+        "dev_public_7_avg": sum(wers[k] for k in LIVE_PUBLIC_7_KEYS) / len(LIVE_PUBLIC_7_KEYS),
+        "dev_public_7_totals": _public7_totals(scores),
+        "dev_public_7_pooled_rtfx": round(td7 / max(1e-6, tt7), 1),
         "rtfx_1xh100": round(td_tot / max(1e-6, tt_tot), 1),
         "wers": wers,
+        "per_dataset_counts": scores,
     }
 
 
+@_in_eval_mode
 def evaluate_full_openasr_v2(
     model,
     device: torch.device,
@@ -113,49 +226,61 @@ def evaluate_full_openasr_v2(
     loop_list: List[int],
     batch_size: int = 80,
     preloaded_splits: dict | None = None,
+    public7_only: bool = False,
 ) -> Dict[str, dict]:
-    model.eval()
+    """Return per-loop metrics on rank zero; ``public7_only`` skips all three extras.
+
+    ``public_7_avg`` is a macro mean of unrounded WER percentages. ``public_7_totals``
+    sums integer counts, not ratios. Only full runs include 8- and 10-split metrics.
+    """
+    loop_list = resolve_eval_loops(model, loop_list)
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive")
     # Untimed warmup
-    sil = [np.zeros((16000 * 3,), dtype=np.float32) for _ in range(min(batch_size, 16))]
+    sil = [np.zeros((16000 * 3,), dtype=np.float32) for _ in range(min(batch_size, 4))]
     for kl in loop_list:
-        _ = model.transcribe(sil[:4], device, num_loops=kl)
-    torch.cuda.synchronize(device)
+        validate_predictions(model.transcribe(sil, device, num_loops=kl), len(sil))
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
 
     modes_out = {f"1_{kl}": {"loops": kl, "per_dataset": {}} for kl in loop_list}
     shm_eval_dir = Path("/dev/shm/oasr_v118_eval_cache")
-    shm_eval_dir.mkdir(parents=True, exist_ok=True)
     for d_name, d_kind, d_pat in ALL_10_TEST_SPECS:
+        if public7_only and d_name not in LIVE_PUBLIC_7_KEYS:
+            continue
         if world_size > 1:
             dist.barrier()
-        shm_fp = shm_eval_dir / f"ws{world_size}_r{rank}_{d_name}.pt"
+        # Do not reuse older unchecked shards or another experiment's data root.
+        source = hashlib.sha256(os.path.abspath(d_pat).encode()).hexdigest()[:12]
+        shm_fp = shm_eval_dir / f"{source}_ws{world_size}_r{rank}_{d_name}.pt"
         if preloaded_splits is not None:
             rows = preloaded_splits[d_name]
-        elif shm_fp.exists():
+        elif device.type == "cuda" and shm_fp.exists():
             rows = torch.load(shm_fp, map_location="cpu", weights_only=False)
         else:
             rows = load_full_test_split(d_name, d_kind, d_pat, rank=rank, world_size=world_size)
-            try:
-                tmp_fp = shm_eval_dir / f".tmp_{os.getpid()}_ws{world_size}_r{rank}_{d_name}.pt"
-                torch.save(rows, tmp_fp)
-                os.replace(tmp_fp, shm_fp)
-            except Exception:
-                pass
+            if device.type == "cuda":
+                try:
+                    shm_eval_dir.mkdir(parents=True, exist_ok=True)
+                    tmp_fp = shm_eval_dir / f".tmp_{os.getpid()}_{shm_fp.name}"
+                    torch.save(rows, tmp_fp)
+                    os.replace(tmp_fp, shm_fp)
+                except (OSError, RuntimeError):
+                    pass
+        if d_kind == "chunked" and any("parent_id" not in row or "chunk_index" not in row for row in rows):
+            raise ValueError(f"{d_name}: missing parent_id or chunk_index")
         for kl in loop_list:
             mkey = f"1_{kl}"
             fn = lambda ws, _k=kl: model.transcribe(ws, device, num_loops=_k)
             mf, td, tt = run_dist_wav_list_eval(fn, rows, device, rank, world_size, batch_size=batch_size)
             if rank == 0:
-                sc = score_manifest(mf, language="en", num_workers=8)
+                sc = score_openasr_manifest(mf)
                 rtfx_s = round(td / max(1e-6, tt), 1)
                 modes_out[mkey]["per_dataset"][d_name] = {
-                    "wer": round(float(sc["wer"]), 2),
-                    "ins": int(sc.get("ins", 0)),
-                    "del": int(sc.get("del", 0)),
-                    "sub": int(sc.get("sub", 0)),
-                    "audio_length": round(td, 3),
-                    "inference_time": round(tt, 4),
+                    **sc,
+                    "audio_length": td,
+                    "inference_time": tt,
                     "single_h100_rtfx": rtfx_s,
-                    "num_utts": len(mf),
                 }
                 print(f"  [OPENASR-EVAL | 1:{kl}] {d_name:30s} -> WER={sc['wer']:6.2f}% | RTFx={rtfx_s:6.1f}x", flush=True)
 
@@ -164,39 +289,50 @@ def evaluate_full_openasr_v2(
             pd = md["per_dataset"]
             kl = int(md["loops"])
             md["active_params"] = model.active_param_count(kl)
-            md["public_7_avg"] = round(sum(pd[k]["wer"] for k in LIVE_PUBLIC_7_KEYS) / 7.0, 3)
-            md["shortform_8_avg"] = round(sum(pd[k]["wer"] for k in SHORTFORM_8_KEYS) / 8.0, 3)
-            md["public_10_avg"] = round(sum(v["wer"] for v in pd.values()) / 10.0, 3)
+            md["public_7_avg"] = sum(pd[k]["wer"] for k in LIVE_PUBLIC_7_KEYS) / len(LIVE_PUBLIC_7_KEYS)
+            md["public_7_totals"] = _public7_totals(pd)
             tot_a7 = sum(pd[k]["audio_length"] for k in LIVE_PUBLIC_7_KEYS)
             tot_t7 = sum(pd[k]["inference_time"] for k in LIVE_PUBLIC_7_KEYS)
             md["public_7_pooled_rtfx"] = round(tot_a7 / max(1e-6, tot_t7), 1)
-            tot_a10 = sum(v["audio_length"] for v in pd.values())
-            tot_t10 = sum(v["inference_time"] for v in pd.values())
-            md["public_10_pooled_rtfx"] = round(tot_a10 / max(1e-6, tot_t10), 1)
-            print(
-                f"[OPENASR v1.18 SUMMARY | {mkey}] Public-7={md['public_7_avg']:.3f}% ({md['public_7_pooled_rtfx']:.1f}x) | "
-                f"10-Public={md['public_10_avg']:.3f}% ({md['public_10_pooled_rtfx']:.1f}x) | "
-                f"AMI={pd['ami_cleaned']['wer']:.2f} Earn={pd['earnings22_cleaned_aa_chunked']['wer']:.2f} "
-                f"Giga={pd['gigaspeech_cleaned']['wer']:.2f} SPGI={pd['spgispeech']['wer']:.2f} "
-                f"URG={pd['urgent2024']['wer']:.2f} Mon={pd['monsoon_en_in']['wer']:.2f} Vox={pd['voxpopuli_cleaned_aa']['wer']:.2f}",
-                flush=True,
-            )
+            summary = f"[OPENASR v1.18 SUMMARY | {mkey}] Public-7={md['public_7_avg']:.3f}% ({md['public_7_pooled_rtfx']:.1f}x)"
+            if not public7_only:
+                md["shortform_8_avg"] = sum(pd[k]["wer"] for k in SHORTFORM_8_KEYS) / len(SHORTFORM_8_KEYS)
+                md["public_10_avg"] = sum(v["wer"] for v in pd.values()) / len(pd)
+                tot_a10 = sum(v["audio_length"] for v in pd.values())
+                tot_t10 = sum(v["inference_time"] for v in pd.values())
+                md["public_10_pooled_rtfx"] = round(tot_a10 / max(1e-6, tot_t10), 1)
+                summary += f" | 10-Public={md['public_10_avg']:.3f}% ({md['public_10_pooled_rtfx']:.1f}x)"
+            print(summary, flush=True)
     return modes_out
+
+
+def parse_loops(value: str) -> List[int]:
+    """Parse a nonempty CSV of distinct positive loop counts for either CLI."""
+    loops = [int(part) for part in value.split(",")]
+    if min(loops) < 1 or len(set(loops)) != len(loops):
+        raise argparse.ArgumentTypeError("Expected distinct positive loop counts")
+    return loops
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arch", choices=["whisper", "qwen_asr", "parakeet_tdt"], required=True)
     ap.add_argument("--ckpt", type=str, required=True)
-    ap.add_argument("--loops", type=str, default="1,2,3")
+    ap.add_argument("--loops", type=parse_loops, help="Comma-separated passes (default: supported passes up to 3)")
     ap.add_argument("--batch_size", type=int, default=40)
     ap.add_argument("--conf_gate_pass2", type=float, default=None)
     ap.add_argument("--conf_gate_pass3", type=float, default=None)
     ap.add_argument("--clarity_tau", type=float, default=None)
-    ap.add_argument("--dev_only", action="store_true")
-    ap.add_argument("--skip_dev400", action="store_true")
+    dev = ap.add_mutually_exclusive_group()
+    dev.add_argument("--dev_only", action="store_true")
+    dev.add_argument("--skip_dev400", "--skip_dev", action="store_true")
+    ap.add_argument("--public7_only", "--public7-only", action="store_true", help="Skip URGENT-Clean and both LibriSpeech tests")
     ap.add_argument("--out_json", type=str, required=True)
     args = ap.parse_args()
+    if args.batch_size < 1:
+        ap.error("--batch_size must be positive")
+    if args.clarity_tau is not None and (args.conf_gate_pass2 is not None or args.conf_gate_pass3 is not None):
+        ap.error("Specify --clarity_tau or explicit pass gates, not both")
 
     world_size = int(os.environ.get("WORLD_SIZE", "1"))
     rank = int(os.environ.get("RANK", "0"))
@@ -206,54 +342,45 @@ def main() -> None:
     torch.cuda.set_device(local_rank)
     device = torch.device(f"cuda:{local_rank}")
 
-    tok_path = Path.home() / ".cache" / "huggingface" / "token"
-    hf_token = tok_path.read_text().strip() if tok_path.exists() else None
-
+    hf_token = get_hf_token()
     ck_meta = torch.load(args.ckpt, map_location="cpu", weights_only=False)
-    is_v3 = str(ck_meta.get("arch", "")).endswith("_v3")
+    arch = ck_meta.get("arch", f"{args.arch}_v2")
     del ck_meta
+    if arch not in (f"{args.arch}_v2", f"{args.arch}_v3"):
+        ap.error(f"Checkpoint {arch!r} is incompatible with --arch {args.arch}")
 
     model = None
     for _rk in range(world_size):
         if rank == _rk:
-            if is_v3:
-                if args.arch == "whisper":
-                    model = WhisperCorticalV3.from_checkpoint(args.ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-                elif args.arch == "qwen_asr":
-                    model = QwenASRCorticalV3.from_checkpoint(args.ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-                else:
-                    model = ParakeetCorticalV3.from_checkpoint(args.ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-            else:
-                if args.arch == "whisper":
-                    model = WhisperDeliberationSTSDCAV2.from_checkpoint(args.ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-                elif args.arch == "qwen_asr":
-                    model = QwenASRDeliberationSTSDCAV2.from_checkpoint(args.ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-                else:
-                    model = ParakeetDeliberationSTSDCAV2.from_checkpoint(args.ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
+            model = load_evaluation_checkpoint(arch, args.ckpt, device, hf_token)
         if world_size > 1:
             dist.barrier(device_ids=[device.index])
     assert model is not None
 
-    if args.conf_gate_pass2 is not None and hasattr(model.cfg, "conf_gate_pass2"):
-        model.cfg.conf_gate_pass2 = float(args.conf_gate_pass2)
-    if args.conf_gate_pass3 is not None and hasattr(model.cfg, "conf_gate_pass3"):
-        model.cfg.conf_gate_pass3 = float(args.conf_gate_pass3)
-    if args.clarity_tau is not None and hasattr(model.cfg, "clarity_gate_tau"):
-        model.cfg.clarity_gate_tau = float(args.clarity_tau)
+    for gate in ("conf_gate_pass2", "conf_gate_pass3"):
+        value = getattr(args, gate)
+        if value is not None:
+            if not hasattr(model.cfg, gate) or not math.isfinite(value):
+                ap.error(f"Invalid --{gate} for {arch}")
+            setattr(model.cfg, gate, value)
+    if args.clarity_tau is not None:
+        set_clarity_tau(model, args.clarity_tau)
 
-    loop_list = [int(x) for x in args.loops.split(",") if x.strip()]
+    loop_list = resolve_eval_loops(model, args.loops)
     dev_out = {}
     if not args.skip_dev400:
-        dev_splits = load_all_10_dev_splits(max_per_split=400)
+        dev_splits = {k: rows[:400] for k, rows in load_all_10_dev_splits().items()}
         for kl in loop_list:
             d_res = evaluate_dev400_v2(model, dev_splits, device, rank, world_size, num_loops=kl, batch_size=args.batch_size)
             if rank == 0:
                 dev_out[f"1_{kl}"] = d_res
-                print(f"[DEV-400 | 1:{kl}] Mean10={d_res['mean_10']:.3f}% | CleanDev8={d_res['clean_dev_8']:.3f}% | RTFx={d_res['rtfx_1xh100']:.1f}x", flush=True)
+                print(f"[DEV-400 | 1:{kl}] Mean10={d_res['mean_10']:.3f}% | Dev-7={d_res['dev_public_7_avg']:.3f}% | RTFx={d_res['rtfx_1xh100']:.1f}x", flush=True)
 
     payload = {"arch": args.arch, "ckpt": args.ckpt, "dev_400": dev_out}
     if not args.dev_only:
-        payload["openasr_public"] = evaluate_full_openasr_v2(model, device, rank, world_size, loop_list, batch_size=args.batch_size)
+        payload["openasr_public"] = evaluate_full_openasr_v2(
+            model, device, rank, world_size, loop_list, batch_size=args.batch_size, public7_only=args.public7_only
+        )
 
     if rank == 0:
         out_p = Path(args.out_json)

@@ -1,12 +1,9 @@
-"""Unified Non-Decreasing-RTFx Benchmark Harness Across All 4 Speech Backbone Families
-(`paper_release/eval/eval_all_unified_benchmarks.py`).
+"""Evaluate stock and adapted backbones on locked Dev-10 and OpenASR v1.18.
 
-Evaluates BOTH Stock Open-Source Backbones and `+ Unified CDR-DCA + Halpern Apex-Loop`
-checkpoints under the 100% identical batch size, identical GPU hardware (`NVIDIA H100 BF16`),
-and official `normalizer.eval_utils.score_manifest` timing across:
-  1. `OpenASR-Faithful Dev-10` (`5,453` clean valid utterances; zero test-set tuning), and
-  2. Official `OpenASR Leaderboard v1.18` Public Benchmark (`76,443` utterances / `167.24h`,
-     reporting `Public-7 Avg`, `Public-10 Avg`, `Pooled 1xH100 RTFx`, and all `10` splits).
+``--public7_only`` writes ``openasr_public_7`` instead of ``openasr_public_76443``.
+``--tau_sweep_dev`` runs only on dev, at the highest requested pass count.
+Public evaluation always uses the original checkpoint gates or ``--clarity_tau``,
+never a threshold selected by inspecting test results.
 """
 from __future__ import annotations
 
@@ -14,6 +11,7 @@ import argparse
 from datetime import timedelta
 import gc
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -28,46 +26,39 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 import numpy as np
 import torch
 import torch.distributed as dist
-import transformers
-from transformers import (
-    AutoModelForSpeechSeq2Seq,
-    AutoProcessor,
-    AutoTokenizer,
-    ParakeetForTDT,
-    Qwen3ASRForConditionalGeneration,
-    WhisperForConditionalGeneration,
-)
-
-transformers.PreTrainedModel.set_use_kernels = lambda self, *a, **kw: None
-
-torch.set_num_threads(1)
-torch.backends.mkldnn.enabled = False
-torch.backends.cuda.matmul.allow_tf32 = True
-torch.backends.cudnn.allow_tf32 = True
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in (ROOT, ROOT / "pydeps", ROOT):
+for p in (ROOT / "pydeps", ROOT):
     if p.exists() and str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from paper_release.utils.hub_datasets import QWEN_EN_PROMPT, transcribe_whisper_batch
-from paper_release.baselines.eval_stock_cohere_transcribe_2 import StockCohereWrapper
-from paper_release.eval.evaluate_openasr_pdf_table import evaluate_full_openasr_v2
-from paper_release.models.cohere_v5_dca_loop import CohereHDDCALoopModel
-from paper_release.models.parakeet_tdt_v3 import ParakeetCorticalV3, ParakeetTDTV3Config
-from paper_release.models.qwen_asr_v3 import QwenASRCorticalV3
-from paper_release.models.train_v3_transfer import (
+from paper_release.eval.evaluate_openasr_pdf_table import (
     CACHE_DIR,
-    CKPT_DIR,
-    RESULTS_DIR,
-    evaluate_faithful_dev10,
-    load_openasr_faithful_dev10,
+    evaluate_dev400_v2,
+    evaluate_full_openasr_v2,
+    load_evaluation_checkpoint,
+    parse_loops,
+    resolve_eval_loops,
+    set_clarity_tau,
 )
-from paper_release.models.whisper_v3 import WhisperCorticalV3
+from paper_release.utils.hub_datasets import (
+    QWEN_EN_PROMPT,
+    get_hf_token,
+    load_all_10_dev_splits as load_openasr_faithful_dev10,
+    transcribe_whisper_batch,
+    validate_predictions,
+)
+
+CKPT_DIR = Path(os.environ.get("SPEECH_DCA_CKPT_DIR", ROOT / "checkpoints"))
+RESULTS_DIR = ROOT / "results"
 
 
 class StockWhisperWrapper(torch.nn.Module):
+    has_loop = False
+
     def __init__(self, model_id: str, device: torch.device, hf_token: Optional[str]) -> None:
+        from transformers import AutoProcessor, WhisperForConditionalGeneration
+
         super().__init__()
         self.proc = AutoProcessor.from_pretrained(model_id, cache_dir=CACHE_DIR, token=hf_token)
         self.model = WhisperForConditionalGeneration.from_pretrained(
@@ -84,7 +75,11 @@ class StockWhisperWrapper(torch.nn.Module):
 
 
 class StockQwenASRWrapper(torch.nn.Module):
+    has_loop = False
+
     def __init__(self, model_id: str, device: torch.device, hf_token: Optional[str]) -> None:
+        from transformers import AutoProcessor, Qwen3ASRForConditionalGeneration
+
         super().__init__()
         self.proc = AutoProcessor.from_pretrained(model_id, cache_dir=CACHE_DIR, token=hf_token)
         self.proc.tokenizer.padding_side = "left"
@@ -118,16 +113,21 @@ class StockQwenASRWrapper(torch.nn.Module):
             **inputs_dev, max_new_tokens=max_new, num_beams=1, do_sample=False, use_cache=True
         )
         txts = self.proc.batch_decode(out_ids[:, in_len:], skip_special_tokens=True)
+        validate_predictions(txts, len(wav_list))
         return [t.split("<asr_text>", 1)[-1].strip() if "<asr_text>" in t else t.strip() for t in txts]
 
 
 class StockParakeetNativeHFWrapper(torch.nn.Module):
     """Exact HuggingFace `ParakeetForTDT` Stock Wrapper (`AutoProcessor` + `model.generate` / batched TDT)."""
 
+    has_loop = False
+
     def __init__(self, model_id: str, device: torch.device, hf_token: Optional[str], use_vectorized_tdt: bool = True) -> None:
         super().__init__()
         self.use_vectorized_tdt = use_vectorized_tdt
         if use_vectorized_tdt:
+            from paper_release.models.parakeet_tdt_v3 import ParakeetCorticalV3, ParakeetTDTV3Config
+
             # Zero-init Step-0 `data_only` wrapper with `lora_B == 0` -> bit-identical to Stock `ParakeetForTDT`!
             cfg = ParakeetTDTV3Config.from_pretrained_id(
                 model_id, ablation_mode="data_only", lora_rank=8, cache_dir=CACHE_DIR, hf_token=hf_token
@@ -135,6 +135,8 @@ class StockParakeetNativeHFWrapper(torch.nn.Module):
             self.inner = ParakeetCorticalV3(cfg, cache_dir=CACHE_DIR, hf_token=hf_token, freeze_backbone=True).to(device).eval()
             self._n_params = sum(p.numel() for p in self.inner.parakeet.parameters())
         else:
+            from transformers import AutoProcessor, AutoTokenizer, ParakeetForTDT
+
             self.proc = AutoProcessor.from_pretrained(model_id, cache_dir=CACHE_DIR, token=hf_token)
             self.model = ParakeetForTDT.from_pretrained(
                 model_id, torch_dtype=torch.bfloat16, use_kernels=False, cache_dir=CACHE_DIR, token=hf_token
@@ -167,6 +169,9 @@ def build_model_for_eval(
     clarity_tau: Optional[float] = None,
     cohere_single_decode: bool = True,
 ):
+    import transformers
+
+    transformers.PreTrainedModel.set_use_kernels = lambda self, *a, **kw: None
     if mode == "stock":
         if arch == "whisper":
             return StockWhisperWrapper(model_id_or_ckpt, device, hf_token)
@@ -177,6 +182,9 @@ def build_model_for_eval(
         if arch == "parakeet_tdt_vec":
             return StockParakeetNativeHFWrapper(model_id_or_ckpt, device, hf_token, use_vectorized_tdt=True)
         if arch == "cohere":
+            from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+            from paper_release.baselines.eval_stock_cohere_transcribe_2 import StockCohereWrapper
+
             proc = AutoProcessor.from_pretrained(model_id_or_ckpt, cache_dir=CACHE_DIR, token=hf_token)
             mod = AutoModelForSpeechSeq2Seq.from_pretrained(
                 model_id_or_ckpt, dtype=torch.bfloat16, attn_implementation="sdpa", use_kernels=False, cache_dir=CACHE_DIR, token=hf_token
@@ -184,66 +192,119 @@ def build_model_for_eval(
             return StockCohereWrapper(mod, proc, language="en", transcript_mode="verbatim")
         raise ValueError(f"Unknown arch={arch}")
 
-    if arch == "whisper_v2":
-        from paper_release.models.whisper_v2 import WhisperDeliberationSTSDCAV2
-        mv2 = WhisperDeliberationSTSDCAV2.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-        if clarity_tau is not None:
-            mv2.cfg.conf_gate_pass2 = float(clarity_tau)
-            mv2.cfg.conf_gate_pass3 = float(clarity_tau) * 0.80
-        return mv2.eval()
-    if arch == "qwen_v2":
-        from paper_release.models.qwen_asr_v2 import QwenASRDeliberationSTSDCAV2
-        qv2 = QwenASRDeliberationSTSDCAV2.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-        if clarity_tau is not None:
-            qv2.cfg.conf_gate_pass2 = float(clarity_tau)
-            qv2.cfg.conf_gate_pass3 = float(clarity_tau) * 0.80
-        return qv2.eval()
-    if arch == "whisper":
-        m = WhisperCorticalV3.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-        m.cfg.enable_v4_wpe = False
-        if clarity_tau is not None:
-            m.cfg.clarity_gate_tau = float(clarity_tau)
-        return m.eval()
-    if arch == "qwen_asr":
-        m = QwenASRCorticalV3.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-        m.cfg.enable_v4_wpe = False
-        if clarity_tau is not None:
-            m.cfg.clarity_gate_tau = float(clarity_tau)
-        return m.eval()
-    if arch in ("parakeet_tdt", "parakeet_tdt_vec"):
-        m = ParakeetCorticalV3.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-        if clarity_tau is not None:
-            m.cfg.clarity_gate_tau = float(clarity_tau)
-        return m.eval()
+    if mode != "ours":
+        raise ValueError(f"Unknown mode={mode}")
     if arch == "cohere":
+        from paper_release.models.cohere_v5_dca_loop import CohereHDDCALoopModel
+
         m = CohereHDDCALoopModel.from_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
         m.cfg.clarity_single_decode = bool(cohere_single_decode)
-        if clarity_tau is not None:
-            m.cfg.clarity_tau = float(clarity_tau)
-        return m.eval()
-    if arch == "cohere_v9":
+    elif arch == "cohere_v9":
         from paper_release.models.cohere_v9_hollow_biloop import CohereV9FullModel
-        m9 = CohereV9FullModel.from_v9_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
-        if clarity_tau is not None:
-            m9.h_cfg.word_margin_tau = float(clarity_tau)
-            m9.h_cfg.word_nll_tau = 0.28
-        return m9.eval()
-    raise ValueError(f"Unknown arch={arch}")
+
+        m = CohereV9FullModel.from_v9_checkpoint(model_id_or_ckpt, cache_dir=CACHE_DIR, hf_token=hf_token, device=device)
+    else:
+        versioned = {
+            "whisper": "whisper_v3",
+            "qwen_asr": "qwen_asr_v3",
+            "qwen_v2": "qwen_asr_v2",
+            "parakeet_tdt": "parakeet_tdt_v3",
+            "parakeet_tdt_vec": "parakeet_tdt_v3",
+        }.get(arch, arch)
+        m = load_evaluation_checkpoint(versioned, model_id_or_ckpt, device, hf_token)
+        if versioned in ("whisper_v3", "qwen_asr_v3"):
+            m.cfg.enable_v4_wpe = False
+    if clarity_tau is not None:
+        set_clarity_tau(m, float(clarity_tau))
+    return m.eval()
+
+
+def evaluate_faithful_dev10(
+    model, dev_splits, device, rank, world_size, num_loops=None, batch_size=48,
+) -> dict:
+    """Use strict distributed scoring for all dev rows, retaining the unified Dev-10 schema."""
+    if num_loops is None:
+        num_loops = max(resolve_eval_loops(model))
+    result = evaluate_dev400_v2(model, dev_splits, device, rank, world_size, num_loops, batch_size)
+    if world_size > 1:
+        summaries = [result]
+        dist.broadcast_object_list(summaries, src=0)
+        result = summaries[0]
+    return {
+        "dev_public_7_avg": result["dev_public_7_avg"],
+        "dev_public_10_avg": result["mean_10"],
+        "dev_public_7_totals": result["dev_public_7_totals"],
+        "rtfx_1xh100": result["dev_public_7_pooled_rtfx"],
+        "per_dataset": result["wers"],
+        "per_dataset_counts": result["per_dataset_counts"],
+    }
+
+
+def _gate_values(model):
+    cfg = getattr(model, "h_cfg", None) or getattr(model, "cfg", None)
+    fields = ("conf_gate_pass2", "conf_gate_pass3", "clarity_gate_tau", "clarity_tau", "word_margin_tau", "word_nll_tau")
+    return {k: getattr(cfg, k) for k in fields if hasattr(cfg, k)}
+
+
+def sweep_dev_thresholds(model, dev_splits, device, rank, world_size, num_loops, batch_size, tau_values):
+    """Evaluate a dev-only sweep, restoring the original checkpoint or CLI gates even on failure."""
+    resolve_eval_loops(model, [num_loops])
+    if num_loops == 1 or getattr(model, "is_ppc", True) is False:
+        raise ValueError("A threshold sweep requires a gated multi-pass model")
+    if not tau_values or len(set(tau_values)) != len(tau_values) or not all(map(math.isfinite, tau_values)):
+        raise ValueError("Expected distinct, finite thresholds")
+    cfg = getattr(model, "h_cfg", None) or getattr(model, "cfg", None)
+    saved = _gate_values(model)
+    head = getattr(model, "ppc_head", None)
+    exit_threshold = getattr(head, "exit_threshold", None)
+    results = {}
+    try:
+        for tau in tau_values:
+            set_clarity_tau(model, tau)
+            # Preserve existing report keys without aliasing nearby thresholds.
+            key = f"tau_{tau:.3f}" if tau == round(tau, 3) else f"tau_{tau}"
+            results[key] = evaluate_faithful_dev10(
+                model, dev_splits, device, rank, world_size, num_loops=num_loops, batch_size=batch_size
+            )
+            if rank == 0:
+                tr = results[key]
+                print(
+                    f"  [TAU-PARETO | tau={tau} | 1:{num_loops}] Dev-7={tr['dev_public_7_avg']:.3f}% | "
+                    f"Dev-10={tr['dev_public_10_avg']:.3f}% | RTFx={tr['rtfx_1xh100']:.1f}x",
+                    flush=True,
+                )
+    finally:
+        for field, value in saved.items():
+            setattr(cfg, field, value)
+        if hasattr(head, "exit_threshold"):
+            head.exit_threshold = exit_threshold
+    return results
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arch", required=True, choices=["whisper", "whisper_v2", "qwen_asr", "qwen_v2", "parakeet_tdt", "parakeet_tdt_vec", "cohere", "cohere_v9"])
+    ap.add_argument("--arch", required=True, choices=["whisper", "whisper_v2", "qwen_asr", "qwen_v2", "qwen_asr_v2", "parakeet_tdt", "parakeet_tdt_vec", "cohere", "cohere_v9"])
     ap.add_argument("--mode", required=True, choices=["stock", "ours"])
     ap.add_argument("--target", required=True, help="HF model ID (for stock) or checkpoint path (for ours)")
-    ap.add_argument("--loops", type=str, default="1,2,3")
+    ap.add_argument("--loops", type=parse_loops, help="Comma-separated passes (default: supported passes up to 3)")
     ap.add_argument("--batch_size", type=int, default=40)
     ap.add_argument("--clarity_tau", type=float, default=None)
-    ap.add_argument("--tau_sweep_dev", type=str, default="", help="Optional comma-separated clarity_tau values on Dev-10")
-    ap.add_argument("--dev_only", action="store_true")
-    ap.add_argument("--skip_dev", action="store_true")
+    ap.add_argument("--tau_sweep_dev", type=lambda csv: [float(v) for v in csv.split(",")],
+                    help="Dev-10 thresholds at the highest requested loop count (V2 gates: tau, 0.8*tau)")
+    dev = ap.add_mutually_exclusive_group()
+    dev.add_argument("--dev_only", action="store_true")
+    dev.add_argument("--skip_dev", action="store_true")
+    ap.add_argument("--public7_only", "--public7-only", action="store_true", help="Skip URGENT-Clean and both LibriSpeech tests")
     ap.add_argument("--out_json", type=str, required=True)
     args = ap.parse_args()
+    if args.batch_size < 1:
+        ap.error("--batch_size must be positive")
+    if args.mode == "stock":
+        if args.loops not in (None, [1]) or args.clarity_tau is not None or args.arch.endswith(("_v2", "_v9")):
+            ap.error("Stock evaluation requires an unversioned architecture, no threshold, and one pass")
+        args.loops = [1]
+    if args.tau_sweep_dev and (args.skip_dev or args.mode == "stock"):
+        ap.error("--tau_sweep_dev requires --mode ours with dev evaluation enabled")
 
     world_size = int(os.environ.get("WORLD_SIZE", "1"))
     rank = int(os.environ.get("RANK", "0"))
@@ -253,12 +314,8 @@ def main() -> None:
     torch.cuda.set_device(local_rank)
     device = torch.device(f"cuda:{local_rank}")
 
-    tok_p = Path.home() / ".cache" / "huggingface" / "token"
-    hf_token = tok_p.read_text().strip() if tok_p.exists() else None
-
-    dev_pt = CKPT_DIR / "openasr_faithful_dev10_clean.pt"
-    if not dev_pt.exists():
-        dev_pt = CKPT_DIR / "openasr_faithful_dev10_v3.pt"
+    hf_token = get_hf_token()
+    dev_pt = Path(os.environ.get("SPEECH_DCA_DEV10_PT", CKPT_DIR / "openasr_faithful_dev10_clean.pt"))
 
     model = None
     dev_splits = None
@@ -271,13 +328,18 @@ def main() -> None:
             dist.barrier(device_ids=[device.index])
     assert model is not None
 
-    loop_list = [1] if args.mode == "stock" else [int(x) for x in args.loops.split(",") if x.strip()]
+    loop_list = resolve_eval_loops(model, args.loops)
+    if args.tau_sweep_dev and max(loop_list) == 1:
+        ap.error("--tau_sweep_dev requires at least two passes")
     report: Dict[str, object] = {
         "arch": args.arch,
         "mode": args.mode,
         "target": args.target,
         "batch_size": args.batch_size,
         "clarity_tau": args.clarity_tau,
+        "effective_gates": _gate_values(model),
+        "loops": loop_list,
+        "public7_only": args.public7_only,
     }
 
     if not args.skip_dev and dev_splits is not None:
@@ -293,37 +355,16 @@ def main() -> None:
                 )
         report["clean_dev10"] = dev_out
 
-        if args.tau_sweep_dev and args.mode == "ours":
-            tau_vals = [float(x) for x in args.tau_sweep_dev.split(",") if x.strip()]
-            tau_res = {}
-            k_max = max(loop_list)
-            for tv in tau_vals:
-                if hasattr(model.cfg, "clarity_gate_tau"):
-                    model.cfg.clarity_gate_tau = tv
-                elif hasattr(model.cfg, "clarity_tau"):
-                    model.cfg.clarity_tau = tv
-                tau_res[f"tau_{tv:.3f}"] = evaluate_faithful_dev10(
-                    model, dev_splits, device, rank, world_size, num_loops=k_max, batch_size=args.batch_size
-                )
-                if rank == 0:
-                    tr = tau_res[f"tau_{tv:.3f}"]
-                    print(
-                        f"  [TAU-PARETO | tau={tv:.3f} | 1:{k_max}] Dev-7={tr['dev_public_7_avg']:.3f}% | "
-                        f"Dev-10={tr['dev_public_10_avg']:.3f}% | RTFx={tr['rtfx_1xh100']:.1f}x",
-                        flush=True,
-                    )
-            report["tau_pareto_dev10"] = tau_res
-            if args.clarity_tau is not None:
-                if hasattr(model.cfg, "clarity_gate_tau"):
-                    model.cfg.clarity_gate_tau = float(args.clarity_tau)
-                elif hasattr(model.cfg, "clarity_tau"):
-                    model.cfg.clarity_tau = float(args.clarity_tau)
+        if args.tau_sweep_dev:
+            report["tau_pareto_dev10"] = sweep_dev_thresholds(
+                model, dev_splits, device, rank, world_size, max(loop_list), args.batch_size, args.tau_sweep_dev
+            )
 
     if not args.dev_only:
         eval_out = evaluate_full_openasr_v2(
-            model, device, rank, world_size, loop_list=loop_list, batch_size=args.batch_size, preloaded_splits=None
+            model, device, rank, world_size, loop_list=loop_list, batch_size=args.batch_size, public7_only=args.public7_only
         )
-        report["openasr_public_76443"] = eval_out
+        report["openasr_public_7" if args.public7_only else "openasr_public_76443"] = eval_out
 
     if rank == 0:
         out_p = Path(args.out_json)

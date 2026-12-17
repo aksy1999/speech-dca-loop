@@ -11,20 +11,19 @@ import io
 import json
 import os
 import random
+import re
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import numpy as np
-import pyarrow.parquet as pq
-import soundfile as sf
 import torch
 import torch.distributed as dist
-import torchaudio.functional as AF
-from huggingface_hub import snapshot_download
-from transformers import WhisperForConditionalGeneration
 
 from normalizer import EnglishTextNormalizer
+
+if TYPE_CHECKING:
+    from transformers import WhisperForConditionalGeneration
 
 ROOT = Path(__file__).resolve().parents[2]
 EN_NORM = EnglishTextNormalizer()
@@ -110,19 +109,21 @@ _HF_HUB_ALLOW_PATTERNS = {
 
 def ensure_openasr_split_downloaded(name: str, data_root: Path = DATA_ROOT) -> None:
     """Automatically downloads a missing OpenASR split from Hugging Face Hub into `data_root`."""
+    from huggingface_hub import snapshot_download
+
     tok = get_hf_token()
     data_root.mkdir(parents=True, exist_ok=True)
     if name == "earnings22_cleaned_aa_chunked":
         p1 = data_root / "ArtificialAnalysis__Earnings22-Cleaned-AA"
         p2 = data_root / "ArtificialAnalysis__Earnings22-Cleaned-AA-chunked"
-        if not list(p1.glob("*.jsonl")):
+        if not (p1 / "earnings22_cleaned_aa_v1.jsonl").exists():
             snapshot_download(
                 repo_id="ArtificialAnalysis/Earnings22-Cleaned-AA",
                 repo_type="dataset",
                 local_dir=str(p1),
                 token=tok,
             )
-        if not (p2 / "audio").exists():
+        if not (p2 / "audio").exists() or not (p2 / "earnings22_cleaned_aa_chunked_v1.jsonl").exists():
             snapshot_download(
                 repo_id="ArtificialAnalysis/Earnings22-Cleaned-AA-chunked",
                 repo_type="dataset",
@@ -143,6 +144,8 @@ def ensure_openasr_split_downloaded(name: str, data_root: Path = DATA_ROOT) -> N
 
 
 def _decode_audio_16k(aud_obj: object) -> Optional[np.ndarray]:
+    import soundfile as sf
+
     if isinstance(aud_obj, dict) and aud_obj.get("bytes"):
         wav, sr = sf.read(io.BytesIO(aud_obj["bytes"]), dtype="float32")
     elif isinstance(aud_obj, dict) and aud_obj.get("path"):
@@ -154,9 +157,30 @@ def _decode_audio_16k(aud_obj: object) -> Optional[np.ndarray]:
     if wav.ndim > 1:
         wav = wav.mean(axis=1).astype(np.float32)
     if sr != 16000:
+        import torchaudio.functional as AF
+
         wt = torch.from_numpy(wav).unsqueeze(0)
         wav = AF.resample(wt, orig_freq=int(sr), new_freq=16000).squeeze(0).numpy().astype(np.float32)
     return wav.astype(np.float32)
+
+
+def validate_chunked_rows(rows: List[dict]) -> None:
+    """Require one reference and a dense, zero-based set of chunks per recording."""
+    indices = {}
+    references = {}
+    for row in rows:
+        parent, index = row.get("parent_id"), row.get("chunk_index")
+        if parent in (None, "") or not isinstance(index, int) or index < 0:
+            raise ValueError(f"Invalid parent_id/chunk_index: {parent!r}/{index!r}")
+        if references.setdefault(parent, row["text"]) != row["text"]:
+            raise ValueError(f"Conflicting references for parent {parent!r}")
+        seen = indices.setdefault(parent, set())
+        if index in seen:
+            raise ValueError(f"Duplicate chunk {index} for parent {parent!r}")
+        seen.add(index)
+    for parent, seen in indices.items():
+        if max(seen) != len(seen) - 1:
+            raise ValueError(f"Missing chunks for parent {parent!r}: got {sorted(seen)}")
 
 
 def load_full_test_split(name: str, kind: str, pattern: str, rank: int = 0, world_size: int = 1) -> List[dict]:
@@ -166,18 +190,25 @@ def load_full_test_split(name: str, kind: str, pattern: str, rank: int = 0, worl
         base_dir = Path(pattern)
         parents_fp = base_dir / "ArtificialAnalysis__Earnings22-Cleaned-AA/earnings22_cleaned_aa_v1.jsonl"
         chunks_fp = base_dir / "ArtificialAnalysis__Earnings22-Cleaned-AA-chunked/earnings22_cleaned_aa_chunked_v1.jsonl"
-        if not parents_fp.exists() or not chunks_fp.exists():
-            ensure_openasr_split_downloaded(name, base_dir)
         aud_dir = base_dir / "ArtificialAnalysis__Earnings22-Cleaned-AA-chunked/audio"
+        if not parents_fp.exists() or not chunks_fp.exists() or not aud_dir.exists():
+            ensure_openasr_split_downloaded(name, base_dir)
         parents = [json.loads(ln) for ln in parents_fp.read_text().splitlines() if ln.strip()]
         parent_text = {
             p["id"]: (p.get("text") or p.get("transcript") or p.get("sentence") or "") for p in parents
         }
+        if len(parent_text) != len(parents) or not parent_text or None in parent_text or "" in parent_text:
+            raise ValueError(f"{name}: duplicate or missing parent IDs")
+        # Filter references once per recording, not once per repeated chunk.
+        eligible = {
+            pid for pid, ref in parent_text.items()
+            if EN_NORM(str(ref)).strip() not in ("", "ignore time segment in scoring")
+        }
         chunks = [json.loads(ln) for ln in chunks_fp.read_text().splitlines() if ln.strip()]
         for c in chunks:
-            ref = str(parent_text[c["parent_id"]])
-            nref = EN_NORM(ref).strip()
-            if not nref or nref == "ignore time segment in scoring":
+            if c.get("parent_id") not in parent_text:
+                raise ValueError(f"{name}: unknown parent ID {c.get('parent_id')!r}")
+            if c["parent_id"] not in eligible:
                 continue
             cur_idx = len(rows)
             wav = _decode_audio_16k(str(aud_dir / c["file_name"])) if (cur_idx % world_size == rank) else None
@@ -185,13 +216,19 @@ def load_full_test_split(name: str, kind: str, pattern: str, rank: int = 0, worl
                 {
                     "idx": cur_idx,
                     "wav": wav,
-                    "text": ref,
+                    "text": str(parent_text[c["parent_id"]]),
                     "audio_filepath": str(c["file_name"]),
                     "parent_id": c["parent_id"],
                     "chunk_index": int(c["chunk_index"]),
                 }
             )
+        missing = eligible.difference(r["parent_id"] for r in rows)
+        if missing:
+            raise ValueError(f"{name}: missing chunks for {len(missing)} parent IDs, e.g. {next(iter(missing))!r}")
+        validate_chunked_rows(rows)
         return rows
+
+    import pyarrow.parquet as pq
 
     files = sorted(glob.glob(pattern))
     if not files:
@@ -199,6 +236,10 @@ def load_full_test_split(name: str, kind: str, pattern: str, rank: int = 0, worl
         files = sorted(glob.glob(pattern))
     if not files:
         raise FileNotFoundError(f"Missing shards for {name}: {pattern}")
+    # A partial HF download is still a non-empty glob. Don't report it as a full split.
+    shards = [re.search(r"-(\d+)-of-(\d+)(?:-.*)?\.parquet$", Path(fp).name) for fp in files]
+    if any(shards) and any(s is None or int(s[1]) != i or int(s[2]) != len(files) for i, s in enumerate(shards)):
+        raise ValueError(f"Incomplete or duplicate shards for {name}: {pattern}")
 
     g_idx = 0
     for fp in files:
@@ -209,10 +250,12 @@ def load_full_test_split(name: str, kind: str, pattern: str, rank: int = 0, worl
         txt_list = t[t_col].to_pylist()
         id_list = t["id"].to_pylist() if "id" in cols else [f"{name}_{g_idx + i}" for i in range(t.num_rows)]
         for i in range(t.num_rows):
-            ref = str(txt_list[i])
+            ref = str(txt_list[i] or "")
             nref = EN_NORM(ref).strip()
             if not nref or nref == "ignore time segment in scoring":
                 continue
+            if id_list[i] in (None, ""):
+                raise ValueError(f"{name}: missing ID at row {g_idx + i}")
             cur_idx = len(rows)
             wav = _decode_audio_16k(aud_list[i]) if (cur_idx % world_size == rank) else None
             rows.append(
@@ -228,10 +271,33 @@ def load_full_test_split(name: str, kind: str, pattern: str, rank: int = 0, worl
 
 
 def load_all_10_dev_splits(dev_pt_path: Optional[str] = None) -> Dict[str, List[dict]]:
-    p = Path(dev_pt_path) if dev_pt_path else (ROOT / "checkpoints" / "openasr_faithful_dev10_clean.pt")
+    """Load either the locked ``{'splits': ...}`` PCM16 bundle or legacy waveform rows."""
+    ckpt_dir = Path(os.environ.get("SPEECH_DCA_CKPT_DIR", ROOT / "checkpoints"))
+    p = Path(dev_pt_path or os.environ.get("SPEECH_DCA_DEV10_PT") or ckpt_dir / "openasr_faithful_dev10_clean.pt")
     if not p.exists():
         raise FileNotFoundError(f"Missing Dev-10 file at {p}. Set SPEECH_DCA_DEV10_PT or place openasr_faithful_dev10_clean.pt in checkpoints/.")
-    return torch.load(p, map_location="cpu", weights_only=False)
+    bundle = torch.load(p, map_location="cpu", weights_only=False)
+    splits = {}
+    for name, items in bundle.get("splits", bundle).items():
+        rows = []
+        for i, item in enumerate(items):
+            row = dict(item) if isinstance(item, dict) else {"wav": item.wav, "text": item.text}
+            if "pcm16" in row:
+                row["wav"] = np.asarray(row.pop("pcm16"), dtype=np.float32) / 32768.0
+            row.setdefault("audio_filepath", f"{name}_{i}")
+            rows.append(row)
+        splits[name] = rows
+    return splits
+
+
+def validate_predictions(predictions, expected: int) -> None:
+    """Check one transcript per input. Empty strings are valid ASR hypotheses."""
+    if not isinstance(predictions, (list, tuple)):
+        raise ValueError(f"Expected {expected} predictions, got {type(predictions).__name__}")
+    if len(predictions) != expected:
+        raise ValueError(f"Expected {expected} predictions, got {len(predictions)}")
+    if any(not isinstance(text, str) for text in predictions):
+        raise ValueError("Predictions must be strings (use '' for an empty transcript)")
 
 
 @torch.no_grad()
@@ -272,19 +338,25 @@ def transcribe_whisper_batch(
     wav_list: List[np.ndarray],
     device: torch.device,
 ) -> List[str]:
+    if not wav_list:
+        return []
     max_samples = 16000 * 30
     if all(len(w) <= max_samples for w in wav_list):
-        return _whisper_under30s(model, proc, wav_list, device)
+        preds = _whisper_under30s(model, proc, wav_list, device)
+        validate_predictions(preds, len(wav_list))
+        return preds
     out = [""] * len(wav_list)
     short_idx = [i for i, w in enumerate(wav_list) if len(w) <= max_samples]
     if short_idx:
         sp = _whisper_under30s(model, proc, [wav_list[i] for i in short_idx], device)
+        validate_predictions(sp, len(short_idx))
         for idx, p in zip(short_idx, sp):
             out[idx] = p
     for i, w in enumerate(wav_list):
         if len(w) > max_samples:
             chunks = [w[s : s + max_samples] for s in range(0, len(w), max_samples) if len(w) - s >= 3200]
             cp = _whisper_under30s(model, proc, chunks, device)
+            validate_predictions(cp, len(chunks))
             out[i] = " ".join(x for x in cp if x).strip()
     return out
 
@@ -319,11 +391,22 @@ def run_dist_wav_list_eval(
     world_size: int,
     batch_size: int = 48,
 ) -> Tuple[List[dict], float, float]:
-    my_raw = [
-        i
-        for i in range(len(rows))
-        if (i % world_size == rank) and (rows[i]["wav"] is not None) and (len(rows[i]["wav"]) > 0)
-    ]
+    """Score every row exactly once, returning an input-ordered manifest on rank 0.
+
+    Each rank sees the same metadata; only non-owned waveforms may be absent.
+    The split row position, not a potentially repeated audio path, is its ID.
+    """
+    if not 0 <= rank < world_size or batch_size < 1:
+        raise ValueError(f"Invalid rank={rank}, world_size={world_size}, batch_size={batch_size}")
+    if not rows:
+        raise ValueError("Cannot evaluate an empty split")
+    if any(row.get("idx", i) != i for i, row in enumerate(rows)):
+        raise ValueError("Expected contiguous row IDs from zero")
+    my_raw = range(rank, len(rows), world_size)
+    for i in my_raw:
+        wav = rows[i].get("wav")
+        if wav is None or len(wav) == 0:
+            raise ValueError(f"Missing or empty audio for row ID {i} on rank {rank}")
     my_indices = sorted(my_raw, key=lambda i: len(rows[i]["wav"]))
     local_out: List[Tuple[int, str, float, float]] = []
 
@@ -339,6 +422,7 @@ def run_dist_wav_list_eval(
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         dt = time.perf_counter() - t0
+        validate_predictions(preds, len(b_ids))
         per_t = dt / float(len(b_ids))
         for idx, p, du in zip(b_ids, preds, durs):
             local_out.append((idx, p, du, per_t))
@@ -346,17 +430,28 @@ def run_dist_wav_list_eval(
     if world_size > 1:
         gathered: List[Optional[List[Tuple[int, str, float, float]]]] = [None for _ in range(world_size)]
         dist.all_gather_object(gathered, local_out)
-        if rank != 0:
-            return [], 0.0, 0.0
-        merged = {idx: (p, du, tm) for part in gathered if part for idx, p, du, tm in part}
     else:
-        merged = {idx: (p, du, tm) for idx, p, du, tm in local_out}
+        gathered = [local_out]
+
+    merged = {}
+    for source, part in enumerate(gathered):
+        if part is None:
+            raise ValueError(f"Missing predictions from rank {source}")
+        for idx, pred, duration, elapsed in part:
+            if idx in merged:
+                raise ValueError(f"Duplicate prediction for row ID {idx}")
+            if not 0 <= idx < len(rows) or idx % world_size != source:
+                raise ValueError(f"Unexpected row ID {idx} from rank {source}")
+            merged[idx] = (pred, duration, elapsed)
+    if len(merged) != len(rows):
+        missing = [i for i in range(len(rows)) if i not in merged]
+        raise ValueError(f"Missing predictions for {len(missing)} row IDs: {missing[:10]}")
+    if rank != 0:
+        return [], 0.0, 0.0
 
     manifest: List[dict] = []
     tot_dur, tot_tm = 0.0, 0.0
     for i, r in enumerate(rows):
-        if i not in merged:
-            continue
         p, du, tm = merged[i]
         tot_dur += du
         tot_tm += tm
