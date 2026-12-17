@@ -65,6 +65,7 @@ def _tensorcore_stsdca_gate_sum(
     gamma_shk: torch.Tensor,
     inv_S: float,
     c_shbk: Optional[torch.Tensor] = None,
+    competitive: bool = False,
 ) -> torch.Tensor:
     """Pure Tensor-Core (`cuBLAS` strided-batched GEMM) gated subspace contraction (`zero @torch.compile fork()`!).
 
@@ -81,7 +82,13 @@ def _tensorcore_stsdca_gate_sum(
         T_tok = N // B
         pre = pre + c_shbk.to(dtype).unsqueeze(3).expand(S, H, B, T_tok, K).reshape(S, H, N, K)
     amp = (0.45 * torch.tanh(gamma_shk.float())).to(dtype).unsqueeze(2)  # (S, H, 1, K)
-    gate = (amp * (1.0 + 0.5 * torch.tanh(pre)) * inv_S).to(dtype)  # (S, H, N, K)
+    if competitive:
+        # Compete over depth for each frame, head and projection. The uniform
+        # half keeps a gradient path to weak sources and the signed residual.
+        weights = 0.5 * inv_S + 0.5 * (2.0 * pre).softmax(dim=0)
+        gate = (amp * weights).to(dtype)
+    else:
+        gate = (amp * (1.0 + 0.5 * torch.tanh(pre)) * inv_S).to(dtype)
     # Contract over `S` FIRST (`6x-11x` smaller intermediate!) before permuting `(H, N, K, dh) -> (N, K, H, dh)`
     hnkd = torch.einsum("shnk,shnkd->hnkd", gate, Z_shnkd)
     return hnkd.permute(1, 2, 0, 3).contiguous()
@@ -276,6 +283,7 @@ class CayleyWienerDeRevDCA(nn.Module):
         self.num_branches = num_branches
         self.cond_dim = cond_dim
         self.dca_mode = dca_mode
+        self.competitive = False
         self.eps = eps
         self.inv_sqrt_dh = self.head_dim ** -0.5
 
@@ -313,6 +321,10 @@ class CayleyWienerDeRevDCA(nn.Module):
         if mode:
             self.__dict__.pop("_eval_Q_cache", None)
         return super().train(mode)
+
+    def _load_from_state_dict(self, *args, **kwargs):
+        self.__dict__.pop("_eval_Q_cache", None)
+        return super()._load_from_state_dict(*args, **kwargs)
 
     def _compute_cayley_Q(self, off: int, dtype: torch.dtype, device: torch.device) -> torch.Tensor:
         """Returns exact orthogonal transport `Q` of shape `(S, H, dh, K * dh)` in `dtype`."""
@@ -387,13 +399,14 @@ class CayleyWienerDeRevDCA(nn.Module):
         gm_s = self.gamma_raw[off:].to(dtype)
 
         Z = torch.bmm(G_n.view(S * H, N, dh), Q_s.view(S * H, dh, K * dh)).view(S, H, N, K, dh)
-        if cond_vec is None or len(lead_shape) < 2:
-            out_nkhd = _tensorcore_stsdca_gate_sum(Z, G_n, hq_n, u_s, v_s, b_s, gm_s, 1.0 / float(S), None)
-        else:
+        c_shbk = None
+        if cond_vec is not None and len(lead_shape) >= 2:
             B = lead_shape[0]
             c_mod = self.cond_mlp(cond_vec.float()).view(B, self.max_sources, H, K)[:, off:].to(dtype)
             c_shbk = c_mod.permute(1, 2, 0, 3).contiguous()
-            out_nkhd = _tensorcore_stsdca_gate_sum(Z, G_n, hq_n, u_s, v_s, b_s, gm_s, 1.0 / float(S), c_shbk)
+        out_nkhd = _tensorcore_stsdca_gate_sum(
+            Z, G_n, hq_n, u_s, v_s, b_s, gm_s, 1.0 / float(S), c_shbk, self.competitive
+        )
 
         if K == 1:
             return out_nkhd.reshape(*lead_shape, self.hidden_size)
@@ -424,6 +437,8 @@ class ParallelPredictiveCodingHead(nn.Module):
         super().__init__()
         self.d_enc = d_enc
         self.vocab_size_lex = vocab_size_lex  # Last index `vocab_size_lex - 1` is CTC `<blank>`!
+        self.local_feedback = False
+        self.exit_threshold = None
         self.blank_idx = vocab_size_lex - 1
         self.max_loops = max_loops
         n_ref = max(1, max_loops - 1)
@@ -507,13 +522,29 @@ class ParallelPredictiveCodingHead(nn.Module):
         else:
             utt_uncert = u_t.squeeze(-1).amax(dim=-1)
 
+        if self.local_feedback and valid_mask_bt is not None:
+            # Short uncertain spans can occupy much less than 10% of a long
+            # recording. Rank utterances by their most ambiguous valid frames.
+            utt_uncert = s_u[:, :min(4, s_u.shape[1])].sum(1) / vm.sum(1).clamp(1, 4)
+        active = None
+        if self.exit_threshold is not None and not self.training and pass_idx == 0:
+            active = torch.where(utt_uncert >= self.exit_threshold)[0]
+            if active.numel() == 0:
+                return dict(ctc_log_probs=log_probs, frame_uncert=u_t, utt_uncert=utt_uncert,
+                            reentry_delta=torch.zeros_like(e_cur))
+            if active.numel() < e_cur.size(0):
+                p_nb, pi_speech = p_nb[active], pi_speech[active]
+            else:
+                active = None
+        enc = e_cur if active is None else e_cur[active]
+        local_u = u_t if active is None else u_t[active]
         # Top-down expected lexical prototype & predictive-coding innovation residual
         lex_lat = torch.matmul(p_nb.to(dtype), self.lex_protos.to(dtype))  # (B, T, d_proto)
         e_lex = self.td_proj(lex_lat)  # (B, T, D)
 
-        rms_e = e_cur.float().pow(2).mean(dim=-1, keepdim=True).add(1e-6).rsqrt()
+        rms_e = enc.float().pow(2).mean(dim=-1, keepdim=True).add(1e-6).rsqrt()
         rms_l = e_lex.float().pow(2).mean(dim=-1, keepdim=True).add(1e-6).rsqrt()
-        e_unit = (e_cur.float() * rms_e).to(dtype)
+        e_unit = (enc.float() * rms_e).to(dtype)
         l_unit = (e_lex.float() * rms_l).to(dtype)
         eps_pc = e_unit - l_unit
 
@@ -521,9 +552,9 @@ class ParallelPredictiveCodingHead(nn.Module):
         feat_in = torch.cat(
             [
                 e_unit,
-                (u_t.to(dtype) * eps_pc),
+                (local_u.to(dtype) * eps_pc),
                 (pi_speech.to(dtype) * l_unit),
-                u_t.to(dtype),
+                local_u.to(dtype),
                 pi_speech.to(dtype),
             ],
             dim=-1,
@@ -531,6 +562,18 @@ class ParallelPredictiveCodingHead(nn.Module):
         raw_delta = self.reentry_mlps[r_idx](feat_in)
         alpha = 0.60 * torch.tanh(self.reentry_alpha[r_idx]).to(dtype)
         reentry_delta = alpha * raw_delta
+        if self.local_feedback:
+            mask = valid_mask_bt if active is None or valid_mask_bt is None else valid_mask_bt[active]
+            confidence = local_u.squeeze(-1)
+            if mask is not None:
+                confidence = confidence.masked_fill(~mask.bool(), 0)
+            # Allow corrections around a doubtful frame but do not write into padding.
+            span = F.max_pool1d(confidence.unsqueeze(1), 5, stride=1, padding=2).transpose(1, 2)
+            if mask is not None:
+                span = span.masked_fill(~mask.bool().unsqueeze(-1), 0)
+            reentry_delta = reentry_delta * span.to(dtype)
+        if active is not None:
+            reentry_delta = torch.zeros_like(e_cur).index_copy_(0, active, reentry_delta)
 
         return {
             "ctc_log_probs": log_probs,
@@ -550,13 +593,16 @@ class ParallelPredictiveCodingHead(nn.Module):
 
         blended = (1.0 - lam) * e_pass1 + lam * e_cand
         if packed_windows is not None:
-            valid_indices, n_chunks, t_s = packed_windows
-            D = e_pass1.size(-1)
-            p1_w = e_pass1.new_zeros((n_chunks * t_s, D)).index_copy_(0, valid_indices, e_pass1).view(n_chunks, t_s, D)
-            cd_w = e_cand.new_zeros((n_chunks * t_s, D)).index_copy_(0, valid_indices, e_cand).view(n_chunks, t_s, D)
-            v1, _ = compute_spectro_temporal_differentials(p1_w)
-            vc, _ = compute_spectro_temporal_differentials(cd_w)
-            dv = torch.index_select((v1 - vc).reshape(n_chunks * t_s, D), 0, valid_indices)
+            valid_indices, _, t_s = packed_windows
+            # One-sided derivative at each *actual* window boundary, never
+            # a central difference against the next utterance or padding.
+            delta = e_pass1 - e_cand
+            window = valid_indices // t_s
+            ix = torch.arange(len(window), device=window.device)
+            prev, nxt = (ix - 1).clamp_min(0), (ix + 1).clamp_max(len(window) - 1)
+            prev = torch.where(window[prev] == window, prev, ix)
+            nxt = torch.where(window[nxt] == window, nxt, ix)
+            dv = (delta[nxt] - delta[prev]) / (nxt - prev).clamp_min(1).view(-1, 1)
             return blended + eta * dv
 
         if e_pass1.dim() == 3 and e_pass1.size(1) >= 3:
@@ -564,6 +610,16 @@ class ParallelPredictiveCodingHead(nn.Module):
             vc, _ = compute_spectro_temporal_differentials(e_cand)
             return blended + eta * (v1 - vc)
         return blended
+
+
+def configure_acoustic_routes(model, enabled: bool):
+    """Opt in to source competition and localized refinement on V3 community checkpoints."""
+    for module in model.modules():
+        if isinstance(module, CayleyWienerDeRevDCA):
+            module.competitive = enabled
+    if model.ppc_head is not None:
+        model.ppc_head.local_feedback = enabled
+    model.acoustic_routes = enabled
 
 
 def build_english_ctc_token_map(tokenizer, target_vocab_size: int = 4096) -> Tuple[torch.Tensor, Dict[int, int]]:
@@ -604,22 +660,72 @@ def build_english_ctc_token_map(tokenizer, target_vocab_size: int = 4096) -> Tup
 
 
 def encode_texts_to_ctc_targets(
-    tokenizer, texts: List[str], orig_to_ctc: Dict[int, int], max_frames_per_item: List[int]
+    tokenizer, texts: List[str], orig_to_ctc: Dict[int, int], max_frames_per_item: List[int],
+    *, leading_space: bool = False,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
-    """Maps `texts` into concatenated 1D `ctc_targets` + `target_lengths` respecting CTC `T >= 2*L` feasibility."""
+    """Re-segment unseen BPE merges; never train on a truncated transcript.
+
+    A length of zero marks an infeasible auxiliary example. The decoder still
+    trains on the complete transcript. Unknown byte spans use the reserved ID.
+    """
+    if len(texts) != len(max_frames_per_item):
+        raise ValueError("Missing CTC frame lengths")
+    cache = getattr(tokenizer, "_dca_ctc_pieces", None)
+    if cache is None or cache[0] is not orig_to_ctc:
+        pieces = {s: orig_to_ctc[i] for s, i in tokenizer.get_vocab().items() if i in orig_to_ctc}
+        cache = (orig_to_ctc, pieces, max(map(len, pieces), default=1), {})
+        tokenizer._dca_ctc_pieces = cache
+    _, pieces, longest, splits = cache
+
+    def expand(tid):
+        if tid in orig_to_ctc:
+            return (orig_to_ctc[tid],)
+        if tid not in splits:
+            s = tokenizer.convert_ids_to_tokens(tid) or ""
+            out = []
+            while s:
+                for size in range(min(len(s), longest), 0, -1):
+                    if s[:size] in pieces:
+                        out.append(pieces[s[:size]])
+                        s = s[size:]
+                        break
+                else:
+                    if s[0] not in ("Ġ", "▁") and (not out or out[-1] != 0):
+                        out.append(0)
+                    s = s[1:]
+            splits[tid] = tuple(out or [0])
+        return splits[tid]
+
     all_t: List[int] = []
     lens: List[int] = []
     for txt, max_f in zip(texts, max_frames_per_item):
-        raw_ids = tokenizer.encode(" " + txt.strip(), add_special_tokens=False)
-        mapped = [orig_to_ctc.get(int(t), 0) for t in raw_ids if int(t) in orig_to_ctc]
-        # Cap length to `(max_f - 2) // 2` so `F.ctc_loss` is always finite even on rapid speech
-        cap = max(1, (int(max_f) - 2) // 2)
-        mapped = mapped[:cap]
-        if not mapped:
-            mapped = [0]
+        raw_ids = tokenizer.encode((" " if leading_space else "") + txt.strip(), add_special_tokens=False)
+        mapped = [piece for tid in raw_ids for piece in expand(int(tid))]
+        if len(mapped) + sum(a == b for a, b in zip(mapped, mapped[1:])) > max_f:
+            mapped = []
         all_t.extend(mapped)
         lens.append(len(mapped))
     return torch.tensor(all_t, dtype=torch.long), torch.tensor(lens, dtype=torch.long)
+
+
+def auxiliary_ctc_loss(model, texts, log_probs, lengths):
+    if any(p.shape[0] != len(texts) or max(lengths) > p.shape[1] for p in log_probs) or min(lengths) < 1:
+        raise ValueError("Invalid CTC input length")
+    targets, sizes = encode_texts_to_ctc_targets(
+        model.tokenizer, texts, model.orig_to_ctc, lengths,
+        leading_space=getattr(model, "use_leading_space", False),
+    )
+    valid = sizes > 0
+    if not valid.any():
+        return sum(p.sum() * 0 for p in log_probs)
+    device = log_probs[0].device
+    inputs = torch.tensor(lengths, dtype=torch.long)[valid].to(device)
+    targets, sizes = targets.to(device), sizes[valid].to(device)
+    rows = valid.nonzero().flatten().to(device)
+    return torch.stack([
+        F.ctc_loss(p.index_select(0, rows).transpose(0, 1), targets, inputs, sizes, blank=model.cfg.ctc_lex_vocab)
+        for p in log_probs
+    ]).mean()
 
 
 def detect_degenerate_ngram_loop_gpu(gen_tokens: List[torch.Tensor]) -> torch.Tensor:

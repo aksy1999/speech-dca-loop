@@ -316,6 +316,19 @@ class QwenASRCorticalV3(nn.Module):
 
         self.set_backbone_trainable(not freeze_backbone)
 
+    @property
+    def _community_2b(self) -> bool:
+        # Keep the published small Qwen's loop policy, including on legacy checkpoints.
+        model_id = str(self.cfg.base_model_id).lower()
+        return "musci-asr-qwen" in model_id or "oruk-fourier-2b" in model_id
+
+    def _decoder_passes(self, requested: Optional[int]) -> int:
+        if not self.is_ppc:
+            return 1
+        count = self.cfg.max_dec_loops if requested is None else requested
+        # A protected decoder has no recurrent weights, regardless of encoder depth.
+        return max(1, min(count, self.cfg.max_dec_loops)) if self._community_2b else count
+
     def set_backbone_trainable(self, trainable: bool) -> None:
         # Modality-Protection Theorem for Early-Fusion Audio-LLMs:
         # Keep `language_model` base weights frozen so self-attention never learns to ignore noisy audio tokens;
@@ -335,6 +348,12 @@ class QwenASRCorticalV3(nn.Module):
             self.__dict__.pop("_merged_llm_cache", None)
             self.__dict__.pop("_merged_aud_cache", None)
         return super().train(mode)
+
+    def _load_from_state_dict(self, *args, **kwargs):
+        # Also runs when a parent module loads weights without toggling train().
+        self.__dict__.pop("_merged_llm_cache", None)
+        self.__dict__.pop("_merged_aud_cache", None)
+        return super()._load_from_state_dict(*args, **kwargs)
 
     @torch.no_grad()
     def _get_merged_audio_cache(self, device: torch.device, dtype: torch.dtype) -> dict:
@@ -377,6 +396,7 @@ class QwenASRCorticalV3(nn.Module):
     def save_checkpoint(self, path: str, extra: Optional[dict] = None) -> None:
         payload = {
             "arch": "qwen_asr_v3",
+            "acoustic_routes": getattr(self, "acoustic_routes", False),
             "model_cfg": asdict(self.cfg),
             "state_dict": {k: v.detach().cpu() for k, v in self.state_dict().items()},
         }
@@ -400,6 +420,10 @@ class QwenASRCorticalV3(nn.Module):
         cfg = QwenASRV3Config(**mcfg)
         model = cls(cfg, cache_dir=cache_dir, hf_token=hf_token)
         model.load_state_dict(ck["state_dict"], strict=True)
+        if ck.get("acoustic_routes"):
+            from paper_release.models.primitives_v3 import configure_acoustic_routes
+
+            configure_acoustic_routes(model, True)
         if device is not None:
             model = model.to(device)
         return model.eval()
@@ -409,20 +433,25 @@ class QwenASRCorticalV3(nn.Module):
         self, wav_list: List[np.ndarray], device: torch.device
     ) -> Tuple[torch.Tensor, torch.Tensor, List[int]]:
         B = len(wav_list)
-        raw_lens = [max(320, len(w)) for w in wav_list]
+        # Four complete hops are needed even after dropping the final STFT frame.
+        raw_lens = [max(4 * 160, len(w)) for w in wav_list]
         max_samples = max(raw_lens)
-        wt_cpu = np.zeros((B, max_samples), dtype=np.float32)
-        for i, w in enumerate(wav_list):
-            if len(w) > 0:
-                wt_cpu[i, : len(w)] = w
+        # Reflect around each clip's own endpoint, not the longest row's endpoint.
+        pad = 400 // 2
+        wt_cpu = np.zeros((B, max_samples + 2 * pad), dtype=np.float32)
+        for row, w, length in zip(wt_cpu, wav_list, raw_lens):
+            samples = row[pad : pad + length]
+            samples[: len(w)] = w
+            row[:pad] = samples[1 : pad + 1][::-1]
+            row[pad + length : 2 * pad + length] = samples[-pad - 1 : -1][::-1]
         wt = torch.from_numpy(wt_cpu).to(device, non_blocking=True)
 
-        stft = torch.stft(wt, n_fft=400, hop_length=160, window=self.hann_win, center=True, pad_mode="reflect", return_complex=True)
+        stft = torch.stft(wt, n_fft=400, hop_length=160, window=self.hann_win, center=False, return_complex=True)
         mag = stft[..., :-1].abs() ** 2
         mel = torch.matmul(mag.transpose(1, 2), self.mel_filters).transpose(1, 2)
         log_spec = torch.clamp(mel, min=1e-10).log10()
 
-        feat_lens = [max(4, L // 160) for L in raw_lens]
+        feat_lens = [L // 160 for L in raw_lens]
         max_fl = max(feat_lens)
         chunk_len = self.qwen_asr.model.audio_tower.n_window * 2
         padded_len = ((max_fl + chunk_len - 1) // chunk_len) * chunk_len
@@ -437,7 +466,7 @@ class QwenASRCorticalV3(nn.Module):
 
         at = self.qwen_asr.model.audio_tower
         c_lens = fmask.view(B, padded_len // chunk_len, chunk_len).sum(-1)
-        a_tok_lens = [int(at._post_cnn_length(c_lens[i]).sum().item()) for i in range(B)]
+        a_tok_lens = at._post_cnn_length(c_lens).sum(-1).tolist()
         return feats, fmask, a_tok_lens
 
     def build_prompt_ids(self, a_tok_lens: List[int], device: torch.device) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -460,13 +489,27 @@ class QwenASRCorticalV3(nn.Module):
     def _packed_differentials(
         self, h_flat: torch.Tensor, valid_indices: torch.Tensor, n_chunks: int, t_s: int
     ) -> Tuple[torch.Tensor, torch.Tensor]:
-        D = h_flat.size(-1)
-        h_win = h_flat.new_zeros((n_chunks * t_s, D)).index_copy_(0, valid_indices, h_flat).view(n_chunks, t_s, D)
-        vel_w, lap_w = compute_spectro_temporal_differentials(h_win)
-        return (
-            torch.index_select(vel_w.reshape(n_chunks * t_s, D), 0, valid_indices),
-            torch.index_select(lap_w.reshape(n_chunks * t_s, D), 0, valid_indices),
-        )
+        if h_flat.size(0) < 3 or t_s < 3:
+            return torch.zeros_like(h_flat), torch.zeros_like(h_flat)
+        if h_flat.size(0) == n_chunks * t_s:
+            vel, lap = compute_spectro_temporal_differentials(h_flat.view(n_chunks, t_s, -1))
+            return vel.reshape_as(h_flat), lap.reshape_as(h_flat)
+
+        # Match the dense primitive on each *unpadded* window: one-sided
+        # velocity, nearest interior curvature, and both zero for T < 3.
+        window = valid_indices // t_s
+        boundary = window[1:] != window[:-1]
+        first = F.pad(boundary, (1, 0), value=True)
+        last = F.pad(boundary, (0, 1), value=True)
+        idx = torch.arange(h_flat.size(0), device=h_flat.device)
+        prev = h_flat.index_select(0, idx - (~first).long())
+        nxt = h_flat.index_select(0, idx + (~last).long())
+        center = idx + first.long() - last.long()
+        edge = first | last
+        short = edge.index_select(0, center).unsqueeze(-1)
+        vel = (nxt - prev) * torch.where(edge, 1.0, 0.5).to(h_flat.dtype).unsqueeze(-1)
+        lap = (nxt - 2.0 * h_flat + prev).index_select(0, center)
+        return vel.masked_fill(short, 0), lap.masked_fill(short, 0)
 
     def _run_audio_layer(
         self,
@@ -496,14 +539,16 @@ class QwenASRCorticalV3(nn.Module):
 
             sts_mod = self.audio_dca[str(phys_l)]
             if sts_mod.derev_bank is not None:
-                src_last_win = h_flat.new_zeros((n_chunks * t_s, D)).index_copy_(0, valid_indices, srcs[-1]).view(n_chunks, t_s, D)
+                # The depthwise bank uses zero extension. Scatter only valid
+                # Laplacians, never curvature computed on the padding itself.
+                dense = h_flat.size(0) == n_chunks * t_s
+                src = lap_f if dense else lap_f.new_zeros((n_chunks * t_s, D)).index_copy_(0, valid_indices, lap_f)
                 cond_win = None
                 if cond_per_tok is not None:
-                    cw_pad = cond_per_tok.new_zeros((n_chunks * t_s, cond_per_tok.size(-1))).index_copy_(0, valid_indices, cond_per_tok).view(n_chunks, t_s, -1)
-                    cond_win = cw_pad[:, 0, :]
-                dr_w = sts_mod.derev_bank(src_last_win, cond_vec=cond_win)
-                dr_flat = torch.index_select(dr_w.reshape(n_chunks * t_s, D), 0, valid_indices)
-                srcs = list(srcs[:-1]) + [srcs[-1] + dr_flat]
+                    starts = torch.arange(n_chunks, device=valid_indices.device) * t_s
+                    cond_win = cond_per_tok.index_select(0, starts if dense else torch.searchsorted(valid_indices, starts))
+                dr = sts_mod.derev_bank(src.view(n_chunks, t_s, D), cond_vec=cond_win).reshape(-1, D)
+                srcs[-1] = lap_f + (dr if dense else dr.index_select(0, valid_indices))
 
             if cond_per_tok is not None and self.is_cdr:
                 dca_all = sts_mod.forward_delta(
@@ -631,6 +676,35 @@ class QwenASRCorticalV3(nn.Module):
     def _padded_3d_to_packed(self, pad_3d: torch.Tensor, utt_lens: List[int]) -> torch.Tensor:
         return torch.cat([pad_3d[i, :L] for i, L in enumerate(utt_lens)], dim=0)
 
+    @staticmethod
+    def _audio_window_layout(win_lens: List[int], ref: torch.Tensor) -> Tuple[torch.Tensor, int, int, torch.Tensor]:
+        n, width = len(win_lens), max(win_lens)
+        # Lengths are already on the host; avoid another CUDA synchronization
+        # for nonzero() when constructing the smaller, second-pass layout.
+        valid_np = np.arange(width) < np.asarray(win_lens)[:, None]
+        indices = torch.from_numpy(np.flatnonzero(valid_np)).to(ref.device, non_blocking=True)
+        valid = torch.from_numpy(valid_np).to(ref.device, non_blocking=True)
+        mask = ref.new_zeros((n, 1, 1, width)).masked_fill_(~valid[:, None, None, :], -1e4)
+        return indices, n, width, mask
+
+    @staticmethod
+    def _select_audio_rows(
+        utt_lens: List[int], win_lens: List[int], keep: List[bool], device: torch.device
+    ) -> Optional[Tuple[torch.Tensor, torch.Tensor, List[int], List[int]]]:
+        """Select complete utterances, preserving the tower's exact window boundaries."""
+        utt_ends = np.cumsum(utt_lens)
+        win_ends = np.cumsum(win_lens)
+        if utt_ends[-1] != win_ends[-1] or not np.isin(utt_ends, win_ends).all():
+            # A nonstandard tower may pack across utterances. Never split its attention windows.
+            return None
+        owners = np.searchsorted(utt_ends, win_ends)
+        windows = [length for length, owner in zip(win_lens, owners) if keep[owner]]
+        if not windows:
+            return None
+        rows = torch.from_numpy(np.flatnonzero(keep)).to(device, non_blocking=True)
+        tokens = torch.from_numpy(np.flatnonzero(np.repeat(keep, utt_lens))).to(device, non_blocking=True)
+        return rows, tokens, [length for length, take in zip(utt_lens, keep) if take], windows
+
     def encode_audio_cortical(
         self,
         input_features: torch.Tensor,
@@ -642,12 +716,26 @@ class QwenASRCorticalV3(nn.Module):
         from transformers.models.qwen3_asr.modeling_qwen3_asr import get_audio_cu_seqlens
 
         k_loops = 1 if bypass_adapters else ((self.cfg.max_enc_loops if enc_loops is None else enc_loops) if self.has_loop else 1)
+        if self._community_2b:
+            k_loops = max(1, min(k_loops, self.cfg.max_enc_loops))
         audio_tower = self.qwen_asr.model.audio_tower
         projector = self.qwen_asr.model.multi_modal_projector
 
         B, num_mel_bins, padded_len = input_features.shape
-        cond_vec = None if bypass_adapters else (self.sensor(input_features, valid_frames=input_features_mask.bool()) if (self.is_cdr and self.sensor is not None) else None)
-        feats_proc = input_features if bypass_adapters else (self.wpe_enhancer(input_features, cond_vec) if (self.wpe_enhancer is not None and cond_vec is not None) else input_features)
+        valid_frames = input_features_mask.bool()
+        # A convolution at the last valid frame still reads its padded neighbors.
+        feats_proc = input_features.masked_fill(~valid_frames[:, None], 0) if self._community_2b else input_features
+        cond_vec = None
+        if not bypass_adapters and self.is_cdr and self.sensor is not None:
+            cond_vec = self.sensor(feats_proc, valid_frames=valid_frames)
+        if self.wpe_enhancer is not None and cond_vec is not None:
+            if self._community_2b:
+                # The two Wiener convolutions see 2 + 4 frames of right context.
+                # Give even a chunk-aligned singleton the same trailing zeros.
+                padded = F.pad(feats_proc, (0, 6))
+                feats_proc = self.wpe_enhancer(padded, cond_vec)[..., :padded_len].masked_fill(~valid_frames[:, None], 0)
+            else:
+                feats_proc = self.wpe_enhancer(input_features, cond_vec)
 
         chunk_len = audio_tower.n_window * 2
         num_chunks = padded_len // chunk_len
@@ -655,10 +743,10 @@ class QwenASRCorticalV3(nn.Module):
         chunk_lengths = input_features_mask.view(B, num_chunks, chunk_len).sum(dim=-1).reshape(-1).to(torch.long)
         kw_cu: dict = {}
         cu_seqlens = get_audio_cu_seqlens(chunk_lengths, feature_lens, audio_tower.n_window_infer, audio_tower.n_window, kwargs=kw_cu)
-        win_lens = (cu_seqlens[1:] - cu_seqlens[:-1]).to(torch.long)
-        win_lens = win_lens[win_lens > 0]
+        win_lens = [length for length in cu_seqlens.diff().tolist() if length > 0]
 
-        chunked = feats_proc.to(torch.bfloat16).view(B, num_mel_bins, num_chunks, chunk_len).permute(0, 2, 1, 3).reshape(B * num_chunks, 1, num_mel_bins, chunk_len)
+        chunked = feats_proc.to(audio_tower.conv2d1.weight.dtype).view(B, num_mel_bins, num_chunks, chunk_len)
+        chunked = chunked.permute(0, 2, 1, 3).reshape(B * num_chunks, 1, num_mel_bins, chunk_len)
         conv_out = F.gelu(audio_tower.conv2d3(F.gelu(audio_tower.conv2d2(F.gelu(audio_tower.conv2d1(chunked))))))
         tot_c, c_ch, f_b, t_s = conv_out.size()
         conv_out = audio_tower.conv_out(conv_out.permute(0, 3, 1, 2).contiguous().view(tot_c, t_s, c_ch * f_b))
@@ -667,16 +755,12 @@ class QwenASRCorticalV3(nn.Module):
         chunk_post_lens = audio_tower._post_cnn_length(chunk_lengths)
         per_utt_lens = chunk_post_lens.view(B, num_chunks).sum(dim=-1)
         utt_lens_list = [int(x) for x in per_utt_lens.tolist()]
-        cond_per_tok = torch.repeat_interleave(cond_vec, per_utt_lens, dim=0) if cond_vec is not None else None
+        cond_per_tok = torch.repeat_interleave(cond_vec, per_utt_lens, dim=0, output_size=sum(utt_lens_list)) if cond_vec is not None else None
 
         cnn_valid = torch.arange(t_s, device=input_features.device).unsqueeze(0) < chunk_post_lens.unsqueeze(1)
         h = torch.index_select(conv_out.reshape(-1, conv_out.size(-1)), 0, cnn_valid.flatten().nonzero().squeeze(-1))
 
-        n_act = int(win_lens.numel())
-        max_wlen = int(win_lens.max().item())
-        win_valid_mask = torch.arange(max_wlen, device=h.device).unsqueeze(0) < win_lens.unsqueeze(1)
-        valid_indices = win_valid_mask.flatten().nonzero().squeeze(-1)
-        chunk_attn_mask = torch.zeros((n_act, 1, 1, max_wlen), device=h.device, dtype=h.dtype).masked_fill(~win_valid_mask.view(n_act, 1, 1, max_wlen), -1e4)
+        valid_indices, n_act, max_wlen, chunk_attn_mask = self._audio_window_layout(win_lens, h)
 
         apex_s = self.cfg.n_audio_layers - self.cfg.audio_apex_layers
         use_ckpt = self.training and torch.is_grad_enabled()
@@ -730,32 +814,54 @@ class QwenASRCorticalV3(nn.Module):
             }
 
         a_cur = a_p1
-        hist_cur = hist_p1
+        h_top = hist_p1[-1]
+        del hist_p1
+        gated = not self.training and not force_all_loops
+        compact = gated and self._community_2b
+        active_lens = utt_lens_list
+        active_rows = active_tokens = None
+        if self.is_ppc and self._community_2b and self.ppc_head is not None:
+            # Skip prototype projection and re-entry MLPs on clear rows, too.
+            self.ppc_head.exit_threshold = self.cfg.clarity_gate_tau if compact else None
         for p_idx in range(1, k_loops):
             if self.is_ppc and self.ppc_head is not None:
-                p3d, vm3d = self._packed_to_padded_3d(a_cur, utt_lens_list)
+                p3d, vm3d = self._packed_to_padded_3d(a_cur, active_lens)
                 fb = self.ppc_head.compute_ctc_and_feedback(p3d, p_idx - 1, valid_mask_bt=vm3d)
-                ctc_log_probs_list.append(fb["ctc_log_probs"])
-
-                if (not self.training) and (not force_all_loops) and p_idx == 1:
+                lp = fb["ctc_log_probs"]
+                if active_rows is not None:
+                    # Keep the public full-batch diagnostic shape on later passes.
+                    full_lp = ctc_log_probs_list[-1].clone()
+                    full_lp[:, :lp.size(1)].index_copy_(0, active_rows, lp)
+                    lp = full_lp
+                ctc_log_probs_list.append(lp)
+                delta_3d = fb["reentry_delta"]
+                tok_keep = None
+                if gated:
                     unc_mask = fb["utt_uncert"] >= self.cfg.clarity_gate_tau
-                    if not bool(unc_mask.any()):
-                        return {
-                            "audio_embeds": projector(a_cur),
-                            "a_passes": a_passes,
-                            "utt_lens": utt_lens_list,
-                            "cond_vec": cond_vec,
-                            "ctc_log_probs": ctc_log_probs_list,
-                        }
-                # Zero out delta on already-confident clips so only uncertain clips move!
-                if not self.training and not force_all_loops:
-                    keep_u = (fb["utt_uncert"] >= self.cfg.clarity_gate_tau).to(a_cur.dtype).view(B, 1, 1)
-                    delta_3d = fb["reentry_delta"] * keep_u
-                else:
-                    delta_3d = fb["reentry_delta"]
-                h_in = h_stem + self._padded_3d_to_packed(delta_3d, utt_lens_list)
+                    keep = unc_mask.tolist()
+                    if not any(keep) and (compact or p_idx == 1):
+                        break
+                    if not all(keep):
+                        subset = self._select_audio_rows(active_lens, win_lens, keep, a_cur.device) if compact else None
+                        if subset is None:
+                            # Legacy or non-separable packing: refine in place and mask the update.
+                            delta_3d = delta_3d * unc_mask[:, None, None]
+                            counts = torch.tensor(active_lens, device=a_cur.device)
+                            tok_keep = torch.repeat_interleave(unc_mask, counts, output_size=a_cur.size(0))[:, None]
+                        else:
+                            rows, tokens, active_lens, win_lens = subset
+                            active_rows = rows if active_rows is None else active_rows.index_select(0, rows)
+                            active_tokens = tokens if active_tokens is None else active_tokens.index_select(0, tokens)
+                            delta_3d = delta_3d[:, :max(active_lens)].index_select(0, rows)
+                            stem_hist = [state.index_select(0, tokens) for state in stem_hist]
+                            h_stem = stem_hist[-1]
+                            a_p1 = a_p1.index_select(0, tokens)
+                            if cond_per_tok is not None:
+                                cond_per_tok = cond_per_tok.index_select(0, tokens)
+                            valid_indices, n_act, max_wlen, chunk_attn_mask = self._audio_window_layout(win_lens, h_stem)
+                h_in = h_stem + self._padded_3d_to_packed(delta_3d, active_lens)
             else:
-                h_in = 0.5 * h_stem + 0.5 * hist_cur[-1]
+                h_in = 0.5 * h_stem + 0.5 * h_top
 
             hist_ref = list(stem_hist[:-1]) + [h_in]
             hr = h_in
@@ -774,17 +880,11 @@ class QwenASRCorticalV3(nn.Module):
                 a_next = self.ppc_head.apply_exit_contraction(
                     a_p1, a_cand, p_idx - 1, packed_windows=(valid_indices, n_act, max_wlen)
                 )
-                if not self.training and not force_all_loops:
-                    tok_keep = torch.repeat_interleave(
-                        fb["utt_uncert"] >= self.cfg.clarity_gate_tau, per_utt_lens, dim=0
-                    ).unsqueeze(-1)
-                    a_cur = torch.where(tok_keep, a_next, a_cur)
-                else:
-                    a_cur = a_next
+                a_cur = torch.where(tok_keep, a_next, a_cur) if tok_keep is not None else a_next
             else:
                 a_cur = a_cand
-            hist_cur = hist_ref
-            a_passes.append(a_cur)
+                h_top = hr
+            a_passes.append(a_cur if active_tokens is None else a_passes[-1].index_copy(0, active_tokens, a_cur))
 
         if self.is_ppc and self.ppc_head is not None and self.training:
             p3d_f, vm3d_f = self._packed_to_padded_3d(a_cur, utt_lens_list)
@@ -792,7 +892,7 @@ class QwenASRCorticalV3(nn.Module):
             ctc_log_probs_list.append(fb_f["ctc_log_probs"])
 
         return {
-            "audio_embeds": projector(a_cur),
+            "audio_embeds": projector(a_passes[-1]),
             "a_passes": a_passes,
             "utt_lens": utt_lens_list,
             "cond_vec": cond_vec,
@@ -831,8 +931,8 @@ class QwenASRCorticalV3(nn.Module):
         B, Lq, _ = h.shape
         sh = (B, Lq, -1, attn.head_dim)
         qn = layer.input_layernorm(q_in)
-        kn = qn
-        vn = qn
+        kn = qn if k_in is q_in else layer.input_layernorm(k_in)
+        vn = qn if v_in is q_in else layer.input_layernorm(v_in)
 
         mw_l = None
         if (not self.training) and (base_lora is not None) and (loop_lora is None):
@@ -852,7 +952,7 @@ class QwenASRCorticalV3(nn.Module):
                 vl = vl + base_lora.v(vn)
             if loop_lora is not None:
                 ql = ql + loop_lora.q(qn)
-                kl = ql + loop_lora.k(kn)
+                kl = kl + loop_lora.k(kn)
                 vl = vl + loop_lora.v(vn)
 
         q = attn.q_norm(ql.view(sh)).transpose(1, 2)
@@ -905,7 +1005,7 @@ class QwenASRCorticalV3(nn.Module):
         cond_vec: Optional[torch.Tensor],
         dec_loops: Optional[int] = None,
     ) -> List[torch.Tensor]:
-        k_dec = (self.cfg.max_dec_loops if dec_loops is None else dec_loops) if self.is_ppc else 1
+        k_dec = self._decoder_passes(dec_loops)
         lm = self.qwen_asr.model.language_model
         inputs_embeds = lm.embed_tokens(input_ids)
         a_tok_mask = (input_ids == self.audio_token_id).unsqueeze(-1).expand_as(inputs_embeds)
@@ -1046,11 +1146,12 @@ class QwenASRCorticalV3(nn.Module):
         if not wav_list:
             return []
         B = len(wav_list)
-        max_sec = max(len(w) for w in wav_list) / 16000.0
-        max_new = min(512, max(28, int(max_sec * 6.0) + 24))
+        limits = [min(512, max(28, int(len(w) / 16000.0 * 6.0) + 24)) for w in wav_list]
+        max_new = max(limits)
+        row_limits = torch.tensor(limits, device=device) if min(limits) < max_new else None
 
         feats, fmask, a_tok_lens = self.extract_gpu_qwen_mel(wav_list, device)
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=feats.is_cuda):
             enc_d = self.encode_audio_cortical(feats, fmask, enc_loops=enc_loops, force_all_loops=False)
             audio_cat: torch.Tensor = enc_d["audio_embeds"]  # type: ignore[assignment]
             cond_vec: Optional[torch.Tensor] = enc_d["cond_vec"]  # type: ignore[assignment]
@@ -1062,9 +1163,11 @@ class QwenASRCorticalV3(nn.Module):
             inputs_embeds = inputs_embeds.masked_scatter(
                 (in_ids == self.audio_token_id).unsqueeze(-1).expand_as(inputs_embeds), audio_cat.to(dtype)
             )
+            # Drop per-pass CTC logits and encoder states before allocating the static KV cache.
+            del enc_d, audio_cat, feats, fmask
 
             _, Lp, _ = inputs_embeds.shape
-            k_dec = (self.cfg.max_dec_loops if dec_loops is None else dec_loops) if self.is_ppc else 1
+            k_dec = self._decoder_passes(dec_loops)
             l_start, l_end = self.cfg.llm_loop_start, self.cfg.llm_loop_end
             n_loop = l_end - l_start
             mid_off = n_loop // 2
@@ -1079,7 +1182,7 @@ class QwenASRCorticalV3(nn.Module):
             pos_ids.masked_fill_(amask == 0, 0)
             cur_max_pos = pos_ids[:, -1].clone()
             idx = torch.arange(Lp, device=device)
-            allow = (idx.view(1, 1, Lp, 1) >= idx.view(1, 1, 1, L_p := Lp)) & amask.bool().view(B, 1, 1, Lp)
+            allow = (idx.view(1, 1, Lp, 1) >= idx.view(1, 1, 1, Lp)) & amask.bool().view(B, 1, 1, Lp)
             prefill_mask = torch.zeros((B, 1, Lp, Lp), device=device, dtype=dtype).masked_fill(~allow, -1e4)
 
             def _s_layer(slot_i: int, phys_l: int, hc: torch.Tensor, hist: List[torch.Tensor], cos, sin, w_sl, kv_e: int, am, mw_key: str):
@@ -1098,8 +1201,8 @@ class QwenASRCorticalV3(nn.Module):
                 Lq = hc.size(1)
                 sh = (B, Lq, -1, attn.head_dim)
                 qn = layer.input_layernorm(q_in)
-                kn = qn
-                vn = qn
+                kn = qn if k_in is q_in else layer.input_layernorm(k_in)
+                vn = qn if v_in is q_in else layer.input_layernorm(v_in)
 
                 mw = merged_llm.get(mw_key)
                 if mw is None:
@@ -1220,6 +1323,8 @@ class QwenASRCorticalV3(nn.Module):
                 next_tok = torch.where(finished, torch.full_like(cand, self.im_end_id), cand)
                 gen_tokens.append(next_tok)
                 finished = finished | (next_tok == self.im_end_id) | (next_tok == self.eos_id)
+                if row_limits is not None:
+                    finished = finished | (row_limits <= len(gen_tokens))
                 if len(gen_tokens) >= 16 and (len(gen_tokens) % 2 == 0):
                     finished = finished | detect_degenerate_ngram_loop_gpu(gen_tokens)
 
@@ -1240,12 +1345,17 @@ class QwenASRCorticalV3(nn.Module):
         device: torch.device,
         num_loops: int,
     ) -> List[str]:
+        if not wav_list:
+            return []
+        if self._community_2b:
+            num_loops = min(num_loops, self.cfg.max_enc_loops)
         if num_loops <= 1 or not self.has_loop:
             return self._decode_single_pass_static_kv(wav_list, device, enc_loops=1, dec_loops=1)
 
         if not self.cfg.enable_v4_wpe:
             # Single-decode Clarity-Gated Audio-Tower Apex Loop (`NO duplicate Pass-1 decode!`)
-            return self._decode_single_pass_static_kv(wav_list, device, enc_loops=num_loops, dec_loops=1)
+            dec_l = self._decoder_passes(None) if self._community_2b else 1
+            return self._decode_single_pass_static_kv(wav_list, device, enc_loops=num_loops, dec_loops=dec_l)
 
         h1, nll1, mm1 = self._decode_single_pass_static_kv(
             wav_list, device, enc_loops=1, dec_loops=1, return_diagnostics=True
@@ -1256,7 +1366,6 @@ class QwenASRCorticalV3(nn.Module):
             return h1
 
         sub_wavs_raw = [wav_list[i] for i in unc_idx]
-        sub_wavs_fg = [attenuate_boundary_crosstalk_view(wav_list[i]) for i in unc_idx]
         dec_l = self.cfg.max_dec_loops
 
         h2, nll2, _ = self._decode_single_pass_static_kv(
@@ -1269,7 +1378,7 @@ class QwenASRCorticalV3(nn.Module):
             return out
 
         h3, nll3, _ = self._decode_single_pass_static_kv(
-            sub_wavs_fg,
+            [attenuate_boundary_crosstalk_view(wav_list[i]) for i in unc_idx],
             device,
             enc_loops=self.cfg.max_enc_loops,
             dec_loops=dec_l,

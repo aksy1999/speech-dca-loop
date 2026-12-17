@@ -46,6 +46,39 @@ from .primitives_v2 import lyapunov_trajectory_consensus
 from .v4_pareto_primitives import DifferentiableLogMelWPEEnhancer, attenuate_boundary_crosstalk_view
 
 
+class _StageAIGenerationGuard:
+    """Row-local token limits and streaming suffix matching for the greedy decoder."""
+
+    _WINDOW = 16
+
+    def __init__(self, wav_list: List[np.ndarray], capacity: int, device: torch.device) -> None:
+        if capacity < 1:
+            raise ValueError("Whisper prompt leaves no positions for generation")
+        # 8.5 tokens/sec at 16 kHz. Only the cache allocation uses the batch maximum.
+        limits = [min(capacity, 320, max(40, len(w) * 17 // 32000 + 32)) for w in wav_list]
+        self.max_new = max(limits)
+        self.limits = torch.tensor(limits, device=device)
+        # Match trim_degenerate_ngram_tails: 8 copies for periods 1..4, 4 for
+        # 5..16. A run of (copies - 1) * period matches completes the suffix.
+        periods = range(self._WINDOW, 0, -1)
+        self.thresholds = torch.tensor([p * (7 if p <= 4 else 3) for p in periods], device=device)
+        self.matches = torch.zeros((len(limits), self._WINDOW), dtype=torch.long, device=device)
+        self.history = torch.full((len(limits), self._WINDOW + self.max_new), -1, dtype=torch.long, device=device)
+        self.count = 0
+
+    @property
+    def tokens(self) -> torch.Tensor:
+        return self.history[:, self._WINDOW : self._WINDOW + self.count]
+
+    def append(self, token: torch.Tensor) -> torch.Tensor:
+        # Left padding prevents matching a partial period at the start of a clip.
+        previous = self.history[:, self.count : self.count + self._WINDOW]
+        self.history[:, self.count + self._WINDOW] = token
+        self.count += 1
+        self.matches = torch.where(previous == token[:, None], self.matches + 1, 0)
+        return (self.limits <= self.count) | (self.matches >= self.thresholds).any(dim=1)
+
+
 @dataclass
 class WhisperV3Config:
     base_model_id: str = "openai/whisper-large-v3-turbo"
@@ -177,12 +210,14 @@ class WhisperCorticalV3(nn.Module):
 
         self.eos_id = int(self.whisper.config.eos_token_id)
         self.pad_id = int(self.whisper.config.pad_token_id)
-        self.use_leading_space = "thestageai" not in cfg.base_model_id.lower()
+        self._is_stageai = "thestageai" in cfg.base_model_id.lower()
+        self.use_leading_space = not self._is_stageai
         forced = self.processor.get_decoder_prompt_ids(language="en", task="transcribe", no_timestamps=True)
         self.prompt_prefix = [int(self.whisper.config.decoder_start_token_id)] + [int(tid) for _, tid in forced]
         self.timestamp_begin = int(self.tokenizer.convert_tokens_to_ids("<|notimestamps|>")) + 1
-        self.begin_suppress = list(self.whisper.generation_config.begin_suppress_tokens or [220, self.eos_id])
-        sup_raw = list(self.whisper.generation_config.suppress_tokens or [50254, 50258, 50359, 50360, 50361, 50362, 50363])
+        gen_cfg = self.whisper.generation_config
+        self.begin_suppress = list(getattr(gen_cfg, "begin_suppress_tokens", None) or [220, self.eos_id])
+        sup_raw = list(getattr(gen_cfg, "suppress_tokens", None) or [50254, 50258, 50359, 50360, 50361, 50362, 50363])
         for sup_ch in ("\u00b2", "\u00b3", " \u00b2", " \u00b3"):
             tids_s = self.tokenizer.encode(sup_ch, add_special_tokens=False)
             if len(tids_s) == 1:
@@ -325,6 +360,13 @@ class WhisperCorticalV3(nn.Module):
         mid = nd // 2
         return mid - 2, mid + 2
 
+    def _decoder_passes(self, requested: Optional[int]) -> int:
+        if not self.is_ppc:
+            return 1
+        n = self.cfg.max_dec_loops if requested is None else requested
+        # A protected decoder has no recurrent adapters, even for a two-pass encoder.
+        return max(1, min(n, self.cfg.max_dec_loops)) if self._is_stageai else n
+
     def set_backbone_trainable(self, trainable: bool) -> None:
         half_enc = self.cfg.n_enc_layers // 2
         half_dec = (self.cfg.n_dec_layers // 2) if self.cfg.n_dec_layers > 8 else 0
@@ -341,6 +383,9 @@ class WhisperCorticalV3(nn.Module):
                 p.requires_grad_(trainable and (li >= half_dec))
             else:
                 p.requires_grad_(trainable)
+        if self._is_stageai:
+            # The frozen backbone also serves as the clean KD teacher.
+            self.whisper.train(self.training and trainable)
 
     def active_param_count(self, num_loops: int = 1) -> int:
         seen = set()
@@ -353,11 +398,22 @@ class WhisperCorticalV3(nn.Module):
                 tot += p.numel()
         return tot
 
+    def _clear_merged_weights(self) -> None:
+        self.__dict__.pop("_merged_eval_cache", None)
+        self.__dict__.pop("_merged_enc_eval_cache", None)
+
+    def _load_from_state_dict(self, *args, **kwargs):
+        # Also called on nested loads when there is no intervening train(True).
+        if self._is_stageai:
+            self._clear_merged_weights()
+        return super()._load_from_state_dict(*args, **kwargs)
+
     def train(self, mode: bool = True):
         super().train(mode)
         if mode:
-            self.__dict__.pop("_merged_eval_cache", None)
-            self.__dict__.pop("_merged_enc_eval_cache", None)
+            self._clear_merged_weights()
+            if self._is_stageai and not any(p.requires_grad for p in self.whisper.parameters()):
+                self.whisper.eval()
         return self
 
     @torch.no_grad()
@@ -390,6 +446,7 @@ class WhisperCorticalV3(nn.Module):
     def save_checkpoint(self, path: str, extra: Optional[dict] = None) -> None:
         payload = {
             "arch": "whisper_v3",
+            "acoustic_routes": getattr(self, "acoustic_routes", False),
             "model_cfg": asdict(self.cfg),
             "state_dict": {k: v.detach().cpu() for k, v in self.state_dict().items()},
         }
@@ -412,6 +469,10 @@ class WhisperCorticalV3(nn.Module):
         cfg = WhisperV3Config(**mcfg)
         model = cls(cfg, cache_dir=cache_dir, hf_token=hf_token)
         model.load_state_dict(ck["state_dict"], strict=True)
+        if ck.get("acoustic_routes"):
+            from paper_release.models.primitives_v3 import configure_acoustic_routes
+
+            configure_acoustic_routes(model, True)
         if device is not None:
             model = model.to(device)
         return model.eval()
@@ -423,12 +484,13 @@ class WhisperCorticalV3(nn.Module):
         B = len(wav_list)
         target_samples = 480000
         wt_cpu = np.zeros((B, target_samples), dtype=np.float32)
-        speech_frames = torch.zeros((B,), dtype=torch.long, device=device)
+        frame_counts = []
         for i, w in enumerate(wav_list):
             L = min(len(w), target_samples)
             if L > 0:
                 wt_cpu[i, :L] = w[:L]
-            speech_frames[i] = max(2, min(1500, (L + 319) // 320))
+            frame_counts.append(max(2, min(1500, (L + 319) // 320)))
+        speech_frames = torch.tensor(frame_counts, dtype=torch.long, device=device)
         wt = torch.from_numpy(wt_cpu).to(device, non_blocking=True)
         stft = torch.stft(wt, n_fft=400, hop_length=160, win_length=400, window=self.w_hann_400, center=True, pad_mode="reflect", return_complex=True)
         mag = stft[..., :-1].abs().pow(2)
@@ -530,7 +592,7 @@ class WhisperCorticalV3(nn.Module):
         return h_mid + f2
 
     def _compute_readout_and_bands(
-        self, history: List[torch.Tensor], cond_vec: Optional[torch.Tensor]
+        self, history: List[torch.Tensor], cond_vec: Optional[torch.Tensor], *, before_contraction: bool = False
     ) -> Tuple[torch.Tensor, List[torch.Tensor]]:
         enc = self.whisper.model.encoder
         stride = max(1, self.cfg.n_enc_layers // 8)
@@ -543,6 +605,9 @@ class WhisperCorticalV3(nn.Module):
             vel_m, lap_m = compute_spectro_temporal_differentials(ln_taps[4])
             r_delta = self.enc_readout_dca.forward_delta(bands9[:7] + [vel_m, lap_m], e_top, cond_vec=cond_vec, out_dtype=e_top.dtype)
             e_out = e_top + r_delta
+            if before_contraction:
+                # PPC replaces the last two bands with derivatives of the contracted state.
+                return e_out, bands9
             vel_t, lap_t = compute_spectro_temporal_differentials(e_out)
             bands11 = bands9 + [vel_t, lap_t]
             return e_out, bands11
@@ -557,6 +622,8 @@ class WhisperCorticalV3(nn.Module):
     ) -> Dict[str, object]:
         """Runs Sensory Stem (`1x`) + Cortical Predictive-Coding Apex (`1..K_enc` parallel passes)."""
         k_loops = (self.cfg.max_enc_loops if enc_loops is None else enc_loops) if self.has_loop else 1
+        if self._is_stageai:
+            k_loops = max(1, min(k_loops, self.cfg.max_enc_loops))
         enc = self.whisper.model.encoder
 
         mel_frames = (speech_mask.sum(-1) * 2).clamp(4, mel.size(-1))
@@ -564,7 +631,7 @@ class WhisperCorticalV3(nn.Module):
         cond_vec = self.sensor(mel, valid_frames=mel_vm) if (self.is_cdr and self.sensor is not None) else None
         mel_proc = self.wpe_enhancer(mel, cond_vec) if (self.wpe_enhancer is not None and cond_vec is not None) else mel
 
-        x = F.gelu(enc.conv2(F.gelu(enc.conv1(mel_proc.to(torch.bfloat16))))).permute(0, 2, 1)
+        x = F.gelu(enc.conv2(F.gelu(enc.conv1(mel_proc.to(enc.conv1.weight.dtype))))).permute(0, 2, 1)
         pos_ids = torch.arange(enc.embed_positions.num_embeddings, device=mel.device)
         h = x + enc.embed_positions(pos_ids).to(x.dtype)
 
@@ -596,9 +663,11 @@ class WhisperCorticalV3(nn.Module):
         e_p1, bands_p1 = self._compute_readout_and_bands(hist_p1, cond_vec)
         enc_passes = [e_p1]
         bands_final = bands_p1
+        supervise_bands = self._is_stageai and (self.training or force_all_loops)
+        bands_passes = [bands_p1]
         ctc_log_probs_list: List[torch.Tensor] = []
 
-        if k_loops <= 1:
+        if k_loops <= 1 and not self._is_stageai:
             if self.is_ppc and self.ppc_head is not None and self.training:
                 fb1 = self.ppc_head.compute_ctc_and_feedback(e_p1, 0, valid_mask_bt=speech_mask)
                 ctc_log_probs_list.append(fb1["ctc_log_probs"])
@@ -610,17 +679,27 @@ class WhisperCorticalV3(nn.Module):
                 "ctc_log_probs": ctc_log_probs_list,
             }
 
-        e_cur = e_p1
-        hist_cur = hist_p1
+        e_cur = e_anchor = e_p1
+        h_top = hist_p1[-1]
+        del hist_p1
+        active = None
+        active_cond = cond_vec
+        gated = not self.training and not force_all_loops
+        if self._is_stageai and self.ppc_head is not None:
+            self.ppc_head.exit_threshold = self.cfg.clarity_gate_tau if gated else None
         for p_idx in range(1, k_loops):
             if self.is_ppc and self.ppc_head is not None:
                 fb = self.ppc_head.compute_ctc_and_feedback(e_cur, p_idx - 1, valid_mask_bt=speech_mask)
-                ctc_log_probs_list.append(fb["ctc_log_probs"])
+                if active is None:
+                    ctc_log_probs_list.append(fb["ctc_log_probs"])
+                elif self._is_stageai:
+                    ctc_log_probs_list.append(ctc_log_probs_list[0].index_copy(0, active, fb["ctc_log_probs"]))
+                delta = fb["reentry_delta"]
 
-                # Inference Clarity Early-Exit Gate: only refine uncertain clips!
-                if (not self.training) and (not force_all_loops) and p_idx == 1:
-                    unc_mask = fb["utt_uncert"] >= self.cfg.clarity_gate_tau
-                    if not bool(unc_mask.any()):
+                # Compact once, then use exactly the same apex as a full batch.
+                if gated and p_idx == 1:
+                    rows = torch.where(fb["utt_uncert"] >= self.cfg.clarity_gate_tau)[0]
+                    if rows.numel() == 0:
                         return {
                             "e_out": e_cur,
                             "e_passes": enc_passes,
@@ -628,55 +707,18 @@ class WhisperCorticalV3(nn.Module):
                             "cond_vec": cond_vec,
                             "ctc_log_probs": ctc_log_probs_list,
                         }
-                    if not bool(unc_mask.all()):
-                        idx_u = unc_mask.nonzero(as_tuple=False).squeeze(-1)
-                        e_sub = e_cur[idx_u]
-                        h_stem_sub = h_stem[idx_u]
-                        sm_sub = speech_mask[idx_u]
-                        cv_sub = cond_vec[idx_u] if cond_vec is not None else None
-                        stem_hist_sub = [sh_t[idx_u] for sh_t in stem_hist]
-                        delta_sub = fb["reentry_delta"][idx_u]
-
-                        bands_sub = [b[idx_u] for b in bands_p1]
-                        for sp_i in range(p_idx, k_loops):
-                            if sp_i > p_idx:
-                                fb_s = self.ppc_head.compute_ctc_and_feedback(e_sub, sp_i - 1, valid_mask_bt=sm_sub)
-                                delta_sub = fb_s["reentry_delta"]
-                            h_in_s = h_stem_sub + delta_sub
-                            hist_s = list(stem_hist_sub[:-1]) + [h_in_s]
-                            hs_c = h_in_s
-                            for li in range(apex_s, self.cfg.n_enc_layers):
-                                anch, r2, r1 = select_tele_refs(hist_s, anchor_idx=0)  # type: ignore[arg-type]
-                                blp = self.base_enc_lora[str(li)] if str(li) in self.base_enc_lora else None
-                                llp = self.apex_loop_lora[f"p{sp_i}_l{li}"]
-                                hs_c = self._run_enc_layer(li, hs_c, anch, r2, r1, cv_sub, blp, llp)
-                                hist_s.append(hs_c)
-                            e_cand_s, bands_cand_s = self._compute_readout_and_bands(hist_s, cv_sub)
-                            e_sub = self.ppc_head.apply_exit_contraction(e_p1[idx_u], e_cand_s, sp_i - 1)
-                            vel_s, lap_s = compute_spectro_temporal_differentials(e_sub)
-                            bands_sub = list(bands_cand_s[:-2]) + [vel_s, lap_s]
-
-                        # Merge refined uncertain subset back into full batch & splice all 11 cross-KV bands
-                        e_merged = e_cur.clone()
-                        e_merged[idx_u] = e_sub
-                        bands_m = []
-                        for bp1, bsub in zip(bands_p1, bands_sub):
-                            bm = bp1.clone()
-                            bm[idx_u] = bsub
-                            bands_m.append(bm)
-                        enc_passes.append(e_merged)
-                        return {
-                            "e_out": e_merged,
-                            "e_passes": enc_passes,
-                            "bands": bands_m,
-                            "cond_vec": cond_vec,
-                            "ctc_log_probs": ctc_log_probs_list,
-                        }
-
-                h_in = h_stem + fb["reentry_delta"]
+                    if rows.numel() < e_p1.size(0):
+                        active = rows
+                        e_anchor = e_p1.index_select(0, rows)
+                        speech_mask = speech_mask.index_select(0, rows)
+                        active_cond = cond_vec.index_select(0, rows) if cond_vec is not None else None
+                        stem_hist = [s.index_select(0, rows) for s in stem_hist]
+                        h_stem = stem_hist[-1]
+                        delta = delta.index_select(0, rows)
+                h_in = h_stem + delta
             else:
                 # Vanilla Weight-Tied Loop (`arXiv:2605.23872`): feed top apex output directly back in
-                h_in = 0.5 * h_stem + 0.5 * hist_cur[-1]
+                h_in = 0.5 * h_stem + 0.5 * h_top
 
             hist_ref = list(stem_hist[:-1]) + [h_in]
             hr = h_in
@@ -685,31 +727,48 @@ class WhisperCorticalV3(nn.Module):
                 blp = self.base_enc_lora[str(li)] if str(li) in self.base_enc_lora else None
                 llp = self.apex_loop_lora[f"p{p_idx}_l{li}"] if (self.is_ppc and self.apex_loop_lora is not None) else None
                 if use_ckpt:
-                    hr = grad_ckpt(self._run_enc_layer, li, hr, anch, r2, r1, cond_vec, blp, llp, use_reentrant=False)
+                    hr = grad_ckpt(self._run_enc_layer, li, hr, anch, r2, r1, active_cond, blp, llp, use_reentrant=False)
                 else:
-                    hr = self._run_enc_layer(li, hr, anch, r2, r1, cond_vec, blp, llp)
+                    hr = self._run_enc_layer(li, hr, anch, r2, r1, active_cond, blp, llp)
                 hist_ref.append(hr)
 
-            e_cand, bands_cand = self._compute_readout_and_bands(hist_ref, cond_vec)
+            e_cand, bands_cand = self._compute_readout_and_bands(hist_ref, active_cond, before_contraction=self.is_ppc)
             if self.is_ppc and self.ppc_head is not None:
-                e_cur = self.ppc_head.apply_exit_contraction(e_p1, e_cand, p_idx - 1)
-                vel_t, lap_t = compute_spectro_temporal_differentials(e_cur)
-                bands_final = list(bands_cand[:-2]) + [vel_t, lap_t]
+                e_cur = self.ppc_head.apply_exit_contraction(e_anchor, e_cand, p_idx - 1)
+                if supervise_bands or p_idx == k_loops - 1:
+                    vel_t, lap_t = compute_spectro_temporal_differentials(e_cur)
+                    bands_final = bands_cand + [vel_t, lap_t]
             else:
+                h_top = hr
                 e_cur = e_cand
                 bands_final = bands_cand
-            hist_cur = hist_ref
-            enc_passes.append(e_cur)
+            if active is None:
+                enc_passes.append(e_cur)
+            elif self._is_stageai or p_idx == k_loops - 1:
+                enc_passes.append(e_p1.index_copy(0, active, e_cur))
+            if supervise_bands:
+                bands_passes.append(bands_final)
+
+        if active is not None:
+            e_cur = enc_passes[-1]
+            bands_final = [base.index_copy(0, active, new) for base, new in zip(bands_p1, bands_final)]
 
         if self.is_ppc and self.ppc_head is not None and self.training:
-            fb_last = self.ppc_head.compute_ctc_and_feedback(e_cur, k_loops - 1, valid_mask_bt=speech_mask)
-            ctc_log_probs_list.append(fb_last["ctc_log_probs"])
+            if self._is_stageai:
+                # No re-entry after the final pass: avoid the full posterior, entropy
+                # sort and lexical feedback projection (also on one-pass runs).
+                logits = self.ppc_head.ctc_head(self.ppc_head.ln_ctc(e_cur))
+                ctc_log_probs_list.append(F.log_softmax(logits.float(), dim=-1))
+            else:
+                fb_last = self.ppc_head.compute_ctc_and_feedback(e_cur, k_loops - 1, valid_mask_bt=speech_mask)
+                ctc_log_probs_list.append(fb_last["ctc_log_probs"])
 
         return {
             "e_out": e_cur,
             "e_passes": enc_passes,
             "bands": bands_final,
             "bands_p1": bands_p1,
+            **({"bands_passes": bands_passes} if supervise_bands else {}),
             "cond_vec": cond_vec,
             "ctc_log_probs": ctc_log_probs_list,
             "mel_enh": mel_proc,
@@ -813,14 +872,13 @@ class WhisperCorticalV3(nn.Module):
         dec_loops: Optional[int] = None,
     ) -> List[torch.Tensor]:
         """Returns `[logits_dec_pass1]` or `[logits_dec_pass1, logits_dec_pass2]` for monotonic Lyapunov supervision."""
-        k_dec = (self.cfg.max_dec_loops if dec_loops is None else dec_loops) if self.is_ppc else 1
+        k_dec = self._decoder_passes(dec_loops)
         dec = self.whisper.model.decoder
         B, L = dec_input_ids.shape
         pos = torch.arange(L, device=dec_input_ids.device).unsqueeze(0)
         x_emb = dec.embed_tokens(dec_input_ids) + dec.embed_positions.weight[pos]
 
-        idx = torch.arange(L, device=dec_input_ids.device)
-        allow = (idx.view(1, 1, L, 1) >= idx.view(1, 1, 1, L)) & dec_attn_mask.bool().view(B, 1, 1, L)
+        allow = (pos.view(1, 1, L, 1) >= pos.view(1, 1, 1, L)) & dec_attn_mask.bool().view(B, 1, 1, L)
         causal_mask = torch.zeros((B, 1, L, L), device=dec_input_ids.device, dtype=x_emb.dtype).masked_fill(~allow, -1e4)
 
         dec_ls, dec_le = self._dec_loop_bounds()
@@ -885,20 +943,20 @@ class WhisperCorticalV3(nn.Module):
         e_passes: List[torch.Tensor] = enc_dict["e_passes"]  # type: ignore[assignment]
         bands: List[torch.Tensor] = enc_dict["bands"]  # type: ignore[assignment]
         bands_p1: List[torch.Tensor] = enc_dict.get("bands_p1", bands)  # type: ignore[assignment]
+        bands_passes: Optional[List[List[torch.Tensor]]] = enc_dict.get("bands_passes")  # type: ignore[assignment]
         cond_vec: Optional[torch.Tensor] = enc_dict["cond_vec"]  # type: ignore[assignment]
 
-        # Supervise ALL Cortical Loop passes `e_passes[0], e_passes[1], ..., e_passes[-1]` monotonically!
-        all_logits: List[torch.Tensor] = [
-            self.decode_logits_train(e_passes[0], bands_p1, cond_vec, dec_input_ids, dec_attn_mask, dec_loops=1)[0]
-        ]
-        for ep_mid in e_passes[1:-1]:
+        # Decode the last encoder state exactly once, including when it is also the first.
+        all_logits: List[torch.Tensor] = []
+        for i, ep in enumerate(e_passes[:-1]):
+            ep_bands = bands_passes[i] if bands_passes is not None else (bands_p1 if i == 0 else bands)
+            ep_loops = 1 if i == 0 else dec_loops
             all_logits.append(
-                self.decode_logits_train(ep_mid, bands, cond_vec, dec_input_ids, dec_attn_mask, dec_loops=dec_loops)[-1]
+                self.decode_logits_train(ep, ep_bands, cond_vec, dec_input_ids, dec_attn_mask, dec_loops=ep_loops)[-1]
             )
-        logits_final_list = self.decode_logits_train(
-            e_passes[-1], bands, cond_vec, dec_input_ids, dec_attn_mask, dec_loops=dec_loops
+        all_logits.extend(
+            self.decode_logits_train(e_passes[-1], bands, cond_vec, dec_input_ids, dec_attn_mask, dec_loops=dec_loops)
         )
-        all_logits.extend(logits_final_list if len(e_passes) > 1 else logits_final_list[1:])
 
         return {
             "all_logits": all_logits,
@@ -962,32 +1020,40 @@ class WhisperCorticalV3(nn.Module):
     ):
         """High-throughput SINGLE-PASS static-KV greedy decode (`no second generation pass!`)."""
         if not wav_list:
-            return []
+            return ([], [], []) if return_diagnostics else []
         B = len(wav_list)
-        max_sec = max(len(w) for w in wav_list) / 16000.0
-        max_new = min(320, max(40, int(max_sec * 8.5) + 32))
+        dec = self.whisper.model.decoder
+        Lp = len(self.prompt_prefix)
+        guard = None
+        if self._is_stageai:
+            guard = _StageAIGenerationGuard(wav_list, dec.embed_positions.weight.size(0) - Lp, device)
+            max_new = guard.max_new
+            total_cap = Lp + max_new
+        else:
+            max_sec = max(len(w) for w in wav_list) / 16000.0
+            max_new = min(320, max(40, int(max_sec * 8.5) + 32))
+            total_cap = min(448, Lp + max_new + 2)
+            max_new = total_cap - Lp - 1
 
         mel, smask = self.extract_gpu_whisper_mel_30s(wav_list, device)
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=mel.is_cuda):
             enc_dict = self.encode_cortical(mel, smask, enc_loops=enc_loops, force_all_loops=False)
             e_out: torch.Tensor = enc_dict["e_out"]  # type: ignore[assignment]
             bands: List[torch.Tensor] = enc_dict["bands"]  # type: ignore[assignment]
             cond_vec: Optional[torch.Tensor] = enc_dict["cond_vec"]  # type: ignore[assignment]
+            del enc_dict, mel, smask  # release first-pass states and CTC before allocating static K/V
 
-            dec = self.whisper.model.decoder
             dtype = e_out.dtype
-            Lp = len(self.prompt_prefix)
-            total_cap = min(448, Lp + max_new + 2)
-            max_new = total_cap - Lp - 1
             H, HD, D = self.cfg.n_heads, self.cfg.head_dim, self.cfg.d_model
 
-            k_dec = (self.cfg.max_dec_loops if dec_loops is None else dec_loops) if self.is_ppc else 1
+            k_dec = self._decoder_passes(dec_loops)
             dec_ls, dec_le = self._dec_loop_bounds()
             n_dloop = dec_le - dec_ls
             tot_slots = self.cfg.n_dec_layers + max(0, k_dec - 1) * n_dloop
 
-            sk_cache = torch.zeros((tot_slots, B, H, total_cap, HD), device=device, dtype=dtype)
-            sv_cache = torch.zeros((tot_slots, B, H, total_cap, HD), device=device, dtype=dtype)
+            # Every visit writes the current slice before attending to its initialized prefix.
+            sk_cache = torch.empty((tot_slots, B, H, total_cap, HD), device=device, dtype=dtype)
+            sv_cache = torch.empty_like(sk_cache)
             merged_w = self._get_merged_dec_weights(device, dtype)
 
             # Precompute Cross-KV ONCE per utterance (`0.00 ms/token` during generation!)
@@ -998,6 +1064,7 @@ class WhisperCorticalV3(nn.Module):
                 for li in range(dec_ls, dec_le):
                     key = f"p{p_idx}_l{li}"
                     ckv_map[key] = self._compute_cross_kv(key, li, e_out, bands, cond_vec)
+            del e_out, bands
 
             def _visit_step(slot_i: int, key: str, phys_l: int, hc: torch.Tensor, w_sl, kv_e: int, am) -> torch.Tensor:
                 layer = dec.layers[phys_l]
@@ -1077,15 +1144,22 @@ class WhisperCorticalV3(nn.Module):
             for bs_tok in self.begin_suppress:
                 if 0 <= bs_tok < lg0.size(-1):
                     lg0[:, bs_tok] = -1e9
-            pr0 = F.softmax(lg0.float(), dim=-1)
-            top2_p0, top2_i0 = torch.topk(pr0, k=2, dim=-1)
-            next_tok = top2_i0[:, 0]
-            min_margin = top2_p0[:, 0] - top2_p0[:, 1]
-            sum_logp = torch.log(top2_p0[:, 0].clamp_min(1e-9))
-            tok_cnt = (~next_tok.eq(self.eos_id)).float()
-            branched = torch.zeros((B,), device=device, dtype=torch.bool)
+            # topk does not guarantee a stable tie break. Diagnostic and greedy
+            # StageAI runs must choose the same token, including on BF16 ties.
+            if guard is None or return_diagnostics:
+                top2_p0, top2_i0 = torch.topk(F.softmax(lg0.float(), dim=-1), k=2, dim=-1)
+                min_margin = top2_p0[:, 0] - top2_p0[:, 1]
+                sum_logp = torch.log(top2_p0[:, 0].clamp_min(1e-9))
+            next_tok = lg0.argmax(dim=-1) if guard is not None else top2_i0[:, 0]
+            if return_diagnostics:
+                tok_cnt = (~next_tok.eq(self.eos_id)).float()
+            if branch_conflict_runnerup:
+                branched = torch.zeros((B,), device=device, dtype=torch.bool)
             finished = next_tok == self.eos_id
-            gen_tokens = [next_tok]
+            if guard is not None:
+                finished |= guard.append(next_tok)
+            else:
+                gen_tokens = [next_tok]
 
             cur_pos = Lp
             for step_i in range(max_new - 1):
@@ -1097,29 +1171,33 @@ class WhisperCorticalV3(nn.Module):
                 if return_diagnostics or branch_conflict_runnerup:
                     prt = F.softmax(lg_t.float(), dim=-1)
                     top2_pt, top2_it = torch.topk(prt, k=2, dim=-1)
-                    cand = top2_it[:, 0]
+                    cand = lg_t.argmax(dim=-1) if guard is not None else top2_it[:, 0]
                     chosen_p = top2_pt[:, 0]
                     margin_t = top2_pt[:, 0] - top2_pt[:, 1]
                     if branch_conflict_runnerup:
-                        do_flip = (~finished) & (~branched) & (margin_t < 0.28) & (top2_pt[:, 1] > 0.22) & (top2_it[:, 1] != self.eos_id)
-                        if bool(do_flip.any()):
-                            cand = torch.where(do_flip, top2_it[:, 1], cand)
-                            chosen_p = torch.where(do_flip, top2_pt[:, 1], chosen_p)
-                            branched = branched | do_flip
-                    active_m = ~finished
-                    min_margin = torch.where(active_m & (~cand.eq(self.eos_id)), torch.minimum(min_margin, margin_t), min_margin)
-                    sum_logp = torch.where(active_m, sum_logp + torch.log(chosen_p.clamp_min(1e-9)), sum_logp)
-                    tok_cnt = torch.where(active_m & (~cand.eq(self.eos_id)), tok_cnt + 1.0, tok_cnt)
+                        runner = torch.where(top2_it[:, 0] == cand, top2_it[:, 1], top2_it[:, 0])
+                        do_flip = (~finished) & (~branched) & (margin_t < 0.28) & (top2_pt[:, 1] > 0.22) & (runner != self.eos_id)
+                        cand = torch.where(do_flip, runner, cand)
+                        chosen_p = torch.where(do_flip, top2_pt[:, 1], chosen_p)
+                        branched |= do_flip
+                    if return_diagnostics:
+                        active_m = ~finished
+                        min_margin = torch.where(active_m & (~cand.eq(self.eos_id)), torch.minimum(min_margin, margin_t), min_margin)
+                        sum_logp = torch.where(active_m, sum_logp + torch.log(chosen_p.clamp_min(1e-9)), sum_logp)
+                        tok_cnt = torch.where(active_m & (~cand.eq(self.eos_id)), tok_cnt + 1.0, tok_cnt)
                 else:
                     cand = lg_t.argmax(dim=-1)
 
-                next_tok = torch.where(finished, torch.full_like(cand, self.eos_id), cand)
-                gen_tokens.append(next_tok)
+                next_tok = torch.where(finished, self.eos_id, cand)
                 finished = finished | (next_tok == self.eos_id)
-                if len(gen_tokens) >= 16 and (len(gen_tokens) % 2 == 0):
-                    finished = finished | detect_degenerate_ngram_loop_gpu(gen_tokens)
+                if guard is not None:
+                    finished |= guard.append(next_tok)
+                else:
+                    gen_tokens.append(next_tok)
+                    if len(gen_tokens) >= 16 and (len(gen_tokens) % 2 == 0):
+                        finished = finished | detect_degenerate_ngram_loop_gpu(gen_tokens)
 
-            tok_mat = torch.stack(gen_tokens, dim=1)
+            tok_mat = guard.tokens if guard is not None else torch.stack(gen_tokens, dim=1)
             clean_rows = trim_degenerate_ngram_tails(tok_mat, (self.eos_id,))
             hyps = [t.strip() for t in self.tokenizer.batch_decode(clean_rows, skip_special_tokens=True)]
             if return_diagnostics:
@@ -1135,12 +1213,17 @@ class WhisperCorticalV3(nn.Module):
         device: torch.device,
         num_loops: int,
     ) -> List[str]:
+        if not wav_list:
+            return []
+        if self._is_stageai:
+            num_loops = min(num_loops, self.cfg.max_enc_loops)
         if num_loops <= 1 or not self.has_loop:
             return self._decode_under30s_single_pass(wav_list, device, enc_loops=1, dec_loops=1)
 
         if not self.cfg.enable_v4_wpe:
             # Single-decode Clarity-Gated Cortical Apex Loop (`NO duplicate Pass-1 decode!`)
-            return self._decode_under30s_single_pass(wav_list, device, enc_loops=num_loops, dec_loops=1)
+            dec_l = self._decoder_passes(None) if self._is_stageai else 1
+            return self._decode_under30s_single_pass(wav_list, device, enc_loops=num_loops, dec_loops=dec_l)
 
         # Pass 1 (`1:1` fast broadband anchor + exact token probability margin)
         h1, nll1, mm1 = self._decode_under30s_single_pass(
@@ -1153,7 +1236,6 @@ class WhisperCorticalV3(nn.Module):
             return h1
 
         sub_wavs_raw = [wav_list[i] for i in unc_idx]
-        sub_wavs_fg = [attenuate_boundary_crosstalk_view(wav_list[i]) for i in unc_idx]
         dec_l = self.cfg.max_dec_loops
 
         # Loop 2: Cortical Apex PPC-Loop + Deep Decoder CDR-DCA on uncertain clips
@@ -1168,6 +1250,7 @@ class WhisperCorticalV3(nn.Module):
             return out
 
         # Loop 3: Full 3-Loop Cortical Apex + Foreground Crosstalk-Attenuated View + NLL-Guarded Consensus
+        sub_wavs_fg = [attenuate_boundary_crosstalk_view(w) for w in sub_wavs_raw]
         h3, nll3, _ = self._decode_under30s_single_pass(
             sub_wavs_fg,
             device,
@@ -1195,6 +1278,22 @@ class WhisperCorticalV3(nn.Module):
         max_samples = 16000 * 30
         if all(len(w) <= max_samples for w in wav_list):
             return self._decode_under30s_v4_contrastive_loop(wav_list, device, num_loops=nl)
+
+        if self._is_stageai:
+            # Batch across recordings without ever decoding an unbounded number
+            # of chunks from one long recording. Preserve both orders on reassembly.
+            pieces = []
+            for i, w in enumerate(wav_list):
+                chunks = split_long_waveform_at_energy_valleys(w, sr=16000) if len(w) > max_samples else [w]
+                pieces.extend((i, c) for c in chunks or [w[:max_samples]])
+            parts: List[List[str]] = [[] for _ in wav_list]
+            for start in range(0, len(pieces), len(wav_list)):
+                batch = pieces[start : start + len(wav_list)]
+                texts = self._decode_under30s_v4_contrastive_loop([w for _, w in batch], device, num_loops=nl)
+                for (i, _), text in zip(batch, texts):
+                    if text:
+                        parts[i].append(text)
+            return [" ".join(row).strip() for row in parts]
 
         out = [""] * len(wav_list)
         short_idx = [i for i, w in enumerate(wav_list) if len(w) <= max_samples]
