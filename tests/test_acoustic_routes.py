@@ -71,6 +71,26 @@ class RouteTests(unittest.TestCase):
             after = m.forward_delta([x, x.flip(1)], x)
             self.assertFalse(torch.allclose(before, after))
 
+    @torch.inference_mode()
+    def test_mixed_feedback_under_autocast_matches_all_active(self):
+        torch.manual_seed(2)
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        head = ParallelPredictiveCodingHead(8, 17).eval().to(device)
+        head.reentry_alpha.fill_(0.5)
+        x = torch.randn(2, 9, 8, device=device)
+        mask = torch.arange(9, device=device)[None] < torch.tensor([[4], [9]], device=device)
+        with torch.amp.autocast(device.type, dtype=torch.bfloat16):
+            for local in (False, True):
+                head.local_feedback = local
+                head.exit_threshold = None
+                all_rows = head.compute_ctc_and_feedback(x, 0, mask)
+                head.exit_threshold = all_rows["utt_uncert"].mean().item()
+                kept = all_rows["utt_uncert"] >= head.exit_threshold
+                self.assertEqual(kept.sum().item(), 1)
+                mixed = head.compute_ctc_and_feedback(x, 0, mask)["reentry_delta"]
+                torch.testing.assert_close(mixed[kept], all_rows["reentry_delta"][kept])
+                self.assertFalse(mixed[~kept].any())
+
     def test_uncertain_rows_and_padding(self):
         torch.manual_seed(2)
         head = ParallelPredictiveCodingHead(8, 17).eval()

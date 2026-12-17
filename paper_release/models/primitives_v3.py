@@ -576,7 +576,9 @@ class ParallelPredictiveCodingHead(nn.Module):
                 span = span.masked_fill(~mask.bool().unsqueeze(-1), 0)
             reentry_delta = reentry_delta * span.to(dtype)
         if active is not None:
-            reentry_delta = torch.zeros_like(e_cur).index_copy_(0, active, reentry_delta)
+            # Under autocast the feedback MLP can return BF16 even with FP32
+            # encoder states. Match the all-active path, including its dtype.
+            reentry_delta = reentry_delta.new_zeros(e_cur.shape).index_copy_(0, active, reentry_delta)
 
         return {
             "ctc_log_probs": log_probs,
