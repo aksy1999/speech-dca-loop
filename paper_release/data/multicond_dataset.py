@@ -18,7 +18,6 @@ import io
 import math
 import os
 import random
-import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -108,12 +107,14 @@ class ROVERMultiConditionDataset(Dataset):
         self.aug = aug_cfg
         self.target_arch = target_arch
         self.seed = seed
+        self.epoch = 0
 
         shm_rir = Path("/dev/shm/cached_rir_noise_bank_v16.pt")
         if not shm_rir.exists() and os.environ.get("RANK", "0") == "0":
             import shutil
-            shutil.copy2(rir_bank_path, str(shm_rir) + ".tmp")
-            os.replace(str(shm_rir) + ".tmp", shm_rir)
+            tmp = f"{shm_rir}.{os.getpid()}.tmp"
+            shutil.copy2(rir_bank_path, tmp)
+            os.replace(tmp, shm_rir)
         bank = torch.load(shm_rir if shm_rir.exists() else rir_bank_path, map_location="cpu", weights_only=False)
         self.rirs: List[np.ndarray] = [
             (r.numpy() if torch.is_tensor(r) else np.asarray(r, dtype=np.float32)) for r in bank.get("rirs", [])
@@ -231,7 +232,7 @@ class ROVERMultiConditionDataset(Dataset):
 
         rec = self.records[idx]
         clean_wav = _extract_clean_wav(rec)
-        rng = random.Random(self.seed + idx * 2654435761 + int(time.time() * 1000) % 99991)
+        rng = random.Random(self.seed + idx * 2654435761 + self.epoch * 1000000007)
         dom = rec["domain"]
         p_deg = float(self.aug.get("degrade_prob", 0.50))
         is_noisy = (dom != "ami_sdm_farfield") and (rng.random() < p_deg)

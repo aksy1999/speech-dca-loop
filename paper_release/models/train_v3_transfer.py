@@ -36,8 +36,8 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 _LRK = os.environ.get("LOCAL_RANK", "0")
-os.environ["TORCHINDUCTOR_CACHE_DIR"] = f"/dev/shm/cursor_inductor_r{_LRK}"
-os.environ["TRITON_CACHE_DIR"] = f"/dev/shm/cursor_triton_r{_LRK}"
+os.environ.setdefault("TORCHINDUCTOR_CACHE_DIR", f"/dev/shm/cursor_inductor_r{_LRK}")
+os.environ.setdefault("TRITON_CACHE_DIR", f"/dev/shm/cursor_triton_r{_LRK}")
 os.environ["TORCHINDUCTOR_COMPILE_THREADS"] = "1"
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
@@ -63,14 +63,14 @@ for p in (OASR_SRC, PYDEPS, ROOT):
     if p.exists() and str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from normalizer.eval_utils import score_manifest
+from normalizer.eval_utils import align_manifests
 from paper_release.utils.hub_datasets import ALL_10_TEST_SPECS, load_full_test_split
 from paper_release.utils.hub_datasets import apply_whisper_specaugment_clean_only
 from paper_release.data.multicond_dataset import ROVERMultiConditionDataset, collate_rover_multicond
 from paper_release.utils.text_manifold import DEV_PUBLIC_7_KEYS, DEV_PUBLIC_10_KEYS
 from paper_release.eval.evaluate_openasr_pdf_table import evaluate_full_openasr_v2
 from paper_release.models.parakeet_tdt_v3 import ParakeetCorticalV3, ParakeetTDTV3Config
-from paper_release.models.primitives_v3 import L2SPFP32MasterAdamW, encode_texts_to_ctc_targets
+from paper_release.models.primitives_v3 import L2SPFP32MasterAdamW, auxiliary_ctc_loss, configure_acoustic_routes
 from paper_release.models.qwen_asr_v3 import QwenASRCorticalV3, QwenASRV3Config
 from paper_release.models.v4_pareto_primitives import DifferentiableLogMelWPEEnhancer, clean_teacher_topk_kl_loss
 from paper_release.models.whisper_v3 import WhisperCorticalV3, WhisperV3Config
@@ -124,6 +124,8 @@ def prepare_or_load_v3_rank_shard(
                         }
                     )
         rng_80 = random.Random(20261207)
+        if len(recs_80k) < world_size:
+            raise ValueError("No complete training shards available; check input corpus paths")
         rng_80.shuffle(recs_80k)
         my_slice = recs_80k[rank::world_size]
         if rank == 0:
@@ -206,6 +208,8 @@ def prepare_or_load_v3_rank_shard(
                                 "fluid_wer": 0.0,
                             }
                         )
+            if len(recs) < world_size:
+                raise ValueError("No complete training shards available; check input corpus paths")
             rng = random.Random(seed)
             rng.shuffle(recs)
             for rk_i in range(world_size):
@@ -294,27 +298,26 @@ def evaluate_faithful_dev10(
             torch.cuda.synchronize(device)
             dt = time.perf_counter() - t0
             per_u_dt = dt / max(1, len(ch))
-            for (orig_i, it_d), pr in zip(ch, preds):
+            for (orig_i, it_d), pr in zip(ch, preds, strict=True):
                 loc_res.append((orig_i, pr, len(it_d["wav"]) / 16000.0, per_u_dt))
 
-        part_p = Path(f"/dev/shm/fdev_eval_{k}_r{rank}.pt")
-        torch.save(loc_res, part_p)
+        parts = [None] * world_size
         if world_size > 1:
-            dist.barrier(device_ids=[device.index])
+            dist.all_gather_object(parts, loc_res)
+        else:
+            parts[0] = loc_res
 
         if rank == 0:
-            merged = []
-            for rk_i in range(world_size):
-                prk = Path(f"/dev/shm/fdev_eval_{k}_r{rk_i}.pt")
-                merged.extend(torch.load(prk, map_location="cpu", weights_only=False))
-                prk.unlink(missing_ok=True)
+            merged = [r for part in parts for r in part]
             merged.sort(key=lambda x: x[0])
+            if not items or [r[0] for r in merged] != list(range(len(items))):
+                raise ValueError(f"Incomplete or duplicated development split: {k}")
             manifest = [
                 {"text": items[oi]["text"], "pred_text": hyp, "time": dt_u, "duration": dur_u}
                 for oi, hyp, dur_u, dt_u in merged
             ]
-            sc = score_manifest(manifest, num_workers=1)
-            per_ds_wer[k] = round(float(sc["wer"]), 2)
+            sc = align_manifests([manifest], num_workers=1)[0]
+            per_ds_wer[k] = 100 * sc["err_rate"]
             if k in DEV_PUBLIC_7_KEYS:
                 tot_aud_s += sum(x[2] for x in merged)
                 tot_wall_s += sum(x[3] for x in merged)
@@ -325,21 +328,18 @@ def evaluate_faithful_dev10(
         d10 = float(np.mean([per_ds_wer[k] for k in DEV_PUBLIC_10_KEYS]))
         rtfx = tot_aud_s / max(1e-6, tot_wall_s)
         out_summary = {
-            "dev_public_7_avg": round(d7, 3),
-            "dev_public_10_avg": round(d10, 3),
+            "dev_public_7_avg": d7,
+            "dev_public_10_avg": d10,
             "rtfx_1xh100": round(rtfx, 1),
             "per_dataset": per_ds_wer,
         }
 
-    shm_sum = Path("/dev/shm/fdev_eval_summary.pt")
-    if rank == 0:
-        torch.save(out_summary, shm_sum)
+    summaries = [out_summary]
     if world_size > 1:
-        dist.barrier(device_ids=[device.index])
-    res = torch.load(shm_sum, map_location="cpu", weights_only=False)
+        dist.broadcast_object_list(summaries, src=0)
     if was_train:
         model.train()
-    return res
+    return summaries[0]
 
 
 def build_whisper_targets_v3(model: WhisperCorticalV3, texts: List[str], device: torch.device):
@@ -434,7 +434,7 @@ def build_v3_optimizer(
     l2sp_wd: float = 0.10,
     ema_decay: float = 0.996,
 ) -> Tuple[L2SPFP32MasterAdamW, List[float]]:
-    dca_gate_p, cayley_p, lora_loop_p, tdt_head_p, bb_p = [], [], [], [], []
+    dca_gate_p, cayley_p, lora_loop_p, tdt_head_p, bb_p, llm_p = [], [], [], [], [], []
     seen = set()
     for name, p in model.named_parameters():
         if not p.requires_grad or p.data_ptr() in seen:
@@ -446,7 +446,7 @@ def build_v3_optimizer(
             dca_gate_p.append(p)
         elif any(k in name for k in ("base_llm_lora.", "llm_loop_lora.")):
             # Gentle 0.30x LR on Early-Fusion Audio-LLM text LoRA prevents text-only n-gram shortcutting
-            tdt_head_p.append(p)
+            llm_p.append(p)
         elif any(
             k in name
             for k in (
@@ -472,6 +472,8 @@ def build_v3_optimizer(
         groups.append({"params": cayley_p, "lr": dca_lr * 0.5, "weight_decay": 0.005, "l2sp": True, "group_name": "dca_loop"})
     if lora_loop_p and lora_lr > 0:
         groups.append({"params": lora_loop_p, "lr": lora_lr, "weight_decay": 0.005, "l2sp": True, "group_name": "dca_loop"})
+    if llm_p and lora_lr > 0:
+        groups.append({"params": llm_p, "lr": 0.30 * lora_lr, "weight_decay": 0.005, "l2sp": True, "group_name": "dca_loop"})
     if tdt_head_p:
         if backbone_lr > 0:
             # Give compact 13M TDT predictor+joint a gentle 5x L2-SP trust-region LR so SPGI/URGENT orthography adapts cleanly
@@ -563,9 +565,7 @@ def instantiate_v3_model(
             cache_dir=CACHE_DIR,
             hf_token=hf_token,
         )
-        if all_layer_dca:
-            cfg.base_enc_lora_layers = cfg.n_enc_layers
-        elif base_enc_lora_layers > 0:
+        if base_enc_lora_layers > 0:
             cfg.base_enc_lora_layers = min(cfg.n_enc_layers, base_enc_lora_layers)
         m_w = WhisperCorticalV3(cfg, cache_dir=CACHE_DIR, hf_token=hf_token, freeze_backbone=freeze_backbone).to(device)
         if protect_decoder_lm:
@@ -573,10 +573,10 @@ def instantiate_v3_model(
                 for sub_name in ("sq", "sk", "sv", "sout", "fc1", "fc2"):
                     for p in getattr(pack, sub_name).parameters():
                         p.requires_grad_(False)
-            if m_w.enc_k_ln is not None:
+            if getattr(m_w, "enc_k_ln", None) is not None:
                 for p in m_w.enc_k_ln.parameters():
                     p.requires_grad_(False)
-            if m_w.enc_v_ln is not None:
+            if getattr(m_w, "enc_v_ln", None) is not None:
                 for p in m_w.enc_v_ln.parameters():
                     p.requires_grad_(False)
         return m_w
@@ -593,18 +593,16 @@ def instantiate_v3_model(
             cache_dir=CACHE_DIR,
             hf_token=hf_token,
         )
-        if all_layer_dca:
-            cfg.base_audio_lora_layers = cfg.n_audio_layers
-        elif base_enc_lora_layers > 0:
+        if base_enc_lora_layers > 0:
             cfg.base_audio_lora_layers = min(cfg.n_audio_layers, base_enc_lora_layers)
         m_q = QwenASRCorticalV3(cfg, cache_dir=CACHE_DIR, hf_token=hf_token, freeze_backbone=freeze_backbone).to(device)
         if protect_decoder_lm:
             for p in m_q.base_llm_lora.parameters():
                 p.requires_grad_(False)
-            if m_q.audio_k_ln is not None:
+            if getattr(m_q, "audio_k_ln", None) is not None:
                 for p in m_q.audio_k_ln.parameters():
                     p.requires_grad_(False)
-            if m_q.audio_v_ln is not None:
+            if getattr(m_q, "audio_v_ln", None) is not None:
                 for p in m_q.audio_v_ln.parameters():
                     p.requires_grad_(False)
         return m_q
@@ -628,6 +626,8 @@ def merge_qwen_stage0_into_v3(model: QwenASRCorticalV3, ckpt_path: str, device: 
     ck = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     sd = ck["state_dict"]
     mcfg = ck.get("model_cfg", {})
+    if mcfg.get("base_model_id") != model.cfg.base_model_id or mcfg.get("enable_stsdca", False):
+        raise ValueError("Expected a matching Qwen data-only checkpoint")
     rk = float(mcfg.get("lora_rank", 48))
     alpha = float(mcfg.get("lora_alpha", rk))
     scale = alpha / max(1.0, rk)
@@ -650,19 +650,36 @@ def merge_qwen_stage0_into_v3(model: QwenASRCorticalV3, ckpt_path: str, device: 
             for p_short, getter in proj_map.items():
                 ka = f"control_llm_lora.{li}.{p_short}.lora_A.weight"
                 kb = f"control_llm_lora.{li}.{p_short}.lora_B.weight"
-                if ka in sd and kb in sd:
+                if (ka in sd) != (kb in sd):
+                    raise ValueError(f"Partial Stage-0 adapter at {ka}")
+                if ka in sd:
                     lin = getter(lm_layers[li])
                     wa = sd[ka].to(device=lin.weight.device, dtype=torch.float32)
                     wb = sd[kb].to(device=lin.weight.device, dtype=torch.float32)
                     lin.weight.copy_((lin.weight.float() + scale * (wb @ wa)).to(lin.weight.dtype))
 
-        if model.audio_k_ln is not None and model.audio_v_ln is not None:
+        if getattr(model, "audio_k_ln", None) is not None and getattr(model, "audio_v_ln", None) is not None:
             for li, blk in enumerate(model.qwen_asr.model.audio_tower.layers):
                 model.audio_k_ln[li].load_state_dict(blk.self_attn_layer_norm.state_dict())
                 model.audio_v_ln[li].load_state_dict(blk.self_attn_layer_norm.state_dict())
         model.__dict__.pop("_merged_llm_cache", None)
         model.__dict__.pop("_merged_aud_cache", None)
         model.to(device)
+
+
+def route_microbatches(model, args, step, count):
+    """Use one mask for all the microbatches including checkpoint recomputation."""
+    if not args.acoustic_routes:
+        yield from range(count)
+        return
+    from paper_release.eval.three_model import placement
+
+    schedule = ("full", "late", "middle", "milestones", "early", "readout")
+    route = schedule[(step - 1) % len(schedule)]
+    if args.arch == "whisper" and (step - 1) // len(schedule) % 2:
+        route += ":encoder"
+    with placement(model, route):
+        yield from range(count)
 
 
 def run_ablation_mode(
@@ -709,6 +726,21 @@ def run_ablation_mode(
             if args.init_qwen_stage0_ckpt and args.arch == "qwen_asr":
                 assert isinstance(model, QwenASRCorticalV3)
                 merge_qwen_stage0_into_v3(model, args.init_qwen_stage0_ckpt, device)
+            if args.init_v3:
+                ck = torch.load(args.init_v3, map_location="cpu", weights_only=False, mmap=True)
+                if ck["model_cfg"]["base_model_id"] != args.base_model_id:
+                    raise ValueError("Checkpoint and base model differ")
+                model.load_state_dict(ck["state_dict"], strict=True)
+                del ck
+            if args.acoustic_routes:
+                configure_acoustic_routes(model, True)
+                # Only update cross-layer routing, uncertainty and the pass-specific
+                # refinement adapters. Stage-0 and shared low-rank adapters stay fixed.
+                for name, p in model.named_parameters():
+                    p.requires_grad_(name.startswith((
+                        "enc_dca.", "audio_dca.", "enc_readout_dca.", "audio_readout_dca.",
+                        "cross_kv_dca.", "sensor.", "ppc_head.", "apex_loop_lora.", "apex_audio_lora.",
+                    )))
             if args.clean_teacher_id and args.clean_kd_weight > 0.0:
                 if args.clean_teacher_id == "self" and freeze_bb:
                     if args.arch == "whisper":
@@ -745,17 +777,18 @@ def run_ablation_mode(
         model, dca_lr=args.dca_lr, lora_lr=args.lora_lr, backbone_lr=eff_bb_lr, l2sp_wd=args.l2sp_wd, ema_decay=args.ema_decay
     )
 
+    mild = args.acoustic_routes or args.mild_augmentation
     aug_cfg = {
-        "degrade_prob": 0.55 if args.gt_ce_weight <= 0.05 else (0.36 if args.all_layer_dca else (0.50 if args.protect_decoder_lm else (0.65 if args.v4_pareto else 0.55))),
-        "rir_reverb_prob": 0.55 if args.all_layer_dca else 0.60,
-        "wham_urban_noise_prob": 0.65 if args.all_layer_dca else 0.70,
-        "snr_db_range": [0.0, 18.0] if args.all_layer_dca else ([-6.0, 15.0] if args.v4_pareto else [-5.0, 16.0]),
-        "narrowband_codec_prob": 0.30 if args.all_layer_dca else 0.45,
-        "sr_bottleneck_prob": 0.15 if args.all_layer_dca else (0.30 if args.v4_pareto else 0.0),
-        "cutoff_hz_range": [2800.0, 4400.0] if args.all_layer_dca else [2500.0, 4200.0],
-        "packet_loss_drop_prob": 0.18 if args.all_layer_dca else 0.25,
-        "two_speaker_overlap_prob": 0.15 if args.all_layer_dca else (0.26 if args.v4_pareto else 0.24),
-        "overlap_sir_db_range": [10.0, 19.0] if args.all_layer_dca else [8.5, 18.0],
+        "degrade_prob": 0.36 if mild else (0.50 if args.protect_decoder_lm else (0.65 if args.v4_pareto else 0.55)),
+        "rir_reverb_prob": 0.55 if mild else 0.60,
+        "wham_urban_noise_prob": 0.65 if mild else 0.70,
+        "snr_db_range": [0.0, 18.0] if mild else ([-6.0, 15.0] if args.v4_pareto else [-5.0, 16.0]),
+        "narrowband_codec_prob": 0.30 if mild else 0.45,
+        "sr_bottleneck_prob": 0.15 if mild else (0.30 if args.v4_pareto else 0.0),
+        "cutoff_hz_range": [2800.0, 4400.0] if mild else [2500.0, 4200.0],
+        "packet_loss_drop_prob": 0.18 if mild else 0.25,
+        "two_speaker_overlap_prob": 0.15 if mild else (0.26 if args.v4_pareto else 0.24),
+        "overlap_sir_db_range": [10.0, 19.0] if mild else [8.5, 18.0],
     }
 
     # In V4 Pareto mode, focus 2x sampling weight onto utterances where this backbone family actually erred (`stage_wer > 0` / `oruk_wer > 0`)
@@ -792,8 +825,10 @@ def run_ablation_mode(
     loader = DataLoader(ds, batch_size=args.micro_batch_size, shuffle=True, generator=dl_gen, num_workers=0, collate_fn=collate_rover_multicond, drop_last=True)
     d_iter = iter(loader)
 
-    grad_accum = max(1, args.global_batch_size // (args.micro_batch_size * world_size))
+    grad_accum = args.global_batch_size // (args.micro_batch_size * world_size)
     ckpt_path = str(CKPT_DIR / f"best_v3_{args.model_slug}_{ablation_mode}.pt")
+    if args.acoustic_routes and Path(ckpt_path).exists():
+        raise FileExistsError(ckpt_path)
 
     dev_bs = 24 if args.arch == "qwen_asr" else 32
     torch.cuda.empty_cache()
@@ -803,7 +838,8 @@ def run_ablation_mode(
     best_dev_record = {"step_0": dev0}
 
     if rank == 0:
-        model.save_checkpoint(ckpt_path, extra={"step": 0, "dev": dev0})
+        if not args.acoustic_routes:
+            model.save_checkpoint(ckpt_path, extra={"step": 0, "dev": dev0, "training_args": vars(args)})
         n_tr = sum(p.numel() for g in opt.param_groups for p in g["params"])
         print(
             f"\n================ [V3 {args.model_slug} | MODE: {ablation_mode}] ================\n"
@@ -814,6 +850,8 @@ def run_ablation_mode(
         )
 
     model.train()
+    if clean_teacher is not None:
+        clean_teacher.eval()
     warmup = min(120, max(20, args.steps // 12))
     t0 = time.perf_counter()
 
@@ -831,10 +869,11 @@ def run_ablation_mode(
         eff_denoise_w = 0.0 if (ablation_mode == "data_only" or (eff_bb_lr > 0.0 and clean_teacher is None)) else args.denoise_weight
         ctc_w_eff = (args.ctc_weight if ablation_mode == "full_cdr_ppc" else 0.0) * (0.12 + 0.88 * (1.0 - step / float(max(1, args.steps))))
 
-        for _ in range(grad_accum):
+        for _ in route_microbatches(model, args, step, grad_accum):
             try:
                 rb = next(d_iter)
             except StopIteration:
+                ds.epoch += 1
                 d_iter = iter(loader)
                 rb = next(d_iter)
 
@@ -847,7 +886,7 @@ def run_ablation_mode(
             )
             uw_raw = [
                 (0.65 if dom == "ami_sdm_farfield" else 1.0)
-                if args.all_layer_dca
+                if mild
                 else (1.45 if tg == "hard_mined_disagreement" else 1.0)
                 for tg, dom in zip(tags, rb["domains"])
             ]
@@ -872,7 +911,7 @@ def run_ablation_mode(
                             c_ref = model.whisper.model.encoder(cmel.to(torch.bfloat16)).last_hidden_state.detach()
                         if clean_teacher is not None and args.clean_kd_weight > 0.0:
                             from transformers.modeling_outputs import BaseModelOutput
-                            enc_clean = c_ref if c_ref is not None else clean_teacher.model.encoder(cmel.to(torch.bfloat16)).last_hidden_state.detach()
+                            enc_clean = c_ref if c_ref is not None and clean_teacher is model.whisper else clean_teacher.model.encoder(cmel.to(torch.bfloat16)).last_hidden_state.detach()
                             t_logits = clean_teacher(
                                 encoder_outputs=BaseModelOutput(last_hidden_state=enc_clean),
                                 decoder_input_ids=dec_in,
@@ -908,14 +947,7 @@ def run_ablation_mode(
 
                 ctc_lps: List[torch.Tensor] = out_w["ctc_log_probs"]  # type: ignore[assignment]
                 if ctc_lps and ctc_w_eff > 0.0:
-                    in_lens = smask.sum(-1).to(torch.long).clamp_min(4)
-                    ctc_t, t_lens = encode_texts_to_ctc_targets(model.tokenizer, texts, model.orig_to_ctc, in_lens.tolist())
-                    ctc_t, t_lens = ctc_t.to(device), t_lens.to(device)
-                    blank_id = model.cfg.ctc_lex_vocab
-                    l_ctc = sum(
-                        F.ctc_loss(lp.transpose(0, 1), ctc_t, in_lens, t_lens, blank=blank_id, zero_infinity=True)
-                        for lp in ctc_lps
-                    ) / float(len(ctc_lps))
+                    l_ctc = auxiliary_ctc_loss(model, texts, ctc_lps, smask.sum(-1).tolist())
                     l_tot = l_tot + ctc_w_eff * l_ctc
 
                 if c_ref is not None:
@@ -1003,14 +1035,7 @@ def run_ablation_mode(
 
                 ctc_q: List[torch.Tensor] = ed_q["ctc_log_probs"]  # type: ignore[assignment]
                 if ctc_q and ctc_w_eff > 0.0:
-                    in_l_q = torch.tensor(a_lens, device=device, dtype=torch.long).clamp_min(4)
-                    ctc_t, t_lens = encode_texts_to_ctc_targets(model.tokenizer, texts, model.orig_to_ctc, a_lens)
-                    ctc_t, t_lens = ctc_t.to(device), t_lens.to(device)
-                    blank_id = model.cfg.ctc_lex_vocab
-                    l_ctc_q = sum(
-                        F.ctc_loss(lp.transpose(0, 1), ctc_t, in_l_q, t_lens, blank=blank_id, zero_infinity=True)
-                        for lp in ctc_q
-                    ) / float(len(ctc_q))
+                    l_ctc_q = auxiliary_ctc_loss(model, texts, ctc_q, a_lens)
                     l_tot = l_tot + ctc_w_eff * l_ctc_q
 
                 if c_ref_q is not None and c_ref_q.size(0) == a_passes_q[-1].size(0):
@@ -1090,13 +1115,14 @@ def run_ablation_mode(
         if world_size > 1:
             for g in opt.param_groups:
                 for p in g["params"]:
-                    if p.grad is not None:
-                        dist.all_reduce(p.grad, op=dist.ReduceOp.AVG)
+                    if p.grad is None:
+                        p.grad = torch.zeros_like(p)
+                    dist.all_reduce(p.grad, op=dist.ReduceOp.AVG)
 
-        torch.nn.utils.clip_grad_norm_([p for g in opt.param_groups for p in g["params"] if p.grad is not None], 1.0)
+        torch.nn.utils.clip_grad_norm_([p for g in opt.param_groups for p in g["params"] if p.grad is not None], 1.0, error_if_nonfinite=True)
         opt.step()
 
-        if rank == 0 and (step == 1 or step % 50 == 0):
+        if rank == 0 and (step == 1 or step % 10 == 0):
             mv = opt.compute_fp32_movement_stats()
             print(
                 f"  [{ablation_mode} Step {step:04d}/{args.steps}] loss={step_loss:.4f} | "
@@ -1113,16 +1139,25 @@ def run_ablation_mode(
             for lp in eval_lps:
                 step_ev[f"loop_{lp}"] = evaluate_faithful_dev10(model, dev_splits, device, rank, world_size, num_loops=lp, batch_size=dev_bs)
 
-            cur_d7 = min(float(step_ev[f"loop_{lp}"]["dev_public_7_avg"]) for lp in eval_lps)
-            cur_d10 = min(float(step_ev[f"loop_{lp}"]["dev_public_10_avg"]) for lp in eval_lps)
+            if clean_teacher is not None:
+                clean_teacher.eval()
+            cur_d7, cur_d10, best_loop = min(
+                (ev["dev_public_7_avg"], ev["dev_public_10_avg"], key) for key, ev in step_ev.items()
+            )
+            best_dev_record[f"step_{step}"] = step_ev
             is_best = (cur_d7, cur_d10) < (best_dev7, best_dev10)
+            if args.acoustic_routes and "best_step" not in best_dev_record:
+                # Keep a trained candidate even if the untouched control wins.
+                is_best = True
             if is_best:
                 best_dev7 = cur_d7
                 best_dev10 = cur_d10
                 best_dev_record["best_step"] = step
+                best_dev_record["best_loop"] = best_loop
                 best_dev_record["best_dev"] = step_ev
                 if rank == 0:
-                    model.save_checkpoint(ckpt_path, extra={"step": step, "dev": step_ev})
+                    model.save_checkpoint(ckpt_path + ".tmp", extra={"step": step, "dev": step_ev, "training_args": vars(args)})
+                    os.replace(ckpt_path + ".tmp", ckpt_path)
 
             if rank == 0:
                 msg = " | ".join(
@@ -1191,8 +1226,13 @@ def main() -> None:
     ap.add_argument("--max_enc_loops", type=int, default=2)
     ap.add_argument("--max_dec_loops", type=int, default=1)
     ap.add_argument("--protect_decoder_lm", action="store_true", help="Freeze causal decoder/LLM self-attn+MLP LoRA and backbone to preserve calibrated language priors")
-    ap.add_argument("--all_layer_dca", action="store_true", help="Place DCA and mergeable LoRA in all encoder/audio-tower blocks (1..L-1 DCA, 0..L-1 LoRA)")
+    ap.add_argument("--all_layer_dca", action="store_true", help="Place DCA in all encoder blocks after the first. LoRA coverage is configured separately.")
     ap.add_argument("--init_qwen_stage0_ckpt", type=str, default="", help="Optional Stage-0 Qwen-ASR checkpoint to fold into frozen base weights before All-Layer Audio DCA training")
+    ap.add_argument("--init_v3", default="", help="Strictly load a matching V3 checkpoint before training")
+    ap.add_argument("--acoustic_routes", action="store_true", help="Train only DCA and uncertainty-localized looping")
+    ap.add_argument("--mild_augmentation", action="store_true")
+    ap.add_argument("--train_index", default="", help="Overlap-filtered single-device training index")
+    ap.add_argument("--dev_limit", type=int, default=0, help="Deterministic per-split sample for intermediate checks")
     ap.add_argument("--seed", type=int, default=20261207, help="Random seed for adapter init, shuffling, and RIR/noise augmentation")
     ap.add_argument("--eval_batch_size", type=int, default=0, help="Matched evaluation batch size (0 = auto-matched to Base)")
     ap.add_argument("--eval_loops", type=str, default="1,2", help="Comma-separated encoder loops to evaluate on OpenASR-76443")
@@ -1215,6 +1255,24 @@ def main() -> None:
     world_size = int(os.environ.get("WORLD_SIZE", "1"))
     rank = int(os.environ.get("RANK", "0"))
     local_rank = int(os.environ.get("LOCAL_RANK", "0"))
+    if min(args.micro_batch_size, args.global_batch_size, args.steps, args.eval_every) <= 0:
+        ap.error("Batch sizes, steps and evaluation period must be positive")
+    if args.global_batch_size % (args.micro_batch_size * world_size):
+        ap.error("Global batch must be divisible by micro batch times world size")
+    if args.init_v3 and args.init_qwen_stage0_ckpt:
+        ap.error("Select only one initialization checkpoint")
+    if args.acoustic_routes and (
+        args.base_model_id not in {"TheStageAI/thewhisper-large-v3-turbo", "Musci-research/Musci-ASR-qwen-1019-hf", "oruk/oruk-fourier-2b"}
+        or not args.protect_decoder_lm or args.ablation_modes != "full_cdr_ppc" or not args.train_index
+        or args.v4_pareto or args.max_dec_loops != 1 or args.max_enc_loops != 2
+    ):
+        ap.error("Acoustic routes require an audited community model, protected decoder and two encoder passes")
+    if args.train_index and (world_size != 1 or args.corpus_mode != "v2_clean_80k"):
+        ap.error("The audited index is for the single-device 80k shard")
+    torch.cuda.set_device(local_rank)
+    device = torch.device(f"cuda:{local_rank}")
+    if world_size > 1:
+        dist.init_process_group(backend="nccl", timeout=timedelta(minutes=90))
 
     tok_path = Path.home() / ".cache" / "huggingface" / "token"
     hf_token = tok_path.read_text().strip() if tok_path.exists() else None
@@ -1225,18 +1283,25 @@ def main() -> None:
     dev_pt = dev_clean_pt if dev_clean_pt.exists() else (CKPT_DIR / "openasr_faithful_dev10_v3.pt")
     assert dev_pt.exists(), f"Missing {dev_pt}! Run verify_zero_leakage.py first."
 
-    my_recs = prepare_or_load_v3_rank_shard(rank, world_size, None, corpus_mode=args.corpus_mode, seed=args.seed)
+    my_recs = prepare_or_load_v3_rank_shard(rank, world_size, device, corpus_mode=args.corpus_mode, seed=args.seed)
+    if args.train_index:
+        from paper_release.data.prepare_three_model import checked_records
+
+        index = json.loads(Path(args.train_index).read_text())
+        my_recs = checked_records(my_recs, index)
+        args.training_sha256 = index["training_sha256"]
+    if len(my_recs) < args.micro_batch_size:
+        raise ValueError("Training shard smaller than one microbatch")
     musan_cache = CKPT_DIR / "musan_1000_cache.pt"
     if not musan_cache.exists() and rank == 0:
         torch.save(load_musan_noise_clips(max_clips=1000), musan_cache)
+    if world_size > 1:
+        dist.barrier(device_ids=[device.index])
     musan_clips = torch.load(musan_cache, map_location="cpu", weights_only=False) if musan_cache.exists() else []
     dev_splits = load_openasr_faithful_dev10(dev_pt)
+    if args.dev_limit:
+        dev_splits = {k: random.Random(3830).sample(v, min(len(v), args.dev_limit)) for k, v in dev_splits.items()}
     preloaded_test: dict = {}
-
-    if world_size > 1:
-        dist.init_process_group(backend="nccl", timeout=timedelta(minutes=90))
-    torch.cuda.set_device(local_rank)
-    device = torch.device(f"cuda:{local_rank}")
 
     if rank == 0:
         print(
