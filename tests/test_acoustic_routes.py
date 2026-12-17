@@ -130,16 +130,18 @@ class RouteTests(unittest.TestCase):
         self.assertIs(three_model.pick(runs, 0), runs[0])
 
     def test_lock_survives_resume_and_rejects_different_inputs(self):
-        model = nn.Module()
+        model = nn.Module().eval()
         model.acoustic_routes = True
         model.cfg = SimpleNamespace(base_model_id="oruk/oruk-fourier-2b", n_audio_layers=24)
         model.audio_dca = nn.ModuleDict({"1": nn.Identity(), "22": nn.Identity()})
+        model.apex_audio_lora = nn.Identity()
         reference = nn.Module()
         reference.cfg = SimpleNamespace(conf_gate_pass2=0.1)
 
-        def fake_trial(model, dev, device, batch, layout, loops, tau, loop_mix=None):
-            return dict(placement=layout, loops=loops, tau=tau, loop_mix=loop_mix, refined=5, thresholds=[0.4, 0.8],
-                        dev7=4.0 if layout == "late" else 5.0, rtfx=70 if tau < 0.4 else 100)
+        def fake_trial(model, dev, device, batch, layout, loops, tau, loop_mix=None, *, tied=False):
+            wer = 4.0 if layout == "late" else 5.0
+            return dict(placement=layout, loops=loops, tau=tau, loop_mix=loop_mix, tied=tied,
+                        refined=5, thresholds=[0.4, 0.8], dev7=wer - 0.1 * tied, rtfx=70 if tau < 0.4 else 100)
 
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -148,7 +150,7 @@ class RouteTests(unittest.TestCase):
             patch.object(three_model, "development", return_value={}),
             patch.object(three_model, "measure", return_value=dict(rtfx=100)),
             patch.object(three_model, "trial", side_effect=fake_trial),
-            patch.object(three_model, "public_scores", return_value={}) as public,
+            patch.object(three_model, "public_scores", side_effect=lambda m, *_: {"tied": getattr(m, "apex_audio_lora", True) is None}) as public,
         ):
             root = Path(tmp)
             args = SimpleNamespace(checkpoint=root / "candidate", dev=root / "dev", out=root / "lock.json",
@@ -159,11 +161,14 @@ class RouteTests(unittest.TestCase):
             public.assert_not_called()
             locked = json.loads(args.out.read_text())["locked"]
             self.assertEqual((locked["placement"], locked["loops"], locked["tau"]), ("late", 2, 0.4))
+            self.assertTrue(locked["tied"])
             args.public7 = True
             with patch.object(three_model, "select", side_effect=AssertionError):
                 three_model.experiment(args, "cpu")
                 three_model.experiment(args, "cpu")
                 self.assertEqual(public.call_count, 2)
+                self.assertTrue(json.loads((root / "lock_public7.json").read_text())["candidate"]["tied"])
+                self.assertIsNotNone(model.apex_audio_lora)
                 args.checkpoint.write_text("changed")
                 with self.assertRaises(ValueError):
                     three_model.experiment(args, "cpu")

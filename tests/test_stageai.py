@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from transformers import WhisperConfig, WhisperForConditionalGeneration, WhisperProcessor
 
+from paper_release.eval.three_model import placement
 from paper_release.models.primitives_v3 import CayleyWienerDeRevDCA, configure_acoustic_routes
 from paper_release.models.whisper_v3 import (
     WhisperCorticalV3,
@@ -92,6 +93,24 @@ class StageAITest(unittest.TestCase):
                 self.assertIsNone(model.base_dec_lora["0"].sq.lora_B.weight.grad)
                 self.assertIsNotNone(model.base_dec_lora["0"].cq.lora_B.weight.grad)
                 self.assertIsNotNone(model.ppc_head.ctc_head.weight.grad)
+
+    @torch.no_grad()
+    def test_tied_loop_reuses_shared_adapters_and_restores_second_pass(self):
+        model = tiny_model().eval()
+        model.apex_loop_lora["p1_l3"].fc2.lora_B.weight.normal_(std=0.5)
+
+        def passes():
+            return model.encode_cortical(self.mel, self.mask, force_all_loops=True)["e_passes"]
+
+        first, untied = passes()
+        self.assertFalse(torch.allclose(first, untied))
+        with placement(model, "full", tied=True):
+            # Zero feedback must reproduce the same state with tied weights.
+            torch.testing.assert_close(passes()[1], first)
+            model.ppc_head.reentry_alpha.fill_(0.8)
+            self.assertFalse(torch.allclose(passes()[1], first))
+            model.ppc_head.reentry_alpha.zero_()
+        torch.testing.assert_close(passes()[1], untied)
 
     def test_each_supervised_encoder_state_uses_its_own_bands(self):
         model = tiny_model(enc_loops=3).train()

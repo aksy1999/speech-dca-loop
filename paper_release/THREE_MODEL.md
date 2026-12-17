@@ -77,10 +77,15 @@ within two frames on either side. Padded frames do not receive feedback.
    coincide, include a second layout from the fastest group.
 3. On full Dev-7, compare both layouts at one pass, always looping, and with
    thresholds set to the sample median and 85th percentile. For each layout
-   also try 20% and 85% second-pass mixing at its best gate. Select the lowest
+   also try 20% and 85% second-pass mixing at its best gate. Compare tied
+   refinement at the learned mixing weight with always-on, best and 85th
+   percentile gates. Tied refinement removes only the extra second-pass
+   adapters, so the second pass reuses the same projections and still receives
+   acoustic feedback. This comparison was added after step 120 showed
+   higher two-pass WER on sampled Dev-7, before Public-7 decoding. Select the lowest
    two-pass WER with at least 90% of the measured reference speed; if none
    qualify, mark the miss and use the fastest. A one-pass win remains visible.
-4. Save the checkpoint hashes, placements, gate, loop mix, counts and timing to
+4. Save the checkpoint hashes, placements, gate, loop mix, tying, counts and timing to
    `results/routes_<model>_s3830_dev.json` **before** decoding Public-7.
    `evaluate` reuses the lock. Score the prior checkpoint and the locked
    candidate with the same corrected decoder, data, batch size and machine.

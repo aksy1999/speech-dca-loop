@@ -27,8 +27,8 @@ REFERENCES = {
 
 
 @contextmanager
-def placement(model, variant, *, loop_mix=None):
-    """Mask trained routes without changing the learned low-rank adapters."""
+def placement(model, variant, *, loop_mix=None, tied=False):
+    """Mask trained routes temporarily. Tied refinement reuses first-pass projections."""
     whisper = hasattr(model, "enc_dca")
     prefix = "enc" if whisper else "audio"
     blocks = getattr(model, prefix + "_dca")
@@ -54,6 +54,11 @@ def placement(model, variant, *, loop_mix=None):
         if whisper:
             attrs["cross_kv_dca"] = None
         attrs[prefix + "_readout_dca"] = None
+    if tied:
+        if model.training:
+            raise ValueError("Tied refinement is an inference-only ablation")
+        # Keep feedback, the common adapters, DCA and exit blend unchanged.
+        attrs["apex_loop_lora" if whisper else "apex_audio_lora"] = None
     original = {k: getattr(model, k) for k in attrs}
     if loop_mix is not None:
         if not 0 < loop_mix < 1:
@@ -157,14 +162,14 @@ def pick(runs, speed_floor):
     return min(qualifying, key=lambda r: (r["dev7"], -r["rtfx"]))
 
 
-def trial(model, dev, device, batch, layout, loops, tau, loop_mix=None):
+def trial(model, dev, device, batch, layout, loops, tau, loop_mix=None, *, tied=False):
     old_tau = model.cfg.clarity_gate_tau
     observed = []
     try:
         model.cfg.clarity_gate_tau = tau
         if loops == 2:
             model.ppc_head.uncertainty_observer = observed.append
-        with placement(model, layout, loop_mix=loop_mix):
+        with placement(model, layout, loop_mix=loop_mix, tied=tied):
             result = measure(model, dev, device, batch, loops, observed)
     finally:
         model.cfg.clarity_gate_tau = old_tau
@@ -175,8 +180,9 @@ def trial(model, dev, device, batch, layout, loops, tau, loop_mix=None):
         u = torch.cat(observed).float().cpu()
         result.update(decisions=len(u), refined=int((u >= tau).sum()),
                       thresholds=torch.quantile(u, torch.tensor([0.5, 0.85])).tolist())
-    print(f"{layout} x{loops}, tau={tau:.5f}, mix={loop_mix}: Dev-7 {result['dev7']:.4f}, RTFx {result['rtfx']:.1f}", flush=True)
-    return dict(placement=layout, loops=loops, tau=tau, loop_mix=loop_mix, **result)
+    print(f"{layout} x{loops}, tau={tau:.5f}, mix={loop_mix}, tied={tied}: "
+          f"Dev-7 {result['dev7']:.4f}, RTFx {result['rtfx']:.1f}", flush=True)
+    return dict(placement=layout, loops=loops, tau=tau, loop_mix=loop_mix, tied=tied, **result)
 
 
 def save(path, report):
@@ -223,9 +229,14 @@ def select(model, reference, report, args, device):
         for mix in (0.2, 0.85):
             report["finalists"].append(trial(model, dev, device, batch, layout, 2, best_tau, mix))
             save(args.out, report)
+        # Isolate the extra pass-specific projections for the same audio.
+        # Compare both always-on and gated refinement even if their WERs worsen.
+        for tau in sorted({0.0, best_tau, max(gates)}):
+            report["finalists"].append(trial(model, dev, device, batch, layout, 2, tau, tied=True))
+            save(args.out, report)
     # Keep the two-pass experiment primary even if one pass or the reference wins.
     winner = pick([r for r in report["finalists"] if r["loops"] == 2 and r["refined"]], floor)
-    report["locked"] = {k: winner[k] for k in ("placement", "tau", "loops", "loop_mix", "dev7", "rtfx")}
+    report["locked"] = {k: winner[k] for k in ("placement", "tau", "loops", "loop_mix", "tied", "dev7", "rtfx")}
     report["locked"]["meets_speed_floor"] = winner["rtfx"] >= floor
     save(args.out, report)
     print("Locked on development data:", report["locked"], flush=True)
@@ -283,7 +294,7 @@ def experiment(args, device):
     torch.cuda.empty_cache()
     model.cfg.clarity_gate_tau = lock["tau"]
     if "candidate" not in scores:
-        with placement(model, lock["placement"], loop_mix=lock["loop_mix"]):
+        with placement(model, lock["placement"], loop_mix=lock["loop_mix"], tied=lock["tied"]):
             scores["candidate"] = public_scores(model, device, batch, [1, 2])
         save(output, scores)
 

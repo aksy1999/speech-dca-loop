@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from transformers import Qwen3ASRConfig, Qwen3ASRForConditionalGeneration
 
+from paper_release.eval.three_model import placement
 from paper_release.models import qwen_asr_v3 as q
 from paper_release.models.primitives_v3 import configure_acoustic_routes
 
@@ -120,6 +121,25 @@ class QwenBatchTests(unittest.TestCase):
             forced = encode(wavs[1:3], force_all_loops=True)
             self.assertEqual(len(forced["a_passes"]), 3)
         self.assertIsNone(model._select_audio_rows([3, 4], [5, 2], [False, True], CPU))
+
+    @torch.no_grad()
+    def test_tied_apex_reuses_first_pass_projections_but_keeps_feedback(self):
+        model = self.model
+        x = torch.randn(2, 128, 100)
+        mask = torch.ones(2, 100, dtype=torch.bool)
+
+        def passes():
+            return model.encode_audio_cortical(x, mask, enc_loops=2, force_all_loops=True)["a_passes"]
+
+        first, untied = passes()
+        with placement(model, "full", tied=True):
+            anchor, refined = passes()
+            torch.testing.assert_close(anchor, first)
+            self.assertFalse(torch.allclose(refined, untied))
+            self.assertFalse(torch.allclose(refined, anchor))
+            model.ppc_head.reentry_alpha.zero_()
+            torch.testing.assert_close(passes()[1], anchor)
+        self.assertIsNotNone(model.apex_audio_lora)
 
     def test_training_keeps_all_rows_and_respects_protected_decoder(self):
         model = self.model.train()
