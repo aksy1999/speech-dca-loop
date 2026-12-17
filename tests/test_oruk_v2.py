@@ -10,7 +10,6 @@ from transformers import Qwen3ASRConfig
 
 from paper_release.models import qwen_asr_v2 as v2
 
-
 CPU = torch.device("cpu")
 
 
@@ -29,17 +28,18 @@ class Tokenizer:
         return [" ".join(str(t) for t in row if 1 < t < 29) for row in rows]
 
 
-def tiny_model():
+def tiny_model(enable_stsdca=True):
     """Real, randomly initialized Qwen layers; only the HF loading calls are mocked."""
     config = Qwen3ASRConfig(
         audio_token_id=30, eos_token_id=0, pad_token_id=0,
-        audio_config=dict(d_model=16, encoder_layers=2, encoder_attention_heads=2,
-                          encoder_ffn_dim=32, output_dim=16, downsample_hidden_size=4),
-        text_config=dict(hidden_size=16, num_hidden_layers=4, num_attention_heads=2,
-                         num_key_value_heads=1, head_dim=8, vocab_size=32, intermediate_size=32),
+        audio_config={"d_model": 16, "encoder_layers": 2, "encoder_attention_heads": 2,
+                      "encoder_ffn_dim": 32, "output_dim": 16, "downsample_hidden_size": 4},
+        text_config={"hidden_size": 16, "num_hidden_layers": 4, "num_attention_heads": 2,
+                     "num_key_value_heads": 1, "head_dim": 8, "vocab_size": 32, "intermediate_size": 32},
     )
     qwen = v2.Qwen3ASRForConditionalGeneration(config)
     cfg = v2.QwenASRV2Config(
+        enable_stsdca=enable_stsdca,
         d_audio=16, n_audio_heads=2, n_audio_layers=2, audio_milestones=(1,),
         d_llm=16, n_llm_subheads=2, n_llm_layers=4, n_kv_heads=1, head_dim=8,
         llm_milestones=(), llm_loop_start=1, llm_loop_end=3,
@@ -80,6 +80,27 @@ class OrukV2Tests(unittest.TestCase):
         mixed.masked_fill_(~mask[:, None, :].bool(), torch.nan)
         torch.testing.assert_close(model.cond_extractor(mixed, mask)[:1], legacy)
 
+    @torch.no_grad()
+    def test_active_audio_routes_match_mixed_and_single_windows(self):
+        model = self.model
+        for module in (model.audio_readout_stsdca, model.audio_stsdca["1"]):
+            module.gamma_raw.fill_(0.5)
+            module.cond_mlp[-1].weight.fill_(0.1)
+        rng = np.random.default_rng(6)
+        waves = [rng.normal(size=n) for n in (7, 2700, 17000, 35000)]
+
+        def encode(batch):
+            features, mask, lengths = model.extract_gpu_qwen_mel(batch, CPU)
+            features.masked_fill_(~mask[:, None, :].bool(), torch.nan)
+            out, _, counts, cond = model.encode_audio(features, mask, return_cond=True)
+            self.assertEqual(counts.tolist(), lengths)
+            return out, cond
+
+        batched = encode(waves)
+        singles = [encode([w]) for w in waves]
+        for got, parts in zip(batched, zip(*singles)):
+            torch.testing.assert_close(got, torch.cat(parts), rtol=1e-4, atol=1e-5)
+
     def test_packed_window_derivatives_match_unpadded_edges(self):
         h = torch.tensor([1., 4., 9., 16., 1000., 25., 30., -6., 3., 4.])[:, None].requires_grad_()
         indices = torch.tensor([0, 1, 2, 3, 7, 14, 15, 21, 22, 23])
@@ -90,18 +111,25 @@ class OrukV2Tests(unittest.TestCase):
         self.assertFalse(h.grad[4:].any())
 
     def test_halpern_gradient_and_legacy_reload(self):
-        for damper in (*self.model.llm_halpern_mid, *self.model.llm_halpern_end):
+        model = self.model
+        gates = (*model.llm_ode_mid, *model.llm_ode_end)
+        dampers = (*model.llm_halpern_mid, *model.llm_halpern_end)
+        for gate, damper in zip(gates, dampers):
             x = torch.zeros(1, 2, 16, dtype=torch.bfloat16)
-            y, weight = damper(x, x + 1)
+            u, _ = gate(x, x + 1)
+            y, weight = damper(u, x)
             self.assertTrue(0 < weight < 0.001)
             y.sum().backward()
-            self.assertTrue((damper.logit.grad > 0).all())
+            self.assertTrue((damper.logit.grad.abs() > 0).all())
             damper.load_state_dict({"logit": torch.full_like(damper.logit, -6.5)}, strict=True)
             torch.testing.assert_close(damper(x, x + 1)[0], x, rtol=0, atol=0)
 
     def test_merges_are_lazy_and_invalidated(self):
         model = self.model
-        merge = lambda p: model._get_merged_llm_cache(CPU, torch.float32, p)
+
+        def merge(p):
+            return model._get_merged_llm_cache(CPU, torch.float32, p)
+
         self.assertEqual(merge(0), {})
         cache = merge(1)
         self.assertNotIn("p2_l1", cache)
@@ -119,6 +147,14 @@ class OrukV2Tests(unittest.TestCase):
         merge(1)
         model.train()
         self.assertNotIn("_merged_llm_cache", vars(model))
+
+    def test_control_uses_only_base_adapters(self):
+        control = tiny_model(enable_stsdca=False)
+        with patch.object(control, "_decode_llm_pass_static_kv", wraps=control._decode_llm_pass_static_kv) as decode:
+            control.transcribe([np.zeros(160, dtype=np.float32)], CPU, num_loops=3)
+        decode.assert_called_once()
+        self.assertFalse(decode.call_args.kwargs["return_confidence"])
+        self.assertIn("ctrl_l1", control._merged_llm_cache)
 
     def test_decode_confidence_limits_and_repetition(self):
         model = self.model
@@ -216,3 +252,10 @@ class OrukV2Tests(unittest.TestCase):
             prob = logits[-1][0, 3:5].softmax(-1)
             torch.testing.assert_close(features[0, :2, 0], prob[torch.arange(2), [2, 3]])
             self.assertEqual(mask.tolist(), [[False, False, True], [False, True, True]])
+
+    def test_rerank_covers_long_targets_across_vocab_projection_chunks(self):
+        model = self.model
+        audio = [torch.zeros(1, 16)]
+        with patch.object(model.qwen_asr.lm_head, "forward", wraps=model.qwen_asr.lm_head.forward) as head:
+            model._score_qwen_candidates_calibrated(audio, [1], None, ["2 " * 300], 1, CPU)
+        self.assertEqual([call.args[0].shape[0] for call in head.call_args_list], [256, 45])
