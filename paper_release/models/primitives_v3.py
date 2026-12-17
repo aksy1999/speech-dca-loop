@@ -439,6 +439,7 @@ class ParallelPredictiveCodingHead(nn.Module):
         self.vocab_size_lex = vocab_size_lex  # Last index `vocab_size_lex - 1` is CTC `<blank>`!
         self.local_feedback = False
         self.exit_threshold = None
+        self.uncertainty_observer = None
         self.blank_idx = vocab_size_lex - 1
         self.max_loops = max_loops
         n_ref = max(1, max_loops - 1)
@@ -528,6 +529,8 @@ class ParallelPredictiveCodingHead(nn.Module):
             utt_uncert = s_u[:, :min(4, s_u.shape[1])].sum(1) / vm.sum(1).clamp(1, 4)
         active = None
         if self.exit_threshold is not None and not self.training and pass_idx == 0:
+            if self.uncertainty_observer is not None:
+                self.uncertainty_observer(utt_uncert.detach())
             active = torch.where(utt_uncert >= self.exit_threshold)[0]
             if active.numel() == 0:
                 return dict(ctc_log_probs=log_probs, frame_uncert=u_t, utt_uncert=utt_uncert,

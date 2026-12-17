@@ -1,9 +1,17 @@
-import unittest
+import hashlib
+import json
+from pathlib import Path
+import tempfile
 from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
 
+import numpy as np
 import torch
 from torch import nn
 
+from paper_release.data.prepare_three_model import checked_records, fingerprints
+from paper_release.eval import three_model
 from paper_release.eval.three_model import placement
 from paper_release.models.primitives_v3 import (
     CayleyWienerDeRevDCA,
@@ -90,8 +98,72 @@ class RouteTests(unittest.TestCase):
         model.enc_dca = nn.ModuleDict({str(i): nn.Identity() for i in range(1, 32)})
         model.enc_readout_dca = nn.Identity()
         model.cross_kv_dca = nn.Identity()
-        with placement(model, "milestones:encoder"):
+        model.ppc_head = ParallelPredictiveCodingHead(8, 17)
+        learned = model.ppc_head.halpern_logit.detach().clone()
+        with placement(model, "milestones:encoder", loop_mix=0.85):
             self.assertEqual(len(model.enc_dca), 8)
             self.assertIsNone(model.cross_kv_dca)
+            self.assertAlmostEqual(model.ppc_head.halpern_logit[0].sigmoid().item(), 0.85)
+        torch.testing.assert_close(model.ppc_head.halpern_logit, learned)
         self.assertEqual(len(model.enc_dca), 31)
         self.assertIsNotNone(model.cross_kv_dca)
+
+    def test_index_pins_audio_and_text_in_order(self):
+        rows = [{"pcm16": np.arange(n, dtype=np.int16), "text": str(n)} for n in (12, 43)]
+        digest = hashlib.sha256()
+        for row in rows:
+            digest.update(fingerprints(row["pcm16"])[0])
+            digest.update(hashlib.sha256(row["text"].encode()).digest())
+        index = dict(indices=[0, 1], source_count=2, training_sha256=digest.hexdigest())
+        self.assertEqual(checked_records(rows, index), rows)
+        for change in ({"indices": []}, {"indices": [1, 0]}, {"source_count": 1}):
+            with self.assertRaises(ValueError):
+                checked_records(rows, index | change)
+        rows[0]["text"] = "changed"
+        with self.assertRaises(ValueError):
+            checked_records(rows, index)
+
+    def test_selection_respects_speed_and_handles_infeasible_floor(self):
+        runs = [dict(dev7=5.1, rtfx=140), dict(dev7=5.3, rtfx=310), dict(dev7=5.2, rtfx=290)]
+        self.assertIs(three_model.pick(runs, 275), runs[2])
+        self.assertIs(three_model.pick(runs, 350), runs[1])
+        self.assertIs(three_model.pick(runs, 0), runs[0])
+
+    def test_lock_survives_resume_and_rejects_different_inputs(self):
+        model = nn.Module()
+        model.acoustic_routes = True
+        model.cfg = SimpleNamespace(base_model_id="oruk/oruk-fourier-2b", n_audio_layers=24)
+        model.audio_dca = nn.ModuleDict({"1": nn.Identity(), "22": nn.Identity()})
+        reference = nn.Module()
+        reference.cfg = SimpleNamespace(conf_gate_pass2=0.1)
+
+        def fake_trial(model, dev, device, batch, layout, loops, tau, loop_mix=None):
+            return dict(placement=layout, loops=loops, tau=tau, loop_mix=loop_mix, refined=5, thresholds=[0.4, 0.8],
+                        dev7=4.0 if layout == "late" else 5.0, rtfx=70 if tau < 0.4 else 100)
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(three_model, "load_v3", return_value=model),
+            patch("paper_release.eval.evaluate_openasr_pdf_table.load_evaluation_checkpoint", return_value=reference),
+            patch.object(three_model, "development", return_value={}),
+            patch.object(three_model, "measure", return_value=dict(rtfx=100)),
+            patch.object(three_model, "trial", side_effect=fake_trial),
+            patch.object(three_model, "public_scores", return_value={}) as public,
+        ):
+            root = Path(tmp)
+            args = SimpleNamespace(checkpoint=root / "candidate", dev=root / "dev", out=root / "lock.json",
+                                   select=True, public7=False, batch=16, limit=3)
+            for path in (args.checkpoint, args.dev, root / three_model.REFERENCES[model.cfg.base_model_id][0]):
+                path.touch()
+            three_model.experiment(args, "cpu")
+            public.assert_not_called()
+            locked = json.loads(args.out.read_text())["locked"]
+            self.assertEqual((locked["placement"], locked["loops"], locked["tau"]), ("late", 2, 0.4))
+            args.public7 = True
+            with patch.object(three_model, "select", side_effect=AssertionError):
+                three_model.experiment(args, "cpu")
+                three_model.experiment(args, "cpu")
+                self.assertEqual(public.call_count, 2)
+                args.checkpoint.write_text("changed")
+                with self.assertRaises(ValueError):
+                    three_model.experiment(args, "cpu")
