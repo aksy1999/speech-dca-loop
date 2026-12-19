@@ -1,0 +1,96 @@
+{
+  "original": "distil-whisper/distil-large-v3.5",
+  "revision": "728a7691f3ff1d3d971528d3203a6e9559165d41",
+  "checkpoint": "best_v3_distil_whisper_v3p5_v34_full_cdr_ppc.pt",
+  "checkpoint_sha256": "e7d83e36e0766768fd238604e0e11f9dc133d8d2a7b1b34098d969c0e21660a2",
+  "passes": 2,
+  "threshold": 0.3,
+  "batch": 48,
+  "torch": "2.8.0+cu128",
+  "conditions": {
+    "treble10_snr10db": {
+      "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+      "num_utts": 3085,
+      "words": 58889,
+      "base": {
+        "edits": 6130,
+        "wer": 10.40941432185977,
+        "rtfx": 250.38351406038572
+      },
+      "ours": {
+        "edits": 4733,
+        "wer": 8.037154646878024,
+        "rtfx": 354.18094494254217
+      },
+      "delta_wer": -2.3722596749817466,
+      "bootstrap": {
+        "wer_a": 10.41,
+        "wer_b": 8.04,
+        "delta": -2.371,
+        "ci95": [
+          -2.761,
+          -2.004
+        ],
+        "p_boot": 0.0001,
+        "wins_b": 733,
+        "wins_a": 390
+      }
+    },
+    "treble10_snr5db": {
+      "audio_text_sha256": "cde23440bbec85638596debcf78347aa6f4dc80cf97a86a1ff47635186e64069",
+      "num_utts": 3085,
+      "words": 58889,
+      "base": {
+        "edits": 10777,
+        "wer": 18.300531508431117,
+        "rtfx": 245.6325648378402
+      },
+      "ours": {
+        "edits": 7345,
+        "wer": 12.472617976192497,
+        "rtfx": 355.81069074468934
+      },
+      "delta_wer": -5.82791353223862,
+      "bootstrap": {
+        "wer_a": 18.3,
+        "wer_b": 12.47,
+        "delta": -5.828,
+        "ci95": [
+          -6.575,
+          -5.123
+        ],
+        "p_boot": 0.0001,
+        "wins_b": 971,
+        "wins_a": 443
+      }
+    },
+    "treble10_farfield": {
+      "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+      "num_utts": 3085,
+      "words": 58889,
+      "base": {
+        "edits": 2911,
+        "wer": 4.943198220380716,
+        "rtfx": 235.12288233064228
+      },
+      "ours": {
+        "edits": 2722,
+        "wer": 4.622255429706736,
+        "rtfx": 355.16703877170846
+      },
+      "delta_wer": -0.3209427906739801,
+      "bootstrap": {
+        "wer_a": 4.94,
+        "wer_b": 4.62,
+        "delta": -0.319,
+        "ci95": [
+          -0.48,
+          -0.161
+        ],
+        "p_boot": 0.0001,
+        "wins_b": 403,
+        "wins_a": 320
+      }
+    }
+  }
+}

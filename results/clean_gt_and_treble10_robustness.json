@@ -380,5 +380,41 @@
         "num_utts": 3085
       }
     }
+  },
+  "distil_whisper": {
+    "base": {
+      "treble10_farfield": {
+        "wer": 4.94,
+        "rtfx": 235.1,
+        "num_utts": 3085
+      },
+      "treble10_snr10db": {
+        "wer": 10.41,
+        "rtfx": 250.4,
+        "num_utts": 3085
+      },
+      "treble10_snr5db": {
+        "wer": 18.30,
+        "rtfx": 245.6,
+        "num_utts": 3085
+      }
+    },
+    "ours": {
+      "treble10_farfield": {
+        "wer": 4.62,
+        "rtfx": 355.2,
+        "num_utts": 3085
+      },
+      "treble10_snr10db": {
+        "wer": 8.04,
+        "rtfx": 354.2,
+        "num_utts": 3085
+      },
+      "treble10_snr5db": {
+        "wer": 12.47,
+        "rtfx": 355.8,
+        "num_utts": 3085
+      }
+    }
   }
 }
