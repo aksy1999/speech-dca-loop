@@ -88,6 +88,12 @@ class TrebleTests(unittest.TestCase):
         self.assertGreater(same[noisy]["scores"]["a"]["score"], 99.)
         self.assertLess(same["transfer_" + noisy]["scores"]["a"]["score"], 0.)
         self.assertEqual(same[noisy]["comparisons"]["b_minus_a"]["ci95"], [0., 0.])
+        robust = measure({k: x for k in CONDITIONS}, (y, torch.arange(50), None), split, "cpu", True)
+        paired = compare(dict(a=fit, b=robust), [("a", "b")], "acoustic")
+        for k in (noisy, "transfer_" + noisy):
+            result = paired[k]["comparisons"]["b_minus_a"]
+            self.assertEqual(result["change_from_unmodified"]["ci95"], result["ci95"])
+        self.assertGreater(paired["transfer_" + noisy]["comparisons"]["b_minus_a"]["delta"], 100.)
         y[split[0] == 2] *= -1
         changed = measure(states, (y, torch.arange(50), None), split, "cpu", True)
         for k in fit:

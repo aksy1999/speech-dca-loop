@@ -135,6 +135,7 @@ def interval(samples):
 def compare(fits, pairs, task):
     """Use one shared penalty per task/condition, chosen without any test scores."""
     report = {}
+    reference = {}
     for key in next(iter(fits.values())):
         rows = {k: v[key] for k, v in fits.items()}
         idx = int(sum(v[0] for v in rows.values()).argmax())
@@ -150,6 +151,13 @@ def compare(fits, pairs, task):
             delta = rows[b][1][idx] - rows[a][1][idx]
             diff = rows[b][2][:, idx] - rows[a][2][:, idx]
             comparison = dict(delta=float(delta.mean()), ci95=interval(diff.mean(-1)))
+            # Pair *across* noise conditions as well: did the gap grow under noise?
+            if key == REFERENCE:
+                reference[a, b] = delta.mean(), diff.mean(-1)
+            else:
+                d0, samples0 = reference[a, b]
+                comparison["change_from_unmodified"] = dict(
+                    delta=float(delta.mean() - d0), ci95=interval(diff.mean(-1) - samples0))
             if task == "acoustic":
                 comparison["features"] = {
                     k: dict(delta=d, ci95=ci)
