@@ -6,10 +6,10 @@ speech across six standardized acoustic conditions following Treble Technologies
   1. `ls_other_clean`     : Dry `LibriSpeech test-other` (2,939 utts)
   2. `ls_other_codec_8khz`: Telephone `8 kHz` G.711 mu-law codec (`LibriSpeech test-other`)
   3. `ls_other_codec_5khz`: Severe `5 kHz` narrowband rolloff + mu-law (`LibriSpeech test-other`)
-  4. `treble10_farfield`  : Public `treble-technologies/Treble10-Speech` (`speech_mono`, all 3,090
+  4. `treble10_farfield`  : Public `treble-technologies/Treble10-Speech` (`speech_mono`, all 3,085
                             wave-simulated DG-FEM room utterances across 10 furnished rooms)
-  5. `treble10_snr10db`   : `Treble10-Speech` Far-Field + `10 dB` WHAM!/MUSAN noise (FFASR Mid-SNR)
-  6. `treble10_snr5db`    : `Treble10-Speech` Far-Field + `5 dB` WHAM!/MUSAN noise (FFASR Low-SNR)
+  5. `treble10_snr10db`   : `Treble10-Speech` Far-Field + `10 dB` MUSAN noise (FFASR Mid-SNR)
+  6. `treble10_snr5db`    : `Treble10-Speech` Far-Field + `5 dB` MUSAN noise (FFASR Low-SNR)
 """
 from __future__ import annotations
 
@@ -117,6 +117,22 @@ def ensure_shm_robustness_suites() -> None:
         for i, r in enumerate(ls_other)
     ]
 
+    payload = {
+        "ls_other_clean": ls_other,
+        "ls_other_codec_8khz": c8_rows,
+        "ls_other_codec_5khz": c5_rows,
+        **treble_suites(noise_bank),
+    }
+    tmp = SHM_ROB / f".tmp_{os.getpid()}_suites.pt"
+    torch.save(payload, tmp)
+    os.replace(tmp, suites_pt)
+    print(f"[ROBUSTNESS] Cached all 6 suites ({len(payload['treble10_farfield'])} Treble10 + {len(ls_other)} LS-Other) -> {suites_pt}", flush=True)
+
+
+def treble_suites(noise_bank: List[np.ndarray]) -> Dict[str, List[dict]]:
+    """Rebuild only the paired Treble10 conditions, preserving shard order and noise seeds."""
+    if not noise_bank:
+        raise ValueError("MUSAN clips are required; refusing to label unmodified audio as noisy")
     shard_names = ["data/speech_mono-00000-of-00002.parquet", "data/speech_mono-00001-of-00002.parquet"]
     treble_rows: List[dict] = []
     g_idx = 0
@@ -144,18 +160,11 @@ def ensure_shm_robustness_suites() -> None:
         for i, r in enumerate(treble_rows)
     ]
 
-    payload = {
-        "ls_other_clean": ls_other,
-        "ls_other_codec_8khz": c8_rows,
-        "ls_other_codec_5khz": c5_rows,
+    return {
         "treble10_farfield": treble_rows,
         "treble10_snr10db": t10_rows,
         "treble10_snr5db": t5_rows,
     }
-    tmp = SHM_ROB / f".tmp_{os.getpid()}_suites.pt"
-    torch.save(payload, tmp)
-    os.replace(tmp, suites_pt)
-    print(f"[ROBUSTNESS] Cached all 6 suites ({len(treble_rows)} Treble10 + {len(ls_other)} LS-Other) -> {suites_pt}", flush=True)
 
 
 def run_model_group(group_name: str) -> None:
