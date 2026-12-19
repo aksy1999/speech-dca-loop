@@ -66,12 +66,21 @@ def models(mode, device):
 
 def encode(mode, model, full, baseline, wavs, device):
     mel, mask = model.extract_gpu_cohere_raw_mel(wavs, device)
+    if mel.dtype != torch.float32:
+        raise ValueError("The input spectrogram must be computed in float32")
+
+    def stage1():
+        # V9 applies autocast *after* computing the spectrogram. Supply the identical
+        # FP32 spectrogram to both paths, even when observing a BF16 encoder block.
+        with patch.object(model, "extract_gpu_cohere_raw_mel", return_value=(mel, mask)):
+            return full.encode_stage1_with_ctc8(wavs, device)
+
     if mode == "paper":
         features = model.standardize_cohere_mel(mel, mask).bfloat16()
 
         def run():
             orig = baseline.encoder(features, attention_mask=mask.long())
-            new = full.encode_stage1_with_ctc8(wavs, device)
+            new = stage1()
             if not torch.equal(orig.attention_mask.bool(), new["enc_mask"]):
                 raise ValueError("Cohere masks differ")
             return baseline.multi_modal_projector(orig.last_hidden_state), new
@@ -86,7 +95,7 @@ def encode(mode, model, full, baseline, wavs, device):
             if mode == "bypass":
                 # Keep preprocessing, adapters, differential attention and projection fixed.
                 with patch.object(model, "enc_dca", None):
-                    ed = full.encode_stage1_with_ctc8(wavs, device)
+                    ed = stage1()
             else:
                 ed = model.encode_cohere_as_clct(mel, mask, enc_loops=2 if mode == "loop" else 1)
         states = {mode: ed["e_out"]}
@@ -112,6 +121,7 @@ def extract(work, mode):
     revision = Path(CACHE_DIR) / ("models--" + mid.replace("/", "--")) / "refs/main"
     files = [FILES["paper"], STAGE1] if mode in ("paper", "bypass") else [FILES[mode]]
     meta = dict(model=mid, revision=revision.read_text().strip(), batch=BATCH, torch=str(torch.__version__),
+                spectrogram="float32",
                 transformers=transformers.__version__, blocks=BLOCKS, mode=model.cfg.ablation_mode,
                 checkpoint_sha256={name: fingerprint(CKPT_DIR / name) for name in files},
                 threshold=model.cfg.clarity_tau if mode == "loop" else None, audio_text_sha256={})

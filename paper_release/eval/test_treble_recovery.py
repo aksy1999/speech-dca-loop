@@ -2,8 +2,9 @@
 
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 import torch
@@ -11,10 +12,26 @@ import torch
 from paper_release.eval.eval_clean_gt_and_treble_robustness import _add_deterministic_snr_noise, treble_suites
 from paper_release.eval.score_treble_recovery import REFERENCE, compare, measure, partition, stability, tasks
 from paper_release.eval.treble_paired import CONDITIONS, load
-from paper_release.eval.treble_states import chunks
+from paper_release.eval.treble_states import chunks, encode
 
 
 class TrebleTests(unittest.TestCase):
+    def test_bypass_changes_only_dca_and_keeps_the_fp32_spectrogram(self):
+        mel, mask = torch.ones(1, 2, 3), torch.ones(1, 3, dtype=torch.bool)
+        extract = Mock(return_value=(mel, mask))
+        model = SimpleNamespace(enc_dca="enabled", extract_gpu_cohere_raw_mel=extract)
+
+        def stage1(wavs, device):
+            self.assertIsNone(model.enc_dca)
+            self.assertIs(model.extract_gpu_cohere_raw_mel(wavs, device)[0], mel)
+            return {"e_out": mel.transpose(1, 2), "enc_mask": mask}
+
+        full = SimpleNamespace(encode_stage1_with_ctc8=stage1)
+        encode("bypass", model, full, None, [], torch.device("cpu"))
+        extract.assert_called_once()
+        self.assertEqual(model.enc_dca, "enabled")
+        self.assertIs(model.extract_gpu_cohere_raw_mel, extract)
+
     def test_noise_levels_and_determinism(self):
         with self.assertRaises(ValueError):
             treble_suites([])
