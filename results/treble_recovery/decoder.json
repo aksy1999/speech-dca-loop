@@ -1,0 +1,30 @@
+{
+  "checkpoint": "best_cohere_v9_r1_hollow.pt",
+  "encoder": "best_cohere_v9_stage1_enc_pure_r1_hollow.pt",
+  "batch": 64,
+  "num_utts": 3085,
+  "snr_db": 5,
+  "audio_text_sha256": "cde23440bbec85638596debcf78347aa6f4dc80cf97a86a1ff47635186e64069",
+  "passes_1": {
+    "wer": 3.662823277691929,
+    "edits": 2157,
+    "words": 58889
+  },
+  "passes_2": {
+    "wer": 3.5982950975564196,
+    "edits": 2119,
+    "words": 58889
+  },
+  "bootstrap": {
+    "wer_a": 3.66,
+    "wer_b": 3.6,
+    "delta": -0.065,
+    "ci95": [
+      -0.127,
+      -0.009
+    ],
+    "p_boot": 0.0238,
+    "wins_b": 29,
+    "wins_a": 16
+  }
+}
