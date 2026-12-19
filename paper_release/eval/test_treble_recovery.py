@@ -32,6 +32,23 @@ class TrebleTests(unittest.TestCase):
         self.assertEqual(model.enc_dca, "enabled")
         self.assertIs(model.extract_gpu_cohere_raw_mel, extract)
 
+    def test_encoder_control_records_both_passes_without_swapping_them(self):
+        mel = torch.ones(1, 2, 3)
+        mask = torch.ones(1, 3, dtype=torch.bool)
+        model = SimpleNamespace(enc_dca="enabled", extract_gpu_cohere_raw_mel=lambda *_: (mel, mask))
+
+        def run(mel, mask, enc_loops):
+            self.assertEqual(enc_loops, 2)
+            x = mel.transpose(1, 2) * (1 if model.enc_dca is None else 3)
+            return dict(e_passes=[x, x + 1], e_out=x + 1, enc_mask=mask)
+
+        model.encode_cohere_as_clct = run
+        outputs = {}
+        for mode in ("loop_bypass", "loop"):
+            states, _ = encode(mode, model, None, None, [], torch.device("cpu"))
+            outputs.update({k: int(v[0, 0, 0]) for k, v in states.items()})
+        self.assertEqual(outputs, {"no_dca_pass1": 1, "no_dca_gated": 2, "pass1": 3, "gated": 4})
+
     def test_noise_levels_and_determinism(self):
         with self.assertRaises(ValueError):
             treble_suites([])

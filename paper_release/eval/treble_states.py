@@ -24,6 +24,7 @@ FILES = {
     "bypass": STAGE1,
     "loop": "best_cohere_v5_r6_v7_as_clct_full_hd_dca_loop.pt",
 }
+FILES["loop_bypass"] = FILES["loop"]
 BLOCKS = (1, 12, 24, 36, 48)
 BATCH = 24
 
@@ -59,7 +60,7 @@ def models(mode, device):
             use_kernels=False, attn_implementation="sdpa").to(device).eval().model
         return model.stage1, model, baseline
     model = CohereHDDCALoopModel.from_checkpoint(str(path), **kwargs)
-    if (mode == "finetune" and model.has_dca) or (mode == "loop" and not model.has_loop):
+    if (mode == "finetune" and model.has_dca) or (mode.startswith("loop") and not model.has_loop):
         raise ValueError("Wrong checkpoint for the requested control")
     return model, None, None
 
@@ -96,12 +97,16 @@ def encode(mode, model, full, baseline, wavs, device):
                 # Keep preprocessing, adapters, differential attention and projection fixed.
                 with patch.object(model, "enc_dca", None):
                     ed = stage1()
+            elif mode == "loop_bypass":
+                with patch.object(model, "enc_dca", None):
+                    ed = model.encode_cohere_as_clct(mel, mask, enc_loops=2)
             else:
                 ed = model.encode_cohere_as_clct(mel, mask, enc_loops=2 if mode == "loop" else 1)
         states = {mode: ed["e_out"]}
-        if mode == "loop":
+        if mode.startswith("loop"):
             first, second = ed["e_passes"]
-            states = {"pass1": first, "gated": second}
+            prefix = "no_dca_" if mode == "loop_bypass" else ""
+            states = {prefix + "pass1": first, prefix + "gated": second}
     return states, ed["enc_mask"].bool()
 
 
@@ -124,7 +129,7 @@ def extract(work, mode):
                 spectrogram="float32",
                 transformers=transformers.__version__, blocks=BLOCKS, mode=model.cfg.ablation_mode,
                 checkpoint_sha256={name: fingerprint(CKPT_DIR / name) for name in files},
-                threshold=model.cfg.clarity_tau if mode == "loop" else None, audio_text_sha256={})
+                threshold=model.cfg.clarity_tau if mode.startswith("loop") else None, audio_text_sha256={})
     for key in CONDITIONS:
         rows = suites[key]
         meta["audio_text_sha256"][key] = digest(rows)

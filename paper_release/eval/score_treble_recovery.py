@@ -220,26 +220,36 @@ def analyze(work, experiment, device):
         groups = [[f"original_{k}", f"adapted_{k}"] for k in BLOCKS]
         modes = ["paper"]
     elif experiment == "loop":
-        groups = [["pass1", "gated"]]
-        modes = ["loop"]
+        groups = [["pass1", "gated", "no_dca_pass1", "no_dca_gated"]]
+        modes = ["loop", "loop_bypass"]
     else:
         groups = [["original", "finetune", "adapted", "bypass"]]
         modes = ["paper", "finetune", "bypass"]
     meta["models"] = {k: json.loads((work / f"{k}.json").read_text()) for k in modes}
+    if any(item["audio_text_sha256"] != ref["digests"] for item in meta["models"].values()):
+        raise ValueError("Input hash mismatch")
+    if experiment == "loop" and meta["models"]["loop"] != meta["models"]["loop_bypass"]:
+        raise ValueError("Both loop settings must use the same checkpoint and threshold")
     report = dict(metadata=meta)
     for names in groups:
         pairs = [(names[0], names[1])]
         if experiment == "outputs":
             pairs += [(a, "adapted") for a in ("original", "finetune", "bypass")]
+        elif experiment == "loop":
+            pairs += [("no_dca_pass1", "pass1"), ("no_dca_gated", "gated"),
+                      ("no_dca_pass1", "no_dca_gated"), ("no_dca_pass1", "gated")]
         key = names[0].split("_")[-1] if experiment == "layers" else "output"
         results = {}
         states = {k: read_states(work, k, ref, lengths) for k in names}
         if experiment == "loop":
             ids = torch.tensor([p[0] for p in ref["parts"]]).repeat_interleave(torch.tensor(lengths))
             for condition in CONDITIONS:
-                changed = (states["pass1"][condition] != states["gated"][condition]).any(1)
-                changed_ids = ids[changed].unique()
-                results[condition] = dict(changed=len(changed_ids), held_changed=int((group[changed_ids] == 2).sum()))
+                results[condition] = {}
+                for prefix in ("", "no_dca_"):
+                    changed = (states[prefix + "pass1"][condition] != states[prefix + "gated"][condition]).any(1)
+                    changed_ids = ids[changed].unique()
+                    results[condition][prefix + "changed"] = len(changed_ids)
+                    results[condition][prefix + "held_changed"] = int((group[changed_ids] == 2).sum())
         for task, target in data.items():
             if experiment == "layers" and task == "log_mel":
                 continue
