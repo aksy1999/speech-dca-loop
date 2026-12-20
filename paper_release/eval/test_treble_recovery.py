@@ -10,13 +10,50 @@ import numpy as np
 import torch
 
 from paper_release.eval.eval_clean_gt_and_treble_robustness import _add_deterministic_snr_noise, treble_suites
-from paper_release.eval.score_treble_recovery import REFERENCE, compare, measure, partition, stability, tasks
-from paper_release.eval.treble_acoustic_depth import NOISY, collect, make_targets, observe, summarize
+from paper_release.eval.score_treble_recovery import (
+    REFERENCE, character_task, compare, measure, partition, stability, tasks,
+)
+from paper_release.eval.treble_acoustic_depth import NOISY, checked_timings, collect, make_targets, observe, summarize
 from paper_release.eval.treble_paired import CONDITIONS, load
 from paper_release.eval.treble_states import chunks, encode
 
 
 class TrebleTests(unittest.TestCase):
+    def test_character_frames_follow_native_stride_and_chunk_order(self):
+        parts = [(0, 2560, 5120), (0, 0, 2560)]
+        timings = [("AB|BA", [160, 161, 2559, 2560], 5120)]
+        for stride, n, expected in ((320, 8, [9, 9, 15, 0]), (1280, 2, [2, 2, 3, 0])):
+            y, ids, index = character_task(timings, parts, [n, n], stride)
+            self.assertEqual(y.argmax(1).tolist(), [0, 1, 1, 0])
+            self.assertEqual(ids.tolist(), [0] * 4)
+            self.assertEqual(index.tolist(), expected)
+        with self.assertRaisesRegex(ValueError, "cover the whole recording"):
+            character_task(timings, parts[1:], [8], 320)
+
+    def test_reference_timings_belong_to_this_audio_and_transcript(self):
+        hashes = {REFERENCE: "room", NOISY: "mixture"}
+        speakers = [("dev", "s")]
+        ref = dict(speakers=speakers, digests=hashes, timings=[("A", [100], 1280)])
+        rows = [dict(wav=np.zeros(1280), text="a")]
+        self.assertEqual(checked_timings(ref, rows, speakers, hashes), ref["timings"])
+        for bad in (dict(digests={**hashes, NOISY: "other"}), dict(speakers=[("dev", "t")]),
+                    dict(timings=[("B", [100], 1280)]), dict(timings=[("A", [100], 1279)])):
+            with self.assertRaises(ValueError):
+                checked_timings({**ref, **bad}, rows, speakers, hashes)
+
+    def test_character_scores_do_not_use_the_extra_access_control(self):
+        split = partition([("a", str(i)) for i in range(50)], 40)
+        x = torch.arange(50)[:, None].float() % 2
+        task = (torch.cat((x, 1-x), 1), torch.arange(50), torch.arange(50))
+        fit = measure({NOISY: x}, task, split, "cpu", conditions=(NOISY,))
+        fits = {v: dict.fromkeys([1, "out", "first", "pre_readout"], fit)
+                for v in ("original", "adapted", "bypass")}
+        for block in summarize(fits, 1, task="character").values():
+            self.assertNotIn("access_control", block)
+            self.assertNotIn("features", block["scores"]["original"])
+            self.assertGreater(block["scores"]["adapted"]["score"], 99.)
+            self.assertEqual(block["comparisons"]["adapted_minus_original"]["ci95"], [0., 0.])
+
     def test_bypass_preserves_first_block_results_and_restores_both_updates(self):
         for name, method, readout in (("whisper", "_run_enc_layer", "enc_readout_dca"),
                                      ("parakeet", "_run_conformer_block", "readout_dca")):

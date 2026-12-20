@@ -41,29 +41,41 @@ def partition(sources, repeats=REPEATS):
     return group, cluster, torch.cat(draws, dim=1)
 
 
-def tasks(ref, lengths):
-    """Build all targets once. Letter positions and spectra never depend on the noisy input."""
-    features, bands, frames, positions = [], [], [], defaultdict(list)
+def character_task(timings, parts, lengths, stride):
+    """Map reference letter centers to the nearest valid frame in their own chunk."""
+    positions = defaultdict(list)
     offset = 0
-    for (i, a, b), mel, n in zip(ref["parts"], ref["spectra"], lengths, strict=True):
-        features.append(acoustic_targets(mel, n))
-        bands.append(F.adaptive_avg_pool1d(mel, n).T)
-        frames.extend([i] * n)
+    for (i, a, b), n in zip(parts, lengths, strict=True):
         positions[i].append((a, b, n, offset))
         offset += n
+    if set(positions) != set(range(len(timings))):
+        raise ValueError("Missing recordings in the alignment or encoder states")
     letters, indices, clips = [], [], []
-    for i, (text, times, samples) in enumerate(ref["timings"]):
-        parts = sorted(positions[i])
-        labels, _, _ = letter_targets(text, times, samples, sum(p[2] for p in parts), 1280)
+    for i, (text, times, samples) in enumerate(timings):
+        chunks = sorted(positions[i])
+        if ([c[0] for c in chunks] + [samples] != [0] + [c[1] for c in chunks]
+                or any(b <= a or n <= 0 for a, b, n, _ in chunks)):
+            raise ValueError("Encoder chunks must cover the whole recording exactly once")
+        labels, _, _ = letter_targets(text, times, samples, sum(p[2] for p in chunks), stride)
         letters.append(labels)
         clips.extend([i] * len(times))
         for t in times:
-            a, _, n, start = next(p for p in parts if p[0] <= t < p[1])
-            indices.append(start + min((t - a + 640) // 1280, n - 1))
+            a, _, n, start = next(p for p in chunks if p[0] <= t < p[1])
+            indices.append(start + min((t - a + stride // 2) // stride, n - 1))
+    return torch.cat(letters), torch.tensor(clips), torch.tensor(indices)
+
+
+def tasks(ref, lengths):
+    """Build all targets once. Letter positions and spectra never depend on the noisy input."""
+    features, bands, frames = [], [], []
+    for (i, _, _), mel, n in zip(ref["parts"], ref["spectra"], lengths, strict=True):
+        features.append(acoustic_targets(mel, n))
+        bands.append(F.adaptive_avg_pool1d(mel, n).T)
+        frames.extend([i] * n)
     return {
         "acoustic": (torch.cat(features), torch.tensor(frames), None),
         "log_mel": (torch.cat(bands), torch.tensor(frames), None),
-        "character": (torch.cat(letters), torch.tensor(clips), torch.tensor(indices)),
+        "character": character_task(ref["timings"], ref["parts"], lengths, 1280),
     }
 
 

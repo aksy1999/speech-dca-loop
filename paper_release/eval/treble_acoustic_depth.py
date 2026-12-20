@@ -1,7 +1,8 @@
-"""Acoustic prediction from every Whisper Turbo and Parakeet block on paired Treble10 speech."""
+"""Acoustic or character prediction at every Whisper Turbo and Parakeet block on noisy Treble10."""
 
 import argparse
 from contextlib import ExitStack, contextmanager
+import hashlib
 import json
 from pathlib import Path
 from unittest.mock import patch
@@ -10,15 +11,17 @@ import torch
 import torchaudio
 import transformers
 
+from paper_release.eval.probe_alignment import ALIGNER, transcript
 from paper_release.eval.probe_states import CHECKPOINTS, load_pair
 from paper_release.eval.score_encoder_probes import PENALTIES, acoustic_targets
-from paper_release.eval.score_treble_recovery import REFERENCE, REPEATS, compare, measure, partition
+from paper_release.eval.score_treble_recovery import REFERENCE, REPEATS, character_task, compare, measure, partition
 from paper_release.eval.treble_paired import CACHE_DIR, CKPT_DIR, digest, load
 from paper_release.eval.treble_reference import metadata
 from paper_release.eval.treble_states import chunks, fingerprint
 
 
 METHOD = {"whisper": "_run_enc_layer", "parakeet": "_run_conformer_block"}
+STRIDE = {"whisper": 320, "parakeet": 1280}
 READOUT = {"whisper": "enc_readout_dca", "parakeet": "readout_dca"}
 NOISY = "treble10_snr5db"
 
@@ -73,7 +76,7 @@ def forward(name, original, adapted, variant, wavs, device):
 def collect(name, original, adapted, variant, parts, rows, device, batch):
     # Keep just one variant on the host. A clip of L samples has at most ceil(L/stride)
     # valid frames; the encoder's actual mask determines which frames we score.
-    stride = 320 if name == "whisper" else 1280
+    stride = STRIDE[name]
     capacity = sum((b - a + stride - 1) // stride for _, a, b in parts)
     lengths, values, changed = [], {}, set()
     cursor = 0
@@ -124,7 +127,7 @@ def make_targets(rows, parts, lengths):
     return torch.cat(features), ids, None
 
 
-def summarize(fits, depth):
+def summarize(fits, depth, task="acoustic"):
     """Keep direct access to block one out of the model scores and penalty selection."""
     report = {}
     for k in [*range(1, depth + 1), "out"]:
@@ -135,15 +138,24 @@ def summarize(fits, depth):
             variants["pre_readout"] = fits["adapted"]["pre_readout"]
             pairs.extend([("adapted_first", "adapted"), ("bypass_first", "adapted_first"),
                           ("pre_readout", "adapted_first"), ("bypass_first", "pre_readout")])
-        report[k] = compare(variants, pairs, "acoustic")[NOISY]
-        if k != 1:
+        report[k] = compare(variants, pairs, task)[NOISY]
+        if task == "acoustic" and k != 1:
             access = {"original": fits["original"][k], "with_block1": fits["access"][k]}
             report[k]["access_control"] = compare(access, [("original", "with_block1")], "acoustic")[NOISY]
     return report
 
 
+def checked_timings(ref, rows, speakers, hashes):
+    if ref["speakers"] != speakers or any(ref["digests"][k] != h for k, h in hashes.items()):
+        raise ValueError("Alignment and encoder inputs do not match")
+    for row, (text, _, samples) in zip(rows, ref["timings"], strict=True):
+        if samples != len(row["wav"]) or text != transcript(row["text"]):
+            raise ValueError("Reference timing order does not match the recordings")
+    return ref["timings"]
+
+
 @torch.inference_mode()
-def run(work, name, batch, device):
+def run(work, name, batch, device, task="acoustic"):
     torch.manual_seed(3830)
     torch.backends.cuda.matmul.allow_tf32 = False
     filename, _, tau = CHECKPOINTS[name]
@@ -152,8 +164,13 @@ def run(work, name, batch, device):
     rows, noisy = suites[REFERENCE], suites[NOISY]
     del suites
     parts = chunks(rows, max_seconds=30)
-    split = partition(metadata(rows))
+    speakers = metadata(rows)
+    split = partition(speakers)
     groups, _, draws = split
+    hashes = {NOISY: digest(noisy), REFERENCE: digest(rows)}
+    if task == "character":
+        timings = checked_timings(torch.load(work / "reference.pt", weights_only=True),
+                                  rows, speakers, hashes)
     original, adapted = load_pair(name, path, Path(CACHE_DIR), device)
     adapted.cfg.clarity_gate_tau = tau
     if not (adapted.has_dca and adapted.has_loop and adapted.enc_dca and getattr(adapted, READOUT[name])):
@@ -166,14 +183,21 @@ def run(work, name, batch, device):
                 dca_blocks=sorted(int(i) + 1 for i in adapted.enc_dca),
                 records=torch.bincount(groups).tolist(), held_speakers=draws.size(1), chunks=len(parts),
                 repeats=REPEATS, penalties=PENALTIES, condition=NOISY, reference=REFERENCE,
-                audio_text_sha256={NOISY: digest(noisy), REFERENCE: digest(rows)}, changed={})
+                audio_text_sha256=hashes, changed={})
     fits = {"access": {}}
     for variant in ("original", "adapted", "bypass"):
         states, lengths, changed = collect(name, original, adapted, variant, parts, noisy, device, batch)
         if variant == "original":
             reference_lengths = lengths
-            target = make_targets(rows, parts, lengths)
-            meta.update(frames=sum(lengths), held_frames=int((groups[target[1]] == 2).sum()))
+            held_frames = sum(n for (i, _, _), n in zip(parts, lengths, strict=True) if groups[i] == 2)
+            meta.update(frames=sum(lengths), held_frames=held_frames)
+            if task == "character":
+                target = character_task(timings, parts, lengths, STRIDE[name])
+                meta.update(task=task, aligner=ALIGNER, samples_per_frame=STRIDE[name],
+                            alignment_sha256=hashlib.sha256(json.dumps(timings).encode()).hexdigest(),
+                            letters=len(target[1]), held_letters=int((groups[target[1]] == 2).sum()))
+            else:
+                target = make_targets(rows, parts, lengths)
         elif lengths != reference_lengths:
             raise ValueError("Variants disagree on valid frame counts")
         else:
@@ -181,7 +205,7 @@ def run(work, name, batch, device):
         fits[variant] = {}
         for k, state in states.items():
             fits[variant][k] = measure({NOISY: state}, target, split, device, conditions=(NOISY,))
-            if variant == "original" and k != 1:
+            if task == "acoustic" and variant == "original" and k != 1:
                 # Illustrative access control, not a DCA output. Give a separate linear
                 # predictor both real states of the unmodified model, with twice the inputs.
                 augmented = torch.cat([state, states[1]], dim=1)
@@ -189,7 +213,7 @@ def run(work, name, batch, device):
                 del augmented
             print(name, variant, "scored", k, flush=True)
         del states, state
-    return dict(metadata=meta, blocks=summarize(fits, depth))
+    return dict(metadata=meta, blocks=summarize(fits, depth, task))
 
 
 if __name__ == "__main__":
@@ -197,8 +221,9 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("name", choices=METHOD)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--task", choices=("acoustic", "character"), default="acoustic")
     parser.add_argument("--batch", type=int, default=24)
     parser.add_argument("--device", type=torch.device, default="cuda:0")
     args = parser.parse_args()
-    report = run(args.work, args.name, args.batch, args.device)
+    report = run(args.work, args.name, args.batch, args.device, args.task)
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
