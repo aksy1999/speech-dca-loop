@@ -6,6 +6,10 @@ other two conditions, we added MUSAN background noise at signal-to-noise ratios
 of 10 and 5 dB. At 5 dB the background noise is louder relative to the speech.
 We did not retrain any speech recognizer.
 
+For Whisper Turbo and Parakeet, see the [acoustic-only layer study](acoustic_depth.md).
+It compares the original and adapted encoders at every block and separately
+tests what changes when we switch encoder DCA off in the same checkpoint.
+
 **Recommendation:** use the [drop under noise](noise_cost.pdf) for the Cohere
 example. Keep the earlier three-model figure for the discussion of depth. Use
 the [individual features](acoustic_detail.pdf) and [controls](controls.pdf) to

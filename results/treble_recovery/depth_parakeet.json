@@ -1,0 +1,6353 @@
+{
+  "metadata": {
+    "model": "parakeet",
+    "original": "nvidia/parakeet-tdt-0.6b-v3",
+    "revision": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+    "checkpoint": "best_v3_parakeet_0p6b_v3_full_cdr_ppc.pt",
+    "checkpoint_sha256": "ac6cca9adfd5cf332d1709d0db20804e4851f98af009cb83457fdce8bb220f92",
+    "torch": "2.8.0+cu128",
+    "transformers": "5.28.0.dev0",
+    "device": "cuda:0",
+    "batch": 24,
+    "threshold": 0.36,
+    "blocks": 24,
+    "dca_blocks": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "records": [
+      1863,
+      469,
+      753
+    ],
+    "held_speakers": 18,
+    "chunks": 3099,
+    "repeats": 5000,
+    "penalties": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "condition": "treble10_snr5db",
+    "reference": "treble10_farfield",
+    "audio_text_sha256": {
+      "treble10_snr5db": "cde23440bbec85638596debcf78347aa6f4dc80cf97a86a1ff47635186e64069",
+      "treble10_farfield": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d"
+    },
+    "changed": {
+      "adapted": {
+        "total": 2735,
+        "held": 670
+      },
+      "bypass": {
+        "total": 2811,
+        "held": 691
+      }
+    },
+    "frames": 305112,
+    "held_frames": 72177
+  },
+  "blocks": {
+    "1": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 56.277374417743175,
+          "independent_score": 56.277374417743175,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.277374417743175,
+            55.1996145106932,
+            50.81158200874136,
+            36.27376220082723
+          ],
+          "features": {
+            "high_minus_low": 61.48117532914226,
+            "frame_change": 50.33880100395305,
+            "mid_minus_outer": 56.09417442282163,
+            "relative_energy": 57.195346915055744
+          }
+        },
+        "bypass": {
+          "score": 56.277374417743175,
+          "independent_score": 56.277374417743175,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.277374417743175,
+            55.1996145106932,
+            50.81158200874136,
+            36.27376220082723
+          ],
+          "features": {
+            "high_minus_low": 61.48117532914226,
+            "frame_change": 50.33880100395305,
+            "mid_minus_outer": 56.09417442282163,
+            "relative_energy": 57.195346915055744
+          }
+        },
+        "adapted": {
+          "score": 56.277374417743175,
+          "independent_score": 56.277374417743175,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.277374417743175,
+            55.1996145106932,
+            50.81158200874136,
+            36.27376220082723
+          ],
+          "features": {
+            "high_minus_low": 61.48117532914226,
+            "frame_change": 50.33880100395305,
+            "mid_minus_outer": 56.09417442282163,
+            "relative_energy": 57.195346915055744
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 60.49726746532161,
+          "independent_score": 60.49726746532161,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            60.49726746532161,
+            59.92963771350004,
+            55.5733157336083,
+            36.02529204992002
+          ],
+          "features": {
+            "high_minus_low": 65.1537157828631,
+            "frame_change": 58.233112787350386,
+            "mid_minus_outer": 58.08970546913367,
+            "relative_energy": 60.512535821939316
+          }
+        },
+        "bypass": {
+          "score": 60.49726746532161,
+          "independent_score": 60.49726746532161,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            60.49726746532161,
+            59.92963771350004,
+            55.5733157336083,
+            36.02529204992002
+          ],
+          "features": {
+            "high_minus_low": 65.1537157828631,
+            "frame_change": 58.233112787350386,
+            "mid_minus_outer": 58.08970546913367,
+            "relative_energy": 60.512535821939316
+          }
+        },
+        "adapted": {
+          "score": 60.49726746532161,
+          "independent_score": 60.49726746532161,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            60.49726746532161,
+            59.92963771350004,
+            55.5733157336083,
+            36.02529204992002
+          ],
+          "features": {
+            "high_minus_low": 65.1537157828631,
+            "frame_change": 58.233112787350386,
+            "mid_minus_outer": 58.08970546913367,
+            "relative_energy": 60.512535821939316
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 60.49726746532161,
+            "independent_score": 60.49726746532161,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              60.49726746532161,
+              59.92963771350004,
+              55.5733157336083,
+              36.02529204992002
+            ],
+            "features": {
+              "high_minus_low": 65.1537157828631,
+              "frame_change": 58.233112787350386,
+              "mid_minus_outer": 58.08970546913367,
+              "relative_energy": 60.512535821939316
+            }
+          },
+          "with_block1": {
+            "score": 62.46101854935739,
+            "independent_score": 62.46101854935739,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              62.46101854935739,
+              61.34845673655257,
+              57.790806415836144,
+              44.86445864934687
+            ],
+            "features": {
+              "high_minus_low": 66.73425695805733,
+              "frame_change": 60.768432473491664,
+              "mid_minus_outer": 59.74322927013389,
+              "relative_energy": 62.59815549574667
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 1.9637510840357688,
+            "ci95": [
+              1.715357808992514,
+              2.2343231870054474
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 1.5805411751942273,
+                "ci95": [
+                  1.2444142003255672,
+                  1.9539583833858323
+                ]
+              },
+              "frame_change": {
+                "delta": 2.5353196861412783,
+                "ci95": [
+                  2.101183091502048,
+                  2.960166740782408
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 1.653523801000219,
+                "ci95": [
+                  1.191950839456288,
+                  2.1279828659587547
+                ]
+              },
+              "relative_energy": {
+                "delta": 2.0856196738073507,
+                "ci95": [
+                  1.5776205416823372,
+                  2.755905768862838
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 62.12083120899925,
+          "independent_score": 62.12083120899925,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            62.12083120899925,
+            61.66064383469936,
+            57.46053643630188,
+            38.00101890224608
+          ],
+          "features": {
+            "high_minus_low": 66.17807666700143,
+            "frame_change": 59.77814622889424,
+            "mid_minus_outer": 59.53198093310763,
+            "relative_energy": 62.995121006993685
+          }
+        },
+        "bypass": {
+          "score": 62.12083120899925,
+          "independent_score": 62.12083120899925,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            62.12083120899925,
+            61.66064383469936,
+            57.46053643630188,
+            38.00101890224608
+          ],
+          "features": {
+            "high_minus_low": 66.17807666700143,
+            "frame_change": 59.77814622889424,
+            "mid_minus_outer": 59.53198093310763,
+            "relative_energy": 62.995121006993685
+          }
+        },
+        "adapted": {
+          "score": 62.12083120899925,
+          "independent_score": 62.12083120899925,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            62.12083120899925,
+            61.66064383469936,
+            57.46053643630188,
+            38.00101890224608
+          ],
+          "features": {
+            "high_minus_low": 66.17807666700143,
+            "frame_change": 59.77814622889424,
+            "mid_minus_outer": 59.53198093310763,
+            "relative_energy": 62.995121006993685
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 62.12083120899925,
+            "independent_score": 62.12083120899925,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              62.12083120899925,
+              61.66064383469936,
+              57.46053643630188,
+              38.00101890224608
+            ],
+            "features": {
+              "high_minus_low": 66.17807666700143,
+              "frame_change": 59.77814622889424,
+              "mid_minus_outer": 59.53198093310763,
+              "relative_energy": 62.995121006993685
+            }
+          },
+          "with_block1": {
+            "score": 64.14125229250571,
+            "independent_score": 64.14125229250571,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              64.14125229250571,
+              63.490746320198646,
+              60.39666156611604,
+              47.20383890097299
+            ],
+            "features": {
+              "high_minus_low": 68.10870433064431,
+              "frame_change": 62.45569532578932,
+              "mid_minus_outer": 61.590859950416885,
+              "relative_energy": 64.40974956317235
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 2.0204210835064718,
+            "ci95": [
+              1.5600030362099286,
+              2.5544238695255235
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 1.9306276636428805,
+                "ci95": [
+                  1.3343711296807483,
+                  2.646374202543374
+                ]
+              },
+              "frame_change": {
+                "delta": 2.677549096895085,
+                "ci95": [
+                  2.226147888095979,
+                  3.1781149022133866
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 2.058879017309252,
+                "ci95": [
+                  1.193173751949933,
+                  3.3942928860486488
+                ]
+              },
+              "relative_energy": {
+                "delta": 1.4146285561786698,
+                "ci95": [
+                  1.0335486269537995,
+                  1.802430797615347
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "4": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 63.24532641204165,
+          "independent_score": 63.24532641204165,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.24532641204165,
+            62.85497075003093,
+            58.91681566814705,
+            39.78595425724103
+          ],
+          "features": {
+            "high_minus_low": 67.53867464721233,
+            "frame_change": 61.54821064248296,
+            "mid_minus_outer": 58.63666774025913,
+            "relative_energy": 65.25775261821217
+          }
+        },
+        "bypass": {
+          "score": 63.24532641204165,
+          "independent_score": 63.24532641204165,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.24532641204165,
+            62.85497075003093,
+            58.91681566814705,
+            39.78595425724103
+          ],
+          "features": {
+            "high_minus_low": 67.53867464721233,
+            "frame_change": 61.54821064248296,
+            "mid_minus_outer": 58.63666774025913,
+            "relative_energy": 65.25775261821217
+          }
+        },
+        "adapted": {
+          "score": 63.24713951725154,
+          "independent_score": 63.24713951725154,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.24713951725154,
+            62.85729963177306,
+            58.9189373898112,
+            39.78411080836637
+          ],
+          "features": {
+            "high_minus_low": 67.54454245526318,
+            "frame_change": 61.55243574640448,
+            "mid_minus_outer": 58.63979946706186,
+            "relative_energy": 65.25178040027662
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.0018131052098890876,
+          "ci95": [
+            -0.0008092216904937111,
+            0.004730687817935479
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0058678080508514086,
+              "ci95": [
+                0.0011625473292127709,
+                0.010814971285999241
+              ]
+            },
+            "frame_change": {
+              "delta": 0.004225103921520201,
+              "ci95": [
+                0.0009510280809315929,
+                0.00824788371249293
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.003131726802735102,
+              "ci95": [
+                -0.0029425259858177452,
+                0.009886490586456985
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.005972217935550361,
+              "ci95": [
+                -0.010336003751288203,
+                -0.0014528320088457393
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0018131052098890876,
+          "ci95": [
+            -0.0008092216904937111,
+            0.004730687817935479
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0058678080508514086,
+              "ci95": [
+                0.0011625473292127709,
+                0.010814971285999241
+              ]
+            },
+            "frame_change": {
+              "delta": 0.004225103921520201,
+              "ci95": [
+                0.0009510280809315929,
+                0.00824788371249293
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.003131726802735102,
+              "ci95": [
+                -0.0029425259858177452,
+                0.009886490586456985
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.005972217935550361,
+              "ci95": [
+                -0.010336003751288203,
+                -0.0014528320088457393
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 63.24532641204165,
+            "independent_score": 63.24532641204165,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              63.24532641204165,
+              62.85497075003093,
+              58.91681566814705,
+              39.78595425724103
+            ],
+            "features": {
+              "high_minus_low": 67.53867464721233,
+              "frame_change": 61.54821064248296,
+              "mid_minus_outer": 58.63666774025913,
+              "relative_energy": 65.25775261821217
+            }
+          },
+          "with_block1": {
+            "score": 65.47529002579361,
+            "independent_score": 65.47529002579361,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              65.47529002579361,
+              65.06625378917931,
+              62.37724675411223,
+              49.13594817974132
+            ],
+            "features": {
+              "high_minus_low": 69.58600680059641,
+              "frame_change": 64.4288842671163,
+              "mid_minus_outer": 61.53234043258966,
+              "relative_energy": 66.35392860287209
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 2.22996361375197,
+            "ci95": [
+              1.726583457425388,
+              2.80065823275711
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 2.047332153384076,
+                "ci95": [
+                  1.4643342910550623,
+                  2.649807492713212
+                ]
+              },
+              "frame_change": {
+                "delta": 2.8806736246333458,
+                "ci95": [
+                  2.1620034712250367,
+                  3.599180905236794
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 2.8956726923305354,
+                "ci95": [
+                  1.741347249628191,
+                  4.472144749321578
+                ]
+              },
+              "relative_energy": {
+                "delta": 1.0961759846599222,
+                "ci95": [
+                  0.6565582466099118,
+                  1.5587693439269255
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "5": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 63.70450200707841,
+          "independent_score": 63.70450200707841,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.70450200707841,
+            63.207412442477164,
+            59.195284138876005,
+            40.03095276281433
+          ],
+          "features": {
+            "high_minus_low": 67.51572227769918,
+            "frame_change": 63.623717344748776,
+            "mid_minus_outer": 57.99793361105543,
+            "relative_energy": 65.68063479481026
+          }
+        },
+        "bypass": {
+          "score": 63.70450200707841,
+          "independent_score": 63.70450200707841,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.70450200707841,
+            63.207412442477164,
+            59.195284138876005,
+            40.03095276281433
+          ],
+          "features": {
+            "high_minus_low": 67.51572227769918,
+            "frame_change": 63.623717344748776,
+            "mid_minus_outer": 57.99793361105543,
+            "relative_energy": 65.68063479481026
+          }
+        },
+        "adapted": {
+          "score": 63.705308339533985,
+          "independent_score": 63.705308339533985,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.705308339533985,
+            63.2086609371188,
+            59.19719766888103,
+            40.03423178427756
+          ],
+          "features": {
+            "high_minus_low": 67.51962032394718,
+            "frame_change": 63.63270317078715,
+            "mid_minus_outer": 57.99567942987913,
+            "relative_energy": 65.67323043352245
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.00080633245556605,
+          "ci95": [
+            -0.002849608990052266,
+            0.003842949913386515
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0038980462479969447,
+              "ci95": [
+                -0.0010964810225434717,
+                0.00952088077785369
+              ]
+            },
+            "frame_change": {
+              "delta": 0.008985826038376388,
+              "ci95": [
+                0.004146761433855595,
+                0.014781316503387917
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0022541811762977204,
+              "ci95": [
+                -0.011456604885151123,
+                0.0065719239571686554
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.007404361287811412,
+              "ci95": [
+                -0.014338774510132523,
+                -0.0017406704690071087
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.00080633245556605,
+          "ci95": [
+            -0.002849608990052266,
+            0.003842949913386515
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0038980462479969447,
+              "ci95": [
+                -0.0010964810225434717,
+                0.00952088077785369
+              ]
+            },
+            "frame_change": {
+              "delta": 0.008985826038376388,
+              "ci95": [
+                0.004146761433855595,
+                0.014781316503387917
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0022541811762977204,
+              "ci95": [
+                -0.011456604885151123,
+                0.0065719239571686554
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.007404361287811412,
+              "ci95": [
+                -0.014338774510132523,
+                -0.0017406704690071087
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 63.70450200707841,
+            "independent_score": 63.70450200707841,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              63.70450200707841,
+              63.207412442477164,
+              59.195284138876005,
+              40.03095276281433
+            ],
+            "features": {
+              "high_minus_low": 67.51572227769918,
+              "frame_change": 63.623717344748776,
+              "mid_minus_outer": 57.99793361105543,
+              "relative_energy": 65.68063479481026
+            }
+          },
+          "with_block1": {
+            "score": 66.10040693939504,
+            "independent_score": 66.10040693939504,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              66.10040693939504,
+              65.73293607387242,
+              63.180823915825314,
+              50.04954641836622
+            ],
+            "features": {
+              "high_minus_low": 69.79050312609353,
+              "frame_change": 65.95349991213885,
+              "mid_minus_outer": 61.64922399829011,
+              "relative_energy": 67.00840072105771
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 2.395904932316638,
+            "ci95": [
+              1.8309276494916609,
+              3.0804404485450156
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 2.274780848394343,
+                "ci95": [
+                  1.5412490804757113,
+                  3.0995453610862844
+                ]
+              },
+              "frame_change": {
+                "delta": 2.329782567390076,
+                "ci95": [
+                  1.9196645480922334,
+                  2.7835168141116005
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 3.651290387234681,
+                "ci95": [
+                  2.2111788893185103,
+                  5.387459557339363
+                ]
+              },
+              "relative_energy": {
+                "delta": 1.3277659262474515,
+                "ci95": [
+                  0.8729346139665065,
+                  1.8240630530182214
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "6": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 63.55423171275497,
+          "independent_score": 63.55423171275497,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.55423171275497,
+            63.124792652813774,
+            59.281209264850084,
+            41.218602508621224
+          ],
+          "features": {
+            "high_minus_low": 65.85570977658479,
+            "frame_change": 65.71772342417749,
+            "mid_minus_outer": 56.376264026879696,
+            "relative_energy": 66.26722962337787
+          }
+        },
+        "bypass": {
+          "score": 63.55423171275497,
+          "independent_score": 63.55423171275497,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.55423171275497,
+            63.124792652813774,
+            59.281209264850084,
+            41.218602508621224
+          ],
+          "features": {
+            "high_minus_low": 65.85570977658479,
+            "frame_change": 65.71772342417749,
+            "mid_minus_outer": 56.376264026879696,
+            "relative_energy": 66.26722962337787
+          }
+        },
+        "adapted": {
+          "score": 63.55831478489983,
+          "independent_score": 63.55831478489983,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            63.55831478489983,
+            63.12881684161426,
+            59.28369805628883,
+            41.22480043147603
+          ],
+          "features": {
+            "high_minus_low": 65.85908943475147,
+            "frame_change": 65.72945120836516,
+            "mid_minus_outer": 56.380932084585965,
+            "relative_energy": 66.26378641189672
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.004083072144865696,
+          "ci95": [
+            -0.001436031883253186,
+            0.011348811952730646
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.003379658166679178,
+              "ci95": [
+                -0.005504102905520369,
+                0.012648205637220399
+              ]
+            },
+            "frame_change": {
+              "delta": 0.011727784187669954,
+              "ci95": [
+                -0.00174917181275358,
+                0.02707930143375421
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.004668057706268769,
+              "ci95": [
+                -0.004908471074648979,
+                0.015292452277590655
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0034432114811551173,
+              "ci95": [
+                -0.008741999100588416,
+                0.0019426024925373025
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.004083072144865696,
+          "ci95": [
+            -0.001436031883253186,
+            0.011348811952730646
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.003379658166679178,
+              "ci95": [
+                -0.005504102905520369,
+                0.012648205637220399
+              ]
+            },
+            "frame_change": {
+              "delta": 0.011727784187669954,
+              "ci95": [
+                -0.00174917181275358,
+                0.02707930143375421
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.004668057706268769,
+              "ci95": [
+                -0.004908471074648979,
+                0.015292452277590655
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0034432114811551173,
+              "ci95": [
+                -0.008741999100588416,
+                0.0019426024925373025
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 63.55423171275497,
+            "independent_score": 63.55423171275497,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              63.55423171275497,
+              63.124792652813774,
+              59.281209264850084,
+              41.218602508621224
+            ],
+            "features": {
+              "high_minus_low": 65.85570977658479,
+              "frame_change": 65.71772342417749,
+              "mid_minus_outer": 56.376264026879696,
+              "relative_energy": 66.26722962337787
+            }
+          },
+          "with_block1": {
+            "score": 66.71780303880301,
+            "independent_score": 66.71780303880301,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              66.71780303880301,
+              66.34955423821539,
+              63.92175218603068,
+              51.28370205059258
+            ],
+            "features": {
+              "high_minus_low": 69.39351845914419,
+              "frame_change": 68.10881352387446,
+              "mid_minus_outer": 61.37503221824843,
+              "relative_energy": 67.99384795394496
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 3.1635713260480482,
+            "ci95": [
+              2.439802663127164,
+              4.098840096939352
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 3.537808682559401,
+                "ci95": [
+                  2.365235821053763,
+                  4.954920989391105
+                ]
+              },
+              "frame_change": {
+                "delta": 2.3910900996969673,
+                "ci95": [
+                  2.1126444169901735,
+                  2.72918040015024
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 4.9987681913687325,
+                "ci95": [
+                  3.09537124261885,
+                  7.166278678381018
+                ]
+              },
+              "relative_energy": {
+                "delta": 1.7266183305670921,
+                "ci95": [
+                  1.2088167803208698,
+                  2.311669948841828
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "7": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 61.94922886496455,
+          "independent_score": 61.94922886496455,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            61.94922886496455,
+            61.499657338706115,
+            57.29524452923463,
+            39.59873489464519
+          ],
+          "features": {
+            "high_minus_low": 63.56371051275113,
+            "frame_change": 63.76766660680313,
+            "mid_minus_outer": 54.72060258478957,
+            "relative_energy": 65.74493575551439
+          }
+        },
+        "bypass": {
+          "score": 61.94922886496455,
+          "independent_score": 61.94922886496455,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            61.94922886496455,
+            61.499657338706115,
+            57.29524452923463,
+            39.59873489464519
+          ],
+          "features": {
+            "high_minus_low": 63.56371051275113,
+            "frame_change": 63.76766660680313,
+            "mid_minus_outer": 54.72060258478957,
+            "relative_energy": 65.74493575551439
+          }
+        },
+        "adapted": {
+          "score": 61.953496142768174,
+          "independent_score": 61.953496142768174,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            61.953496142768174,
+            61.50300431737459,
+            57.2979178771212,
+            39.60522934729319
+          ],
+          "features": {
+            "high_minus_low": 63.565695737258245,
+            "frame_change": 63.78086031885467,
+            "mid_minus_outer": 54.72522361944223,
+            "relative_energy": 65.74220489551756
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.004267277803622349,
+          "ci95": [
+            -0.0003538810095665034,
+            0.009501708424789255
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0019852245071163566,
+              "ci95": [
+                -0.006548547062170407,
+                0.012555419988911238
+              ]
+            },
+            "frame_change": {
+              "delta": 0.013193712051538853,
+              "ci95": [
+                0.006738543857406576,
+                0.01920041114022428
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.004621034652664946,
+              "ci95": [
+                -0.004108726947892549,
+                0.013362809113982082
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.002730859996830759,
+              "ci95": [
+                -0.008697459701819099,
+                0.0029455651563445417
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.004267277803622349,
+          "ci95": [
+            -0.0003538810095665034,
+            0.009501708424789255
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0019852245071163566,
+              "ci95": [
+                -0.006548547062170407,
+                0.012555419988911238
+              ]
+            },
+            "frame_change": {
+              "delta": 0.013193712051538853,
+              "ci95": [
+                0.006738543857406576,
+                0.01920041114022428
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.004621034652664946,
+              "ci95": [
+                -0.004108726947892549,
+                0.013362809113982082
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.002730859996830759,
+              "ci95": [
+                -0.008697459701819099,
+                0.0029455651563445417
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 61.94922886496455,
+            "independent_score": 61.94922886496455,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              61.94922886496455,
+              61.499657338706115,
+              57.29524452923463,
+              39.59873489464519
+            ],
+            "features": {
+              "high_minus_low": 63.56371051275113,
+              "frame_change": 63.76766660680313,
+              "mid_minus_outer": 54.72060258478957,
+              "relative_energy": 65.74493575551439
+            }
+          },
+          "with_block1": {
+            "score": 65.93488792994624,
+            "independent_score": 65.93488792994624,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              65.93488792994624,
+              65.55960846361444,
+              62.99813640797473,
+              50.670266681394324
+            ],
+            "features": {
+              "high_minus_low": 68.11571883417753,
+              "frame_change": 67.15380921375308,
+              "mid_minus_outer": 60.59867129163759,
+              "relative_energy": 67.87135238021675
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 3.9856590649816805,
+            "ci95": [
+              3.3023236724348544,
+              4.81332125112033
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 4.552008321426399,
+                "ci95": [
+                  3.286593708707756,
+                  6.024759508557031
+                ]
+              },
+              "frame_change": {
+                "delta": 3.386142606949946,
+                "ci95": [
+                  2.917614743752693,
+                  3.912910650610685
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 5.878068706848019,
+                "ci95": [
+                  4.0762006422824575,
+                  8.010257858416027
+                ]
+              },
+              "relative_energy": {
+                "delta": 2.126416624702358,
+                "ci95": [
+                  1.720541472989564,
+                  2.5774909558248855
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "8": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 60.2702363765909,
+          "independent_score": 60.2702363765909,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            60.2702363765909,
+            59.60052684973331,
+            55.159253081715356,
+            37.30090530511492
+          ],
+          "features": {
+            "high_minus_low": 61.02812481491128,
+            "frame_change": 63.24487920115194,
+            "mid_minus_outer": 52.002983606318764,
+            "relative_energy": 64.80495788398163
+          }
+        },
+        "bypass": {
+          "score": 60.2702363765909,
+          "independent_score": 60.2702363765909,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            60.2702363765909,
+            59.60052684973331,
+            55.159253081715356,
+            37.30090530511492
+          ],
+          "features": {
+            "high_minus_low": 61.02812481491128,
+            "frame_change": 63.24487920115194,
+            "mid_minus_outer": 52.002983606318764,
+            "relative_energy": 64.80495788398163
+          }
+        },
+        "adapted": {
+          "score": 60.2709040659266,
+          "independent_score": 60.2709040659266,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            60.2709040659266,
+            59.60091485096733,
+            55.15915251761662,
+            37.30699201145077
+          ],
+          "features": {
+            "high_minus_low": 61.03293027841992,
+            "frame_change": 63.24666507892693,
+            "mid_minus_outer": 52.00710237994745,
+            "relative_energy": 64.79691852641211
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.0006676893356996061,
+          "ci95": [
+            -0.0036809663283539963,
+            0.004573137547681448
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.004805463508638752,
+              "ci95": [
+                -0.004490546951951657,
+                0.017149283147722905
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0017858777749921728,
+              "ci95": [
+                -0.006567126717426319,
+                0.009116219066312325
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.004118773628682959,
+              "ci95": [
+                -0.004755496733706365,
+                0.013213235153215304
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.00803935756951546,
+              "ci95": [
+                -0.01852480681970974,
+                0.0014814568197532756
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0006676893356996061,
+          "ci95": [
+            -0.0036809663283539963,
+            0.004573137547681448
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.004805463508638752,
+              "ci95": [
+                -0.004490546951951657,
+                0.017149283147722905
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0017858777749921728,
+              "ci95": [
+                -0.006567126717426319,
+                0.009116219066312325
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.004118773628682959,
+              "ci95": [
+                -0.004755496733706365,
+                0.013213235153215304
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.00803935756951546,
+              "ci95": [
+                -0.01852480681970974,
+                0.0014814568197532756
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 60.2702363765909,
+            "independent_score": 60.2702363765909,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              60.2702363765909,
+              59.60052684973331,
+              55.159253081715356,
+              37.30090530511492
+            ],
+            "features": {
+              "high_minus_low": 61.02812481491128,
+              "frame_change": 63.24487920115194,
+              "mid_minus_outer": 52.002983606318764,
+              "relative_energy": 64.80495788398163
+            }
+          },
+          "with_block1": {
+            "score": 65.32451240881848,
+            "independent_score": 65.32451240881848,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              65.32451240881848,
+              64.89470736240608,
+              62.236654675507225,
+              49.58045199278314
+            ],
+            "features": {
+              "high_minus_low": 67.0510833628204,
+              "frame_change": 67.19294741853363,
+              "mid_minus_outer": 59.583790502719246,
+              "relative_energy": 67.47022835120062
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 5.054276032227573,
+            "ci95": [
+              4.211162780927333,
+              6.015315774722281
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 6.022958547909127,
+                "ci95": [
+                  4.371527558872949,
+                  8.002569289817327
+                ]
+              },
+              "frame_change": {
+                "delta": 3.948068217381696,
+                "ci95": [
+                  3.521920470887183,
+                  4.4329711711864235
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 7.580806896400482,
+                "ci95": [
+                  5.221443111219255,
+                  10.258471260724468
+                ]
+              },
+              "relative_energy": {
+                "delta": 2.6652704672189884,
+                "ci95": [
+                  2.0593159358279878,
+                  3.3665949254543555
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "9": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 58.23009868009612,
+          "independent_score": 58.23009868009612,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            58.23009868009612,
+            57.58801000768787,
+            53.05332566649426,
+            35.32224926454303
+          ],
+          "features": {
+            "high_minus_low": 57.890070296771114,
+            "frame_change": 62.27296377377025,
+            "mid_minus_outer": 48.92124475816484,
+            "relative_energy": 63.83611589167829
+          }
+        },
+        "bypass": {
+          "score": 58.23009868009612,
+          "independent_score": 58.23009868009612,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            58.23009868009612,
+            57.58801000768787,
+            53.05332566649426,
+            35.32224926454303
+          ],
+          "features": {
+            "high_minus_low": 57.890070296771114,
+            "frame_change": 62.27296377377025,
+            "mid_minus_outer": 48.92124475816484,
+            "relative_energy": 63.83611589167829
+          }
+        },
+        "adapted": {
+          "score": 58.228516857449314,
+          "independent_score": 58.228516857449314,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            58.228516857449314,
+            57.58686639107496,
+            53.05360923319734,
+            35.32800315164968
+          ],
+          "features": {
+            "high_minus_low": 57.89093291368926,
+            "frame_change": 62.27555713588758,
+            "mid_minus_outer": 48.917677831031995,
+            "relative_energy": 63.82989954918842
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": -0.0015818226468091723,
+          "ci95": [
+            -0.008052816918107419,
+            0.00588678052585475
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0008626169181482624,
+              "ci95": [
+                -0.013275561691872717,
+                0.01764990063262387
+              ]
+            },
+            "frame_change": {
+              "delta": 0.002593362117330855,
+              "ci95": [
+                -0.003149374328897814,
+                0.00954219652181045
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.003566927132844455,
+              "ci95": [
+                -0.016236737928680613,
+                0.009487545818508634
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0062163424898713515,
+              "ci95": [
+                -0.013224248349008505,
+                0.0010715936476239853
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0015818226468091723,
+          "ci95": [
+            -0.008052816918107419,
+            0.00588678052585475
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0008626169181482624,
+              "ci95": [
+                -0.013275561691872717,
+                0.01764990063262387
+              ]
+            },
+            "frame_change": {
+              "delta": 0.002593362117330855,
+              "ci95": [
+                -0.003149374328897814,
+                0.00954219652181045
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.003566927132844455,
+              "ci95": [
+                -0.016236737928680613,
+                0.009487545818508634
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0062163424898713515,
+              "ci95": [
+                -0.013224248349008505,
+                0.0010715936476239853
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 58.23009868009612,
+            "independent_score": 58.23009868009612,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              58.23009868009612,
+              57.58801000768787,
+              53.05332566649426,
+              35.32224926454303
+            ],
+            "features": {
+              "high_minus_low": 57.890070296771114,
+              "frame_change": 62.27296377377025,
+              "mid_minus_outer": 48.92124475816484,
+              "relative_energy": 63.83611589167829
+            }
+          },
+          "with_block1": {
+            "score": 64.93239423116732,
+            "independent_score": 64.93239423116732,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              64.93239423116732,
+              64.49435707781939,
+              61.69684647584239,
+              48.734719592900035
+            ],
+            "features": {
+              "high_minus_low": 66.28818958354567,
+              "frame_change": 66.93333399200058,
+              "mid_minus_outer": 59.016708481667976,
+              "relative_energy": 67.49134486745503
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 6.702295551071192,
+            "ci95": [
+              5.6291865964024845,
+              7.907504279398038
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 8.398119286774559,
+                "ci95": [
+                  6.0486695399623835,
+                  11.224265605879046
+                ]
+              },
+              "frame_change": {
+                "delta": 4.660370218230334,
+                "ci95": [
+                  4.142601498192408,
+                  5.268927336120225
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 10.095463723503137,
+                "ci95": [
+                  7.337876462820142,
+                  13.119916987469521
+                ]
+              },
+              "relative_energy": {
+                "delta": 3.655228975776737,
+                "ci95": [
+                  2.911708015800481,
+                  4.4881721598058135
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "10": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 55.74252737761246,
+          "independent_score": 55.74252737761246,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            55.74252737761246,
+            55.17390181863345,
+            50.40163428054762,
+            32.35437889455665
+          ],
+          "features": {
+            "high_minus_low": 54.621837239910306,
+            "frame_change": 60.322111577808,
+            "mid_minus_outer": 46.00146986900907,
+            "relative_energy": 62.02469082372245
+          }
+        },
+        "bypass": {
+          "score": 55.74252737761246,
+          "independent_score": 55.74252737761246,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            55.74252737761246,
+            55.17390181863345,
+            50.40163428054762,
+            32.35437889455665
+          ],
+          "features": {
+            "high_minus_low": 54.621837239910306,
+            "frame_change": 60.322111577808,
+            "mid_minus_outer": 46.00146986900907,
+            "relative_energy": 62.02469082372245
+          }
+        },
+        "adapted": {
+          "score": 55.743053306035264,
+          "independent_score": 55.743053306035264,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            55.743053306035264,
+            55.175027474852214,
+            50.40433637687655,
+            32.36387823544192
+          ],
+          "features": {
+            "high_minus_low": 54.618127663901376,
+            "frame_change": 60.33248789752395,
+            "mid_minus_outer": 45.99746366532413,
+            "relative_energy": 62.024133997391615
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.0005259284228102956,
+          "ci95": [
+            -0.005255092934772021,
+            0.0072314417287871295
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.003709576008930071,
+              "ci95": [
+                -0.013625680087124259,
+                0.008104818203447186
+              ]
+            },
+            "frame_change": {
+              "delta": 0.010376319715945215,
+              "ci95": [
+                0.0013056980178065558,
+                0.020391231240225238
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.004006203684937759,
+              "ci95": [
+                -0.016120982401771223,
+                0.008412695833285778
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.000556826330836202,
+              "ci95": [
+                -0.006414886872380165,
+                0.005075883406953526
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0005259284228102956,
+          "ci95": [
+            -0.005255092934772021,
+            0.0072314417287871295
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.003709576008930071,
+              "ci95": [
+                -0.013625680087124259,
+                0.008104818203447186
+              ]
+            },
+            "frame_change": {
+              "delta": 0.010376319715945215,
+              "ci95": [
+                0.0013056980178065558,
+                0.020391231240225238
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.004006203684937759,
+              "ci95": [
+                -0.016120982401771223,
+                0.008412695833285778
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.000556826330836202,
+              "ci95": [
+                -0.006414886872380165,
+                0.005075883406953526
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 55.74252737761246,
+            "independent_score": 55.74252737761246,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              55.74252737761246,
+              55.17390181863345,
+              50.40163428054762,
+              32.35437889455665
+            ],
+            "features": {
+              "high_minus_low": 54.621837239910306,
+              "frame_change": 60.322111577808,
+              "mid_minus_outer": 46.00146986900907,
+              "relative_energy": 62.02469082372245
+            }
+          },
+          "with_block1": {
+            "score": 64.35710155879474,
+            "independent_score": 64.35710155879474,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              64.35710155879474,
+              63.918096251842215,
+              61.017535845745265,
+              47.60141293716686
+            ],
+            "features": {
+              "high_minus_low": 65.61274942963189,
+              "frame_change": 65.92070061794155,
+              "mid_minus_outer": 59.028046514357,
+              "relative_energy": 66.86690967324856
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 8.614574181182292,
+            "ci95": [
+              7.291627161507413,
+              10.07649581730164
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 10.990912189721584,
+                "ci95": [
+                  7.4722120906278215,
+                  15.3821897879812
+                ]
+              },
+              "frame_change": {
+                "delta": 5.598589040133547,
+                "ci95": [
+                  4.8687015872783865,
+                  6.345987111023601
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 13.02657664534793,
+                "ci95": [
+                  10.421141260236386,
+                  15.710601573037714
+                ]
+              },
+              "relative_energy": {
+                "delta": 4.842218849526105,
+                "ci95": [
+                  3.788965877971191,
+                  5.981976107482152
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "11": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 54.343916868124396,
+          "independent_score": 54.343916868124396,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            54.343916868124396,
+            53.78812606272187,
+            48.922449828736525,
+            31.03891888147381
+          ],
+          "features": {
+            "high_minus_low": 52.31854954526678,
+            "frame_change": 59.90644351748327,
+            "mid_minus_outer": 43.813473851498706,
+            "relative_energy": 61.337200558248824
+          }
+        },
+        "bypass": {
+          "score": 54.343916868124396,
+          "independent_score": 54.343916868124396,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            54.343916868124396,
+            53.78812606272187,
+            48.922449828736525,
+            31.03891888147381
+          ],
+          "features": {
+            "high_minus_low": 52.31854954526678,
+            "frame_change": 59.90644351748327,
+            "mid_minus_outer": 43.813473851498706,
+            "relative_energy": 61.337200558248824
+          }
+        },
+        "adapted": {
+          "score": 54.34611534773322,
+          "independent_score": 54.34611534773322,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            54.34611534773322,
+            53.79099570826409,
+            48.92687787407627,
+            31.048429704306475
+          ],
+          "features": {
+            "high_minus_low": 52.313567726823386,
+            "frame_change": 59.91710409102177,
+            "mid_minus_outer": 43.81273538560043,
+            "relative_energy": 61.34105418748729
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.0021984796088254654,
+          "ci95": [
+            -0.002353421545863421,
+            0.007260437204751152
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.004981818443390296,
+              "ci95": [
+                -0.014224711821140445,
+                0.004752016782443734
+              ]
+            },
+            "frame_change": {
+              "delta": 0.010660573538501694,
+              "ci95": [
+                0.004854750336142466,
+                0.016763944771917318
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0007384658982729775,
+              "ci95": [
+                -0.00977442261793655,
+                0.0089438645155976
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0038536292384634407,
+              "ci95": [
+                -0.0040412541249017055,
+                0.01159401507758044
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0021984796088254654,
+          "ci95": [
+            -0.002353421545863421,
+            0.007260437204751152
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.004981818443390296,
+              "ci95": [
+                -0.014224711821140445,
+                0.004752016782443734
+              ]
+            },
+            "frame_change": {
+              "delta": 0.010660573538501694,
+              "ci95": [
+                0.004854750336142466,
+                0.016763944771917318
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0007384658982729775,
+              "ci95": [
+                -0.00977442261793655,
+                0.0089438645155976
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0038536292384634407,
+              "ci95": [
+                -0.0040412541249017055,
+                0.01159401507758044
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 54.343916868124396,
+            "independent_score": 54.343916868124396,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              54.343916868124396,
+              53.78812606272187,
+              48.922449828736525,
+              31.03891888147381
+            ],
+            "features": {
+              "high_minus_low": 52.31854954526678,
+              "frame_change": 59.90644351748327,
+              "mid_minus_outer": 43.813473851498706,
+              "relative_energy": 61.337200558248824
+            }
+          },
+          "with_block1": {
+            "score": 64.16811200966367,
+            "independent_score": 64.16811200966367,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              64.16811200966367,
+              63.69416454019937,
+              60.802321357939476,
+              47.33667809935461
+            ],
+            "features": {
+              "high_minus_low": 65.35943303989824,
+              "frame_change": 65.85597612960774,
+              "mid_minus_outer": 58.62273464897868,
+              "relative_energy": 66.83430422017005
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 9.824195141539283,
+            "ci95": [
+              8.366681888788946,
+              11.45869112993306
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 13.040883494631458,
+                "ci95": [
+                  8.745313657555883,
+                  18.47231089774326
+                ]
+              },
+              "frame_change": {
+                "delta": 5.949532612124472,
+                "ci95": [
+                  5.188860492159924,
+                  6.742597670223962
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 14.809260797479972,
+                "ci95": [
+                  12.205801696204007,
+                  17.27435184052035
+                ]
+              },
+              "relative_energy": {
+                "delta": 5.49710366192123,
+                "ci95": [
+                  4.392370418249161,
+                  6.6315785007813535
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "12": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 53.33314703940248,
+          "independent_score": 53.33314703940248,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            53.33314703940248,
+            52.81890050690929,
+            48.01775267943127,
+            30.564952462220262
+          ],
+          "features": {
+            "high_minus_low": 50.427345517603484,
+            "frame_change": 60.435850803170574,
+            "mid_minus_outer": 41.74289793514252,
+            "relative_energy": 60.72649390169338
+          }
+        },
+        "bypass": {
+          "score": 53.33314703940248,
+          "independent_score": 53.33314703940248,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            53.33314703940248,
+            52.81890050690929,
+            48.01775267943127,
+            30.564952462220262
+          ],
+          "features": {
+            "high_minus_low": 50.427345517603484,
+            "frame_change": 60.435850803170574,
+            "mid_minus_outer": 41.74289793514252,
+            "relative_energy": 60.72649390169338
+          }
+        },
+        "adapted": {
+          "score": 53.33054652507505,
+          "independent_score": 53.33054652507505,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            53.33054652507505,
+            52.81766363174882,
+            48.019951928509194,
+            30.57302733036078
+          ],
+          "features": {
+            "high_minus_low": 50.423599379294515,
+            "frame_change": 60.439831274001534,
+            "mid_minus_outer": 41.7338209135192,
+            "relative_energy": 60.72493453348494
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": -0.002600514327442127,
+          "ci95": [
+            -0.007353596581979094,
+            0.002075780803108163
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.0037461383089691935,
+              "ci95": [
+                -0.012396220283112314,
+                0.0056265777441838645
+              ]
+            },
+            "frame_change": {
+              "delta": 0.003980470830960314,
+              "ci95": [
+                -0.004744627419010961,
+                0.01156447777089209
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.009077021623319581,
+              "ci95": [
+                -0.014355386957633698,
+                -0.0038343302473830255
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0015593682084400484,
+              "ci95": [
+                -0.009565057202192761,
+                0.005504673285089011
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.002600514327442127,
+          "ci95": [
+            -0.007353596581979094,
+            0.002075780803108163
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.0037461383089691935,
+              "ci95": [
+                -0.012396220283112314,
+                0.0056265777441838645
+              ]
+            },
+            "frame_change": {
+              "delta": 0.003980470830960314,
+              "ci95": [
+                -0.004744627419010961,
+                0.01156447777089209
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.009077021623319581,
+              "ci95": [
+                -0.014355386957633698,
+                -0.0038343302473830255
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0015593682084400484,
+              "ci95": [
+                -0.009565057202192761,
+                0.005504673285089011
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 53.33314703940248,
+            "independent_score": 53.33314703940248,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              53.33314703940248,
+              52.81890050690929,
+              48.01775267943127,
+              30.564952462220262
+            ],
+            "features": {
+              "high_minus_low": 50.427345517603484,
+              "frame_change": 60.435850803170574,
+              "mid_minus_outer": 41.74289793514252,
+              "relative_energy": 60.72649390169338
+            }
+          },
+          "with_block1": {
+            "score": 64.07204329961814,
+            "independent_score": 64.07204329961814,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              64.07204329961814,
+              63.6382179315499,
+              60.88267552041801,
+              47.50613610821698
+            ],
+            "features": {
+              "high_minus_low": 64.90609736084645,
+              "frame_change": 66.40379505239333,
+              "mid_minus_outer": 58.28859239741806,
+              "relative_energy": 66.68968838781477
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 10.738896260215661,
+            "ci95": [
+              9.172249340279366,
+              12.523494048479069
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 14.47875184324296,
+                "ci95": [
+                  9.670632554652855,
+                  20.68027544959907
+                ]
+              },
+              "frame_change": {
+                "delta": 5.967944249222761,
+                "ci95": [
+                  5.209965079854313,
+                  6.762804806795561
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 16.545694462275534,
+                "ci95": [
+                  13.918339428669556,
+                  18.989621747776205
+                ]
+              },
+              "relative_energy": {
+                "delta": 5.963194486121388,
+                "ci95": [
+                  4.792939016989869,
+                  7.153189500490547
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "13": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 51.75308995390374,
+          "independent_score": 51.75308995390374,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.75308995390374,
+            51.33025906316081,
+            46.7343521241014,
+            29.878807946812103
+          ],
+          "features": {
+            "high_minus_low": 48.66612557183066,
+            "frame_change": 59.32345419951718,
+            "mid_minus_outer": 39.328700987155386,
+            "relative_energy": 59.694079057111715
+          }
+        },
+        "bypass": {
+          "score": 51.75337668264677,
+          "independent_score": 51.75337668264677,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.75337668264677,
+            51.33070191367372,
+            46.73475477081609,
+            29.881883138083154
+          ],
+          "features": {
+            "high_minus_low": 48.66773185438452,
+            "frame_change": 59.326433480129936,
+            "mid_minus_outer": 39.333312428769254,
+            "relative_energy": 59.68602896730335
+          }
+        },
+        "adapted": {
+          "score": 51.750726594016015,
+          "independent_score": 51.750726594016015,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.750726594016015,
+            51.3293152257565,
+            46.73560583425131,
+            29.887486630000588
+          ],
+          "features": {
+            "high_minus_low": 48.66291930031911,
+            "frame_change": 59.33099048747816,
+            "mid_minus_outer": 39.32088476841954,
+            "relative_energy": 59.68811181984724
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": -0.0023633598877239592,
+          "ci95": [
+            -0.0088675486036073,
+            0.004327842649166767
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.003206271511551506,
+              "ci95": [
+                -0.019116012453168095,
+                0.013339638886460206
+              ]
+            },
+            "frame_change": {
+              "delta": 0.007536287960981269,
+              "ci95": [
+                -0.002795136249397778,
+                0.016797701810929048
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.007816218735847258,
+              "ci95": [
+                -0.015853047602725035,
+                0.000839519380534694
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.005967237264478342,
+              "ci95": [
+                -0.01708927600093695,
+                0.004889185411204795
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0026500886307534444,
+          "ci95": [
+            -0.009208124627611268,
+            0.003280558408113561
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.004812554065409813,
+              "ci95": [
+                -0.016615833330894957,
+                0.006422926100452208
+              ]
+            },
+            "frame_change": {
+              "delta": 0.004557007348225284,
+              "ci95": [
+                -0.003895063860468539,
+                0.012234328042116082
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.012427660349715097,
+              "ci95": [
+                -0.020978187169363772,
+                -0.003599838081370699
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.002082852543885849,
+              "ci95": [
+                -0.005717660921659906,
+                0.009186367266096696
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.00028672874302948514,
+          "ci95": [
+            -0.004524233955117118,
+            0.005533962887597926
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.001606282553858307,
+              "ci95": [
+                -0.012503362282491538,
+                0.01663586522684745
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0029792806127559857,
+              "ci95": [
+                -0.004243967009710836,
+                0.00960983930982734
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.004611441613867839,
+              "ci95": [
+                -0.0031201277294599095,
+                0.013258686233577595
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.008050089808364191,
+              "ci95": [
+                -0.01590079535542923,
+                0.0001452544712748246
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 51.75308995390374,
+            "independent_score": 51.75308995390374,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              51.75308995390374,
+              51.33025906316081,
+              46.7343521241014,
+              29.878807946812103
+            ],
+            "features": {
+              "high_minus_low": 48.66612557183066,
+              "frame_change": 59.32345419951718,
+              "mid_minus_outer": 39.328700987155386,
+              "relative_energy": 59.694079057111715
+            }
+          },
+          "with_block1": {
+            "score": 63.67894579492665,
+            "independent_score": 63.67894579492665,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              63.67894579492665,
+              63.23523041243398,
+              60.433471906484414,
+              47.200025523042086
+            ],
+            "features": {
+              "high_minus_low": 64.35585604402564,
+              "frame_change": 66.39188147613804,
+              "mid_minus_outer": 57.826583350690065,
+              "relative_energy": 66.14146230885282
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 11.925855841022907,
+            "ci95": [
+              10.269615496240172,
+              13.87010083062638
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 15.68973047219498,
+                "ci95": [
+                  10.758166792376619,
+                  22.066664227656922
+                ]
+              },
+              "frame_change": {
+                "delta": 7.068427276620859,
+                "ci95": [
+                  5.899597665332547,
+                  8.173541899360258
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 18.49788236353468,
+                "ci95": [
+                  15.937130776390903,
+                  20.873376690280786
+                ]
+              },
+              "relative_energy": {
+                "delta": 6.447383251741108,
+                "ci95": [
+                  5.131298576779279,
+                  7.778191510603117
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "14": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 51.243198111284016,
+          "independent_score": 51.243198111284016,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.243198111284016,
+            50.88396723463292,
+            46.5467427621399,
+            29.797656349815682
+          ],
+          "features": {
+            "high_minus_low": 47.49960824250986,
+            "frame_change": 59.40709382172985,
+            "mid_minus_outer": 38.3012894403183,
+            "relative_energy": 59.764800940578056
+          }
+        },
+        "bypass": {
+          "score": 51.23910226404826,
+          "independent_score": 51.23910226404826,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.23910226404826,
+            50.88165356101545,
+            46.54876313390628,
+            29.813215324200666
+          ],
+          "features": {
+            "high_minus_low": 47.509840541303625,
+            "frame_change": 59.42011905525244,
+            "mid_minus_outer": 38.28586986994505,
+            "relative_energy": 59.74057958969192
+          }
+        },
+        "adapted": {
+          "score": 51.23651567581024,
+          "independent_score": 51.23651567581024,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.23651567581024,
+            50.88005776270459,
+            46.55029374273329,
+            29.820537988767864
+          ],
+          "features": {
+            "high_minus_low": 47.50987253541248,
+            "frame_change": 59.42429889681884,
+            "mid_minus_outer": 38.273152160818256,
+            "relative_energy": 59.73873911019139
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": -0.006682435473775783,
+          "ci95": [
+            -0.014899801489274899,
+            0.002531406077380472
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.010264292902618877,
+              "ci95": [
+                -0.015253769579728349,
+                0.038518632187770206
+              ]
+            },
+            "frame_change": {
+              "delta": 0.017205075088988053,
+              "ci95": [
+                0.004701637581634976,
+                0.028423142908867403
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.028137279500043633,
+              "ci95": [
+                -0.040184117527238605,
+                -0.015480668979512318
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.02606183038666643,
+              "ci95": [
+                -0.035292982263761805,
+                -0.017670795036295674
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0025865882380191607,
+          "ci95": [
+            -0.008756597219190176,
+            0.0036630418314635062
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 3.1994108852018144e-05,
+              "ci95": [
+                -0.00940595350469504,
+                0.012255522353011012
+              ]
+            },
+            "frame_change": {
+              "delta": 0.004179841566397613,
+              "ci95": [
+                -0.006532502150220587,
+                0.011941232971610915
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.012717709126796706,
+              "ci95": [
+                -0.02304791343440158,
+                -0.0017937192029707754
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0018404795005295682,
+              "ci95": [
+                -0.00940087625186905,
+                0.005674451273961797
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": -0.004095847235756622,
+          "ci95": [
+            -0.01029541465471615,
+            0.0023403244132513767
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.010232298793766859,
+              "ci95": [
+                -0.013433284470657725,
+                0.033652250958407494
+              ]
+            },
+            "frame_change": {
+              "delta": 0.01302523352259044,
+              "ci95": [
+                0.004218772500147061,
+                0.022013564068429754
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.015419570373246927,
+              "ci95": [
+                -0.026446561581731844,
+                -0.0040199587010986805
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.02422135088613686,
+              "ci95": [
+                -0.03230513789493372,
+                -0.017136040799400124
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 51.243198111284016,
+            "independent_score": 51.243198111284016,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              51.243198111284016,
+              50.88396723463292,
+              46.5467427621399,
+              29.797656349815682
+            ],
+            "features": {
+              "high_minus_low": 47.49960824250986,
+              "frame_change": 59.40709382172985,
+              "mid_minus_outer": 38.3012894403183,
+              "relative_energy": 59.764800940578056
+            }
+          },
+          "with_block1": {
+            "score": 63.59502451319429,
+            "independent_score": 63.59502451319429,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              63.59502451319429,
+              63.18385217260726,
+              60.57057412939855,
+              47.46199116999958
+            ],
+            "features": {
+              "high_minus_low": 63.96195971637649,
+              "frame_change": 66.7521244692852,
+              "mid_minus_outer": 57.67632380112173,
+              "relative_energy": 65.98969006599371
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 12.35182640191027,
+            "ci95": [
+              10.750224538244415,
+              14.246276356177583
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 16.462351473866633,
+                "ci95": [
+                  11.611155223232918,
+                  22.799964545650752
+                ]
+              },
+              "frame_change": {
+                "delta": 7.345030647555355,
+                "ci95": [
+                  6.143906613716359,
+                  8.500468661908036
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 19.375034360803433,
+                "ci95": [
+                  16.9145202807473,
+                  21.633080320642314
+                ]
+              },
+              "relative_energy": {
+                "delta": 6.2248891254156575,
+                "ci95": [
+                  5.001238501333844,
+                  7.479524888879194
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "15": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 51.20579936134301,
+          "independent_score": 51.20579936134301,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.20579936134301,
+            50.91702275288936,
+            46.89243578299435,
+            30.572905561144722
+          ],
+          "features": {
+            "high_minus_low": 47.352330100543405,
+            "frame_change": 59.19975203698178,
+            "mid_minus_outer": 38.957297794842574,
+            "relative_energy": 59.31381751300427
+          }
+        },
+        "bypass": {
+          "score": 51.19173271480466,
+          "independent_score": 51.19173271480466,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.19173271480466,
+            50.90635706217547,
+            46.88749028682333,
+            30.587259932788463
+          ],
+          "features": {
+            "high_minus_low": 47.33856254882589,
+            "frame_change": 59.20551992213412,
+            "mid_minus_outer": 38.927808371064756,
+            "relative_energy": 59.29504001719385
+          }
+        },
+        "adapted": {
+          "score": 51.19143029098985,
+          "independent_score": 51.19143029098985,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            51.19143029098985,
+            50.90679008305865,
+            46.88944144591186,
+            30.594451741887212
+          ],
+          "features": {
+            "high_minus_low": 47.34161247540657,
+            "frame_change": 59.21309625780638,
+            "mid_minus_outer": 38.91192683101268,
+            "relative_energy": 59.29908559973378
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": -0.014369070353154711,
+          "ci95": [
+            -0.026290206578977893,
+            -0.0019025276120887202
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.010717625136834386,
+              "ci95": [
+                -0.03931626803875101,
+                0.017996300182357313
+              ]
+            },
+            "frame_change": {
+              "delta": 0.013344220824599518,
+              "ci95": [
+                0.005155015636836247,
+                0.022361290172573333
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.04537096382989603,
+              "ci95": [
+                -0.07001213092256062,
+                -0.020968174484295363
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.01473191327048795,
+              "ci95": [
+                -0.029799078814150625,
+                -0.0003911904163699025
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0003024238148032765,
+          "ci95": [
+            -0.006811367754837372,
+            0.006415724988161653
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.003049926580679596,
+              "ci95": [
+                -0.009724403423607518,
+                0.01924729171421546
+              ]
+            },
+            "frame_change": {
+              "delta": 0.007576335672254686,
+              "ci95": [
+                -0.0028192171680425206,
+                0.016267685560885425
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.01588154005207798,
+              "ci95": [
+                -0.0283472351603967,
+                -0.0017702413206823332
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.004045582539930592,
+              "ci95": [
+                -0.003874629415076569,
+                0.011795657053873218
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": -0.014066646538351435,
+          "ci95": [
+            -0.023448967511325636,
+            -0.003951935809084532
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.013767551717513982,
+              "ci95": [
+                -0.03800318440268615,
+                0.008835500066782461
+              ]
+            },
+            "frame_change": {
+              "delta": 0.005767885152344832,
+              "ci95": [
+                -0.0029816790356310464,
+                0.01675895863076311
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.029489423777818047,
+              "ci95": [
+                -0.05109242053708378,
+                -0.00827840493045572
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.018777495810418543,
+              "ci95": [
+                -0.03061434030130883,
+                -0.006493557275040555
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 51.20579936134301,
+            "independent_score": 51.20579936134301,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              51.20579936134301,
+              50.91702275288936,
+              46.89243578299435,
+              30.572905561144722
+            ],
+            "features": {
+              "high_minus_low": 47.352330100543405,
+              "frame_change": 59.19975203698178,
+              "mid_minus_outer": 38.957297794842574,
+              "relative_energy": 59.31381751300427
+            }
+          },
+          "with_block1": {
+            "score": 63.60223228500933,
+            "independent_score": 63.60223228500933,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              63.60223228500933,
+              63.19985790965291,
+              60.6033486065042,
+              47.71692273450136
+            ],
+            "features": {
+              "high_minus_low": 63.9499669965883,
+              "frame_change": 66.80061593421016,
+              "mid_minus_outer": 57.811385930539274,
+              "relative_energy": 65.84696027869958
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 12.396432923666323,
+            "ci95": [
+              10.72482575794131,
+              14.402840076857762
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 16.597636896044897,
+                "ci95": [
+                  11.489444543259157,
+                  23.309452822065335
+                ]
+              },
+              "frame_change": {
+                "delta": 7.600863897228379,
+                "ci95": [
+                  6.4192687932426855,
+                  8.797735982409318
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 18.8540881356967,
+                "ci95": [
+                  16.536776497561643,
+                  21.008608275365898
+                ]
+              },
+              "relative_energy": {
+                "delta": 6.533142765695317,
+                "ci95": [
+                  5.336308279812449,
+                  7.769863679191177
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "16": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 52.4937485822324,
+          "independent_score": 52.4937485822324,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            52.4937485822324,
+            52.20826096459608,
+            48.161325568309024,
+            32.11624988806157
+          ],
+          "features": {
+            "high_minus_low": 48.67003965697092,
+            "frame_change": 60.657053595327866,
+            "mid_minus_outer": 39.621190326619846,
+            "relative_energy": 61.02671075001096
+          }
+        },
+        "bypass": {
+          "score": 52.47511546436795,
+          "independent_score": 52.47511546436795,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            52.47511546436795,
+            52.190743402610835,
+            48.14502461395929,
+            32.12151501976828
+          ],
+          "features": {
+            "high_minus_low": 48.671621713489245,
+            "frame_change": 60.65419208527214,
+            "mid_minus_outer": 39.590370446699865,
+            "relative_energy": 60.98427761201057
+          }
+        },
+        "adapted": {
+          "score": 52.474415585789046,
+          "independent_score": 52.474415585789046,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            52.474415585789046,
+            52.19026295486518,
+            48.146884736339025,
+            32.129252465833446
+          ],
+          "features": {
+            "high_minus_low": 48.677854504563186,
+            "frame_change": 60.6634049041776,
+            "mid_minus_outer": 39.572992461404866,
+            "relative_energy": 60.983410473010544
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": -0.01933299644335129,
+          "ci95": [
+            -0.03182251551472119,
+            -0.007285445154490234
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.007814847592264584,
+              "ci95": [
+                -0.013519795411355773,
+                0.028911706781653196
+              ]
+            },
+            "frame_change": {
+              "delta": 0.006351308849730231,
+              "ci95": [
+                -0.007908550142971649,
+                0.019947835208141737
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.048197865214980595,
+              "ci95": [
+                -0.07886872907140993,
+                -0.017903517080786996
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.043300277000419385,
+              "ci95": [
+                -0.0637674876037293,
+                -0.02202712446441009
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0006998785789082973,
+          "ci95": [
+            -0.007278473249788897,
+            0.005711907392753978
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.006232791073941257,
+              "ci95": [
+                -0.0007914814021265925,
+                0.013813525003454783
+              ]
+            },
+            "frame_change": {
+              "delta": 0.009212818905453446,
+              "ci95": [
+                -7.692173494771013e-05,
+                0.016743098005277266
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.01737798529499912,
+              "ci95": [
+                -0.03153152728381947,
+                -0.002784978901414465
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0008671390000287715,
+              "ci95": [
+                -0.011861893900164943,
+                0.009845238862843251
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": -0.018633117864442994,
+          "ci95": [
+            -0.031356276665584645,
+            -0.006178512470707629
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.001582056518323327,
+              "ci95": [
+                -0.01728727285270537,
+                0.02063735405721158
+              ]
+            },
+            "frame_change": {
+              "delta": -0.0028615100557232154,
+              "ci95": [
+                -0.016641013438051466,
+                0.010446481046292703
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.030819879919981474,
+              "ci95": [
+                -0.06297158874951041,
+                -0.0024489902282198287
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.04243313800039061,
+              "ci95": [
+                -0.06649783385526967,
+                -0.019139542007209822
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 52.4937485822324,
+            "independent_score": 52.4937485822324,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              52.4937485822324,
+              52.20826096459608,
+              48.161325568309024,
+              32.11624988806157
+            ],
+            "features": {
+              "high_minus_low": 48.67003965697092,
+              "frame_change": 60.657053595327866,
+              "mid_minus_outer": 39.621190326619846,
+              "relative_energy": 61.02671075001096
+            }
+          },
+          "with_block1": {
+            "score": 64.20506725514863,
+            "independent_score": 64.20506725514863,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              64.20506725514863,
+              63.79914947694809,
+              61.17211997518146,
+              48.600373554702486
+            ],
+            "features": {
+              "high_minus_low": 64.57896513348645,
+              "frame_change": 67.50703214326288,
+              "mid_minus_outer": 58.04669339252862,
+              "relative_energy": 66.68757835131663
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 11.711318672916244,
+            "ci95": [
+              10.051960196282469,
+              13.724951310363457
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 15.908925476515527,
+                "ci95": [
+                  10.766696257408164,
+                  22.666752175763058
+                ]
+              },
+              "frame_change": {
+                "delta": 6.8499785479350095,
+                "ci95": [
+                  5.688952159430905,
+                  8.004978812348455
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 18.42550306590877,
+                "ci95": [
+                  16.118600146022473,
+                  20.595944803879092
+                ]
+              },
+              "relative_energy": {
+                "delta": 5.660867601305668,
+                "ci95": [
+                  4.62234463887852,
+                  6.785559180551323
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "17": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 54.792453988952,
+          "independent_score": 54.792453988952,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            54.792453988952,
+            54.594459339915204,
+            51.12150074377877,
+            35.449603121112354
+          ],
+          "features": {
+            "high_minus_low": 50.44221277915282,
+            "frame_change": 63.11257009201662,
+            "mid_minus_outer": 42.04931555035484,
+            "relative_energy": 63.56571753428371
+          }
+        },
+        "bypass": {
+          "score": 54.71445585412026,
+          "independent_score": 54.71445585412026,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            54.71445585412026,
+            54.53059742027081,
+            51.17173186024718,
+            35.86217876523344
+          ],
+          "features": {
+            "high_minus_low": 50.373245201390525,
+            "frame_change": 63.0500451331756,
+            "mid_minus_outer": 42.04251322508976,
+            "relative_energy": 63.39201985682512
+          }
+        },
+        "adapted": {
+          "score": 54.71407418374986,
+          "independent_score": 54.71407418374986,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            54.71407418374986,
+            54.53082518711343,
+            51.172873126789526,
+            35.86654065279264
+          ],
+          "features": {
+            "high_minus_low": 50.37635564597248,
+            "frame_change": 63.05506009698345,
+            "mid_minus_outer": 42.02761254381633,
+            "relative_energy": 63.397268448227194
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": -0.0783798052021325,
+          "ci95": [
+            -0.13618745753124134,
+            -0.020597261635641444
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.06585713318033726,
+              "ci95": [
+                -0.15971048910498825,
+                0.027374645190944305
+              ]
+            },
+            "frame_change": {
+              "delta": -0.057509995033164785,
+              "ci95": [
+                -0.1118239134314841,
+                -0.0035835053453841044
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.021703006538508873,
+              "ci95": [
+                -0.14767241164692882,
+                0.13183890091722217
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.1684490860565191,
+              "ci95": [
+                -0.27264246137188464,
+                -0.07442112225500891
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0003816703703876101,
+          "ci95": [
+            -0.00777859681066353,
+            0.006304838805870042
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0031104445819565285,
+              "ci95": [
+                -0.00988943415561252,
+                0.01725131166975372
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0050149638078522685,
+              "ci95": [
+                -0.00351474863632788,
+                0.012213696040195286
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.01490068127343136,
+              "ci95": [
+                -0.029894672427027126,
+                -0.00010141543292441354
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.0052485914020721225,
+              "ci95": [
+                -0.003523628749466745,
+                0.013767595469647622
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": -0.07799813483174489,
+          "ci95": [
+            -0.13544224778736952,
+            -0.020041469246302956
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.06896757776229379,
+              "ci95": [
+                -0.16074442379310697,
+                0.016828579087295705
+              ]
+            },
+            "frame_change": {
+              "delta": -0.06252495884101705,
+              "ci95": [
+                -0.11489899576081494,
+                -0.009147084641397666
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0068023252650775134,
+              "ci95": [
+                -0.1429343847434918,
+                0.1588312182124371
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.17369767745859122,
+              "ci95": [
+                -0.2721017894999065,
+                -0.0840758455640101
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 54.792453988952,
+            "independent_score": 54.792453988952,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              54.792453988952,
+              54.594459339915204,
+              51.12150074377877,
+              35.449603121112354
+            ],
+            "features": {
+              "high_minus_low": 50.44221277915282,
+              "frame_change": 63.11257009201662,
+              "mid_minus_outer": 42.04931555035484,
+              "relative_energy": 63.56571753428371
+            }
+          },
+          "with_block1": {
+            "score": 65.02601369538056,
+            "independent_score": 65.02601369538056,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              65.02601369538056,
+              64.67689024474036,
+              62.18584701736822,
+              50.06983541178468
+            ],
+            "features": {
+              "high_minus_low": 65.05370295605803,
+              "frame_change": 68.49893214015945,
+              "mid_minus_outer": 58.80000510219553,
+              "relative_energy": 67.75141458310917
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 10.233559706428547,
+            "ci95": [
+              8.591020729594533,
+              12.145771065290267
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 14.611490176905214,
+                "ci95": [
+                  9.905585902150808,
+                  20.714055918883528
+                ]
+              },
+              "frame_change": {
+                "delta": 5.386362048142836,
+                "ci95": [
+                  4.4392147147977985,
+                  6.328325138574096
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 16.750689551840686,
+                "ci95": [
+                  14.133393110176852,
+                  19.19168811432144
+                ]
+              },
+              "relative_energy": {
+                "delta": 4.185697048825453,
+                "ci95": [
+                  3.346446363110982,
+                  5.113816395557069
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "18": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 56.60982743873384,
+          "independent_score": 56.60982743873384,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.60982743873384,
+            56.33266794081003,
+            52.824122015032785,
+            38.15329755547648
+          ],
+          "features": {
+            "high_minus_low": 51.46288319258867,
+            "frame_change": 66.12533442291459,
+            "mid_minus_outer": 42.84234639803911,
+            "relative_energy": 66.00874574139297
+          }
+        },
+        "bypass": {
+          "score": 56.87414256366627,
+          "independent_score": 56.87414256366627,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.87414256366627,
+            56.608264739069476,
+            53.155693362395596,
+            39.19549383528272
+          ],
+          "features": {
+            "high_minus_low": 51.850962063423225,
+            "frame_change": 66.46666440727357,
+            "mid_minus_outer": 42.90179243197637,
+            "relative_energy": 66.27715135199189
+          }
+        },
+        "adapted": {
+          "score": 56.87283026366994,
+          "independent_score": 56.87283026366994,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.87283026366994,
+            56.60707433194806,
+            53.15420726308321,
+            39.19739428759211
+          ],
+          "features": {
+            "high_minus_low": 51.85415577752185,
+            "frame_change": 66.47118392260789,
+            "mid_minus_outer": 42.890042314858135,
+            "relative_energy": 66.27593903969186
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.2630028249360983,
+          "ci95": [
+            0.19518295852019069,
+            0.33342488952150046
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.3912725849331764,
+              "ci95": [
+                0.2300454904370488,
+                0.5648306766652188
+              ]
+            },
+            "frame_change": {
+              "delta": 0.34584949969330125,
+              "ci95": [
+                0.2335148370034787,
+                0.4565115476360662
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.04769591681902341,
+              "ci95": [
+                -0.1325638012401919,
+                0.21246924184346866
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.26719329829889205,
+              "ci95": [
+                0.1425662600262269,
+                0.38600214555472684
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0013122999963286475,
+          "ci95": [
+            -0.0076692608952538596,
+            0.005136741020089803
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0031937140986215695,
+              "ci95": [
+                -0.009492468033910838,
+                0.016596692986189668
+              ]
+            },
+            "frame_change": {
+              "delta": 0.004519515334322932,
+              "ci95": [
+                -0.002929412712222756,
+                0.01271683589383272
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.011750117118232595,
+              "ci95": [
+                -0.0250690226429942,
+                0.0027272413609216125
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0012123123000264968,
+              "ci95": [
+                -0.009728347804538195,
+                0.008128973969602524
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.2643151249324269,
+          "ci95": [
+            0.19731026012453978,
+            0.33287350371238295
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.38807887083455483,
+              "ci95": [
+                0.22678305056554376,
+                0.5607231615357142
+              ]
+            },
+            "frame_change": {
+              "delta": 0.3413299843589783,
+              "ci95": [
+                0.22982492282137948,
+                0.4492853461013214
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.059446033937256004,
+              "ci95": [
+                -0.12771455157663583,
+                0.22776489908473177
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.26840561059891854,
+              "ci95": [
+                0.14333073667756224,
+                0.38945107937846435
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 56.60982743873384,
+            "independent_score": 56.60982743873384,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              56.60982743873384,
+              56.33266794081003,
+              52.824122015032785,
+              38.15329755547648
+            ],
+            "features": {
+              "high_minus_low": 51.46288319258867,
+              "frame_change": 66.12533442291459,
+              "mid_minus_outer": 42.84234639803911,
+              "relative_energy": 66.00874574139297
+            }
+          },
+          "with_block1": {
+            "score": 66.08653549471676,
+            "independent_score": 66.08653549471676,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              66.08653549471676,
+              65.74659921113971,
+              63.29353880710455,
+              51.79440299375034
+            ],
+            "features": {
+              "high_minus_low": 65.55193421252467,
+              "frame_change": 70.45835186323873,
+              "mid_minus_outer": 59.22799232575544,
+              "relative_energy": 69.10786357734817
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 9.476708055982916,
+            "ci95": [
+              7.95046047234012,
+              11.261929858355845
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 14.089051019936,
+                "ci95": [
+                  9.602087577069481,
+                  19.98667771682099
+                ]
+              },
+              "frame_change": {
+                "delta": 4.3330174403241415,
+                "ci95": [
+                  3.733199370986494,
+                  4.978700533409574
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 16.385645927716325,
+                "ci95": [
+                  13.827996627986645,
+                  18.884792557994793
+                ]
+              },
+              "relative_energy": {
+                "delta": 3.099117835955198,
+                "ci95": [
+                  2.3572535541341706,
+                  3.902572507170565
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "19": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 56.00862204092904,
+          "independent_score": 56.00862204092904,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.00862204092904,
+            55.6586919592376,
+            51.75893594474208,
+            37.138008713361174
+          ],
+          "features": {
+            "high_minus_low": 50.46608953543679,
+            "frame_change": 65.59177149427792,
+            "mid_minus_outer": 42.003311666272666,
+            "relative_energy": 65.97331546772881
+          }
+        },
+        "bypass": {
+          "score": 56.23652240857748,
+          "independent_score": 56.23652240857748,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.23652240857748,
+            55.88682230011654,
+            51.98724563055683,
+            37.490622553549834
+          ],
+          "features": {
+            "high_minus_low": 50.6483075709457,
+            "frame_change": 65.98813663646727,
+            "mid_minus_outer": 42.04313069530795,
+            "relative_energy": 66.26651473158898
+          }
+        },
+        "adapted": {
+          "score": 56.235217334035674,
+          "independent_score": 56.235217334035674,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            56.235217334035674,
+            55.88536530385302,
+            51.98535428984887,
+            37.491644642307605
+          ],
+          "features": {
+            "high_minus_low": 50.65045332008216,
+            "frame_change": 65.99175802801098,
+            "mid_minus_outer": 42.040011020429105,
+            "relative_energy": 66.25864696762048
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.22659529310663373,
+          "ci95": [
+            0.11669901693256239,
+            0.3471569714441794
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.1843637846453703,
+              "ci95": [
+                -0.18237364687846433,
+                0.47024796965955956
+              ]
+            },
+            "frame_change": {
+              "delta": 0.39998653373305615,
+              "ci95": [
+                0.19327730032413407,
+                0.6139163555668237
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.03669935415643977,
+              "ci95": [
+                -0.22508231554007432,
+                0.33621915276743836
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.2853314998916687,
+              "ci95": [
+                0.053929603764679965,
+                0.5218011911618103
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0013050745417970688,
+          "ci95": [
+            -0.009506329747142583,
+            0.006765742194675047
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.00214574913646004,
+              "ci95": [
+                -0.014011946486173876,
+                0.01806212619592386
+              ]
+            },
+            "frame_change": {
+              "delta": 0.003621391543703112,
+              "ci95": [
+                -0.006018134242303219,
+                0.014230409142693634
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0031196748788460127,
+              "ci95": [
+                -0.0171496427071137,
+                0.012522126402982505
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.007867763968505415,
+              "ci95": [
+                -0.017676284546431553,
+                0.002352077938575902
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.2279003676484308,
+          "ci95": [
+            0.11755779173497403,
+            0.3481762937231898
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.18221803550891025,
+              "ci95": [
+                -0.1897687976963251,
+                0.46619486578250446
+              ]
+            },
+            "frame_change": {
+              "delta": 0.39636514218935304,
+              "ci95": [
+                0.18840362867343094,
+                0.6131569027107847
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.03981902903528578,
+              "ci95": [
+                -0.21540808559550123,
+                0.33043410928752637
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.29319926386017414,
+              "ci95": [
+                0.060847674305651016,
+                0.530488997433985
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 56.00862204092904,
+            "independent_score": 56.00862204092904,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              56.00862204092904,
+              55.6586919592376,
+              51.75893594474208,
+              37.138008713361174
+            ],
+            "features": {
+              "high_minus_low": 50.46608953543679,
+              "frame_change": 65.59177149427792,
+              "mid_minus_outer": 42.003311666272666,
+              "relative_energy": 65.97331546772881
+            }
+          },
+          "with_block1": {
+            "score": 65.90791808010273,
+            "independent_score": 65.90791808010273,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              65.90791808010273,
+              65.5797600547541,
+              63.12171183648956,
+              51.516373027743285
+            ],
+            "features": {
+              "high_minus_low": 65.23683687115619,
+              "frame_change": 70.14290114871254,
+              "mid_minus_outer": 59.18051815991989,
+              "relative_energy": 69.07141614062229
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 9.89929603917368,
+            "ci95": [
+              8.403080271031993,
+              11.721167794361406
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 14.770747335719399,
+                "ci95": [
+                  10.37684468854843,
+                  20.6632405868089
+                ]
+              },
+              "frame_change": {
+                "delta": 4.551129654434618,
+                "ci95": [
+                  3.910806246494833,
+                  5.2415543939596185
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 17.177206493647226,
+                "ci95": [
+                  14.824434553508965,
+                  19.553899273759235
+                ]
+              },
+              "relative_energy": {
+                "delta": 3.09810067289348,
+                "ci95": [
+                  2.4096307668556527,
+                  3.816986937639639
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "20": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 53.08090547540092,
+          "independent_score": 53.08090547540092,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            53.08090547540092,
+            52.51485903615447,
+            47.80807643544651,
+            34.08702831271542
+          ],
+          "features": {
+            "high_minus_low": 47.279958821008265,
+            "frame_change": 64.32552905228712,
+            "mid_minus_outer": 36.68528481287511,
+            "relative_energy": 64.03284921543317
+          }
+        },
+        "bypass": {
+          "score": 53.16616633205889,
+          "independent_score": 53.16616633205889,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            53.16616633205889,
+            52.559630018737415,
+            47.70872589176511,
+            33.931039181561204
+          ],
+          "features": {
+            "high_minus_low": 47.49569995282022,
+            "frame_change": 64.2449102738444,
+            "mid_minus_outer": 36.529259570048154,
+            "relative_energy": 64.39479553152279
+          }
+        },
+        "adapted": {
+          "score": 53.16506034126128,
+          "independent_score": 53.16506034126128,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            53.16506034126128,
+            52.55928560210096,
+            47.70861357122555,
+            33.933887674624145
+          ],
+          "features": {
+            "high_minus_low": 47.489325791664314,
+            "frame_change": 64.24852503820955,
+            "mid_minus_outer": 36.527356254001155,
+            "relative_energy": 64.3950342811701
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.08415486586036103,
+          "ci95": [
+            -0.10505691749727619,
+            0.2708783552025257
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.20936697065604903,
+              "ci95": [
+                -0.2668175657608268,
+                0.6958438297932411
+              ]
+            },
+            "frame_change": {
+              "delta": -0.0770040140775734,
+              "ci95": [
+                -0.33686101094603843,
+                0.13581112004251547
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.15792855887395518,
+              "ci95": [
+                -0.41173922649527606,
+                0.10302923148109021
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.36218506573692366,
+              "ci95": [
+                0.033275544638750175,
+                0.6745142700163282
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.0011059907976100902,
+          "ci95": [
+            -0.008420118471111859,
+            0.006822786697240782
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": -0.006374161155903835,
+              "ci95": [
+                -0.019792807632646615,
+                0.007856874856848068
+              ]
+            },
+            "frame_change": {
+              "delta": 0.003614764365153178,
+              "ci95": [
+                -0.00806458884910608,
+                0.014825666616110829
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.001903316046998782,
+              "ci95": [
+                -0.018200728707587644,
+                0.015039492873559723
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.00023874964730907777,
+              "ci95": [
+                -0.007703316208973021,
+                0.007682502950154555
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.08526085665797112,
+          "ci95": [
+            -0.10491671779072792,
+            0.2719266159550862
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.21574113181195287,
+              "ci95": [
+                -0.27037557828110526,
+                0.7054336230003075
+              ]
+            },
+            "frame_change": {
+              "delta": -0.08061877844272658,
+              "ci95": [
+                -0.34091540928395875,
+                0.1330696521701897
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.1560252428269564,
+              "ci95": [
+                -0.4052416062101072,
+                0.09958764924893437
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.3619463160896146,
+              "ci95": [
+                0.03436922738180925,
+                0.6722196597641482
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 53.08090547540092,
+            "independent_score": 53.08090547540092,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              53.08090547540092,
+              52.51485903615447,
+              47.80807643544651,
+              34.08702831271542
+            ],
+            "features": {
+              "high_minus_low": 47.279958821008265,
+              "frame_change": 64.32552905228712,
+              "mid_minus_outer": 36.68528481287511,
+              "relative_energy": 64.03284921543317
+            }
+          },
+          "with_block1": {
+            "score": 65.37595430026863,
+            "independent_score": 65.37595430026863,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              65.37595430026863,
+              64.98936039434957,
+              62.27632495421747,
+              50.172246873349
+            ],
+            "features": {
+              "high_minus_low": 65.23977901989342,
+              "frame_change": 69.75678404026728,
+              "mid_minus_outer": 58.123668825553,
+              "relative_energy": 68.38358531536086
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 12.29504882486772,
+            "ci95": [
+              10.744216330415883,
+              14.20004043646328
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 17.959820198885154,
+                "ci95": [
+                  13.250289331393175,
+                  24.274287004271713
+                ]
+              },
+              "frame_change": {
+                "delta": 5.431254987980154,
+                "ci95": [
+                  4.909468006124942,
+                  6.052503192731888
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 21.438384012677886,
+                "ci95": [
+                  19.188636203625247,
+                  23.483420105873158
+                ]
+              },
+              "relative_energy": {
+                "delta": 4.350736099927687,
+                "ci95": [
+                  3.1699828918047066,
+                  5.615618909929618
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "21": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 49.50285262791527,
+          "independent_score": 49.50285262791527,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            49.50285262791527,
+            48.84070581549855,
+            44.20790178326404,
+            32.096938311738114
+          ],
+          "features": {
+            "high_minus_low": 43.32571495478669,
+            "frame_change": 61.49387625225877,
+            "mid_minus_outer": 32.09439959398621,
+            "relative_energy": 61.09741971062939
+          }
+        },
+        "bypass": {
+          "score": 49.82993903317323,
+          "independent_score": 49.82993903317323,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            49.82993903317323,
+            49.07355773822156,
+            44.312328528103265,
+            32.39363319627883
+          ],
+          "features": {
+            "high_minus_low": 43.41654710973531,
+            "frame_change": 62.20576700037972,
+            "mid_minus_outer": 31.935779604223814,
+            "relative_energy": 61.76166241835408
+          }
+        },
+        "adapted": {
+          "score": 49.83074350145854,
+          "independent_score": 49.83074350145854,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            49.83074350145854,
+            49.074117449952126,
+            44.31247869706603,
+            32.396108659678575
+          ],
+          "features": {
+            "high_minus_low": 43.42075128530274,
+            "frame_change": 62.20664904471567,
+            "mid_minus_outer": 31.93215253460451,
+            "relative_energy": 61.763421141211225
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.3278908735432706,
+          "ci95": [
+            0.058154261129103005,
+            0.5890126156754303
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.0950363305160522,
+              "ci95": [
+                -0.7856548420501376,
+                0.9099723111956471
+              ]
+            },
+            "frame_change": {
+              "delta": 0.7127727924568958,
+              "ci95": [
+                0.38109341162794036,
+                1.0007597438624698
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.16224705938170203,
+              "ci95": [
+                -0.5844409124379688,
+                0.2902797346061409
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.6660014305818365,
+              "ci95": [
+                0.3281884109309976,
+                0.9989351562847435
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0008044682853043383,
+          "ci95": [
+            -0.004378881769118959,
+            0.006572677384264012
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.004204175567430468,
+              "ci95": [
+                -0.009455624260272444,
+                0.020935337874141688
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0008820443359454089,
+              "ci95": [
+                -0.008457047285813956,
+                0.009777503584859022
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0036270696193057006,
+              "ci95": [
+                -0.01909133126293385,
+                0.010575140397595193
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.001758722857147177,
+              "ci95": [
+                -0.0067124918428818955,
+                0.00967776432977096
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.3270864052579663,
+          "ci95": [
+            0.05771590550840464,
+            0.5898072920371449
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.09083215494862174,
+              "ci95": [
+                -0.7993547787698008,
+                0.9093670982258926
+              ]
+            },
+            "frame_change": {
+              "delta": 0.7118907481209504,
+              "ci95": [
+                0.3803903298377083,
+                0.9965638580178892
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.15861998976239633,
+              "ci95": [
+                -0.5829829976495221,
+                0.2975481043077987
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.6642427077246893,
+              "ci95": [
+                0.33189670714194114,
+                0.9956886186190955
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 49.50285262791527,
+            "independent_score": 49.50285262791527,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              49.50285262791527,
+              48.84070581549855,
+              44.20790178326404,
+              32.096938311738114
+            ],
+            "features": {
+              "high_minus_low": 43.32571495478669,
+              "frame_change": 61.49387625225877,
+              "mid_minus_outer": 32.09439959398621,
+              "relative_energy": 61.09741971062939
+            }
+          },
+          "with_block1": {
+            "score": 64.50074728432465,
+            "independent_score": 64.50074728432465,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              64.50074728432465,
+              64.11824785370717,
+              61.43429740999173,
+              49.33735811799012
+            ],
+            "features": {
+              "high_minus_low": 64.88228829447833,
+              "frame_change": 68.33071655041198,
+              "mid_minus_outer": 57.71474609245808,
+              "relative_energy": 67.07523819995022
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 14.997894656409386,
+            "ci95": [
+              13.449144121087928,
+              16.941415383585245
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 21.55657333969164,
+                "ci95": [
+                  16.94946457828186,
+                  27.70284027814372
+                ]
+              },
+              "frame_change": {
+                "delta": 6.836840298153206,
+                "ci95": [
+                  6.333134079662982,
+                  7.439111798818985
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 25.620346498471868,
+                "ci95": [
+                  23.42357512621712,
+                  27.648961020182607
+                ]
+              },
+              "relative_energy": {
+                "delta": 5.977818489320832,
+                "ci95": [
+                  4.378701475898828,
+                  7.6932174670095135
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "22": {
+      "penalty": 0.01,
+      "scores": {
+        "original": {
+          "score": 46.149614524843244,
+          "independent_score": 46.149614524843244,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            46.149614524843244,
+            45.68481161752604,
+            41.90666245860468,
+            30.295489402578887
+          ],
+          "features": {
+            "high_minus_low": 38.470265043308146,
+            "frame_change": 60.17551231914049,
+            "mid_minus_outer": 27.83383096189459,
+            "relative_energy": 58.118849775029766
+          }
+        },
+        "bypass": {
+          "score": 46.46736571718204,
+          "independent_score": 46.46736571718204,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            46.46736571718204,
+            45.97438103959975,
+            42.13643801309321,
+            30.706380982555487
+          ],
+          "features": {
+            "high_minus_low": 38.77453383237268,
+            "frame_change": 60.79964075854926,
+            "mid_minus_outer": 27.47634536922868,
+            "relative_energy": 58.81894290857753
+          }
+        },
+        "adapted": {
+          "score": 46.47058128054425,
+          "independent_score": 46.47058128054425,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            46.47058128054425,
+            45.97737813756954,
+            42.13894678847761,
+            30.709584475421746
+          ],
+          "features": {
+            "high_minus_low": 38.780023333000656,
+            "frame_change": 60.797788702232246,
+            "mid_minus_outer": 27.479216685002918,
+            "relative_energy": 58.825296401941195
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.3209667557010061,
+          "ci95": [
+            0.08385591937002795,
+            0.5738076746150057
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.3097582896925104,
+              "ci95": [
+                -0.5824885536411596,
+                1.0866719000593488
+              ]
+            },
+            "frame_change": {
+              "delta": 0.6222763830917586,
+              "ci95": [
+                0.2901692803522794,
+                0.9720452634678791
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.3546142768916738,
+              "ci95": [
+                -0.7844455625809206,
+                0.059664010709193256
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.7064466269114291,
+              "ci95": [
+                0.41515855140722363,
+                0.9843871459628728
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.003215563362214624,
+          "ci95": [
+            -0.0038045514829085692,
+            0.010777134472208849
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.005489500627973598,
+              "ci95": [
+                -0.011608360623104197,
+                0.026664850655741805
+              ]
+            },
+            "frame_change": {
+              "delta": -0.0018520563170127957,
+              "ci95": [
+                -0.008294314878386366,
+                0.004041931036511485
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.0028713157742359385,
+              "ci95": [
+                -0.008350538923808503,
+                0.013066024368110794
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.006353493363661755,
+              "ci95": [
+                -0.003976320615298689,
+                0.016530321231847188
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.31775119233879145,
+          "ci95": [
+            0.07798894607849356,
+            0.5715748915032731
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.3042687890645368,
+              "ci95": [
+                -0.60025233038188,
+                1.089683758787485
+              ]
+            },
+            "frame_change": {
+              "delta": 0.6241284394087714,
+              "ci95": [
+                0.2906999198137846,
+                0.9724424578019295
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.35748559266590973,
+              "ci95": [
+                -0.7848198656945742,
+                0.05428315482976759
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.7000931335477674,
+              "ci95": [
+                0.4083514426328637,
+                0.9816733988485624
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 46.149614524843244,
+            "independent_score": 46.149614524843244,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              46.149614524843244,
+              45.68481161752604,
+              41.90666245860468,
+              30.295489402578887
+            ],
+            "features": {
+              "high_minus_low": 38.470265043308146,
+              "frame_change": 60.17551231914049,
+              "mid_minus_outer": 27.83383096189459,
+              "relative_energy": 58.118849775029766
+            }
+          },
+          "with_block1": {
+            "score": 63.993946986878015,
+            "independent_score": 63.993946986878015,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              63.993946986878015,
+              63.63845001435867,
+              61.01643225151594,
+              48.53191415951607
+            ],
+            "features": {
+              "high_minus_low": 64.64523680281222,
+              "frame_change": 67.82616127886095,
+              "mid_minus_outer": 57.51728103889546,
+              "relative_energy": 65.98710882694341
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 17.844332462034764,
+            "ci95": [
+              16.13312490795773,
+              19.976657136727745
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 26.174971759504075,
+                "ci95": [
+                  21.174425740089294,
+                  32.781229425613944
+                ]
+              },
+              "frame_change": {
+                "delta": 7.650648959720463,
+                "ci95": [
+                  7.071119308844862,
+                  8.323052234947967
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 29.68345007700087,
+                "ci95": [
+                  27.4489616364527,
+                  31.80069693863828
+                ]
+              },
+              "relative_energy": {
+                "delta": 7.868259051913647,
+                "ci95": [
+                  6.0195216937862055,
+                  9.795433762010207
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "23": {
+      "penalty": 0.1,
+      "scores": {
+        "original": {
+          "score": 43.33696454432422,
+          "independent_score": 43.33696454432422,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            43.589207025658695,
+            43.33696454432422,
+            40.28113112311135,
+            28.815791177083966
+          ],
+          "features": {
+            "high_minus_low": 34.83341816817615,
+            "frame_change": 58.35320708132985,
+            "mid_minus_outer": 24.11363566739605,
+            "relative_energy": 56.04759726039481
+          }
+        },
+        "bypass": {
+          "score": 43.92396501693859,
+          "independent_score": 43.92396501693859,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            44.20745421681483,
+            43.92396501693859,
+            40.89970100748954,
+            29.828352886973228
+          ],
+          "features": {
+            "high_minus_low": 35.22221453085073,
+            "frame_change": 59.19630828497892,
+            "mid_minus_outer": 24.23087102415442,
+            "relative_energy": 57.046466227770274
+          }
+        },
+        "adapted": {
+          "score": 43.92775317915696,
+          "independent_score": 43.92775317915696,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            44.212766230767855,
+            43.92775317915696,
+            40.90117866177546,
+            29.831462698601342
+          ],
+          "features": {
+            "high_minus_low": 35.229670328997805,
+            "frame_change": 59.200468219470494,
+            "mid_minus_outer": 24.225537722440393,
+            "relative_energy": 57.05533644571913
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 0.59078863483274,
+          "ci95": [
+            0.41461325289082007,
+            0.7787634526723406
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.3962521608216534,
+              "ci95": [
+                -0.08606982738681594,
+                0.9351699343482447
+              ]
+            },
+            "frame_change": {
+              "delta": 0.8472611381406452,
+              "ci95": [
+                0.5159100862810302,
+                1.2246080484132975
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.11190205504434303,
+              "ci95": [
+                -0.1855841715013497,
+                0.40551611599006254
+              ]
+            },
+            "relative_energy": {
+              "delta": 1.0077391853243185,
+              "ci95": [
+                0.6395784446924253,
+                1.3508012128478268
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 0.0037881622183695285,
+          "ci95": [
+            -0.0038410556851083523,
+            0.011624025752091576
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.00745579814707753,
+              "ci95": [
+                -0.005999306297519524,
+                0.022735059020862012
+              ]
+            },
+            "frame_change": {
+              "delta": 0.004159934491575257,
+              "ci95": [
+                -0.006201753652396746,
+                0.014055242432936052
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.005333301714028238,
+              "ci95": [
+                -0.022034671682987828,
+                0.009829887695946185
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.008870217948853565,
+              "ci95": [
+                -0.003284629350005552,
+                0.021158619440110545
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 0.5870004726143705,
+          "ci95": [
+            0.4133931733374831,
+            0.7731821276240824
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.38879636267457585,
+              "ci95": [
+                -0.10166994099601458,
+                0.9314406097674769
+              ]
+            },
+            "frame_change": {
+              "delta": 0.8431012036490699,
+              "ci95": [
+                0.5118704928760083,
+                1.2206694345395896
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.11723535675837127,
+              "ci95": [
+                -0.17852776849509355,
+                0.4138700141703272
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.9988689673754649,
+              "ci95": [
+                0.6262737170552993,
+                1.3439533728769864
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 43.589207025658695,
+            "independent_score": 43.33696454432422,
+            "independent_penalty": 0.1,
+            "fixed_scores": [
+              43.589207025658695,
+              43.33696454432422,
+              40.28113112311135,
+              28.815791177083966
+            ],
+            "features": {
+              "high_minus_low": 34.9428183725864,
+              "frame_change": 58.59574652207144,
+              "mid_minus_outer": 24.598197328629823,
+              "relative_energy": 56.22006587934712
+            }
+          },
+          "with_block1": {
+            "score": 63.5619274802353,
+            "independent_score": 63.5619274802353,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              63.5619274802353,
+              63.19167825058646,
+              60.540700636750984,
+              47.87846724275061
+            ],
+            "features": {
+              "high_minus_low": 64.50242529127486,
+              "frame_change": 67.1755215386971,
+              "mid_minus_outer": 57.21321060253778,
+              "relative_energy": 65.35655248843145
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 19.972720454576603,
+            "ci95": [
+              18.198436048368748,
+              22.11773615800958
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 29.55960691868846,
+                "ci95": [
+                  24.61626553611469,
+                  36.13459275971976
+                ]
+              },
+              "frame_change": {
+                "delta": 8.57977501662566,
+                "ci95": [
+                  7.960205196843925,
+                  9.304800448865139
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 32.615013273907955,
+                "ci95": [
+                  30.276736665559234,
+                  34.83050241530485
+                ]
+              },
+              "relative_energy": {
+                "delta": 9.13648660908433,
+                "ci95": [
+                  7.231647008030973,
+                  11.108905088879467
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "24": {
+      "penalty": 0.1,
+      "scores": {
+        "original": {
+          "score": 41.016304642311816,
+          "independent_score": 41.016304642311816,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            41.26400325878961,
+            41.016304642311816,
+            37.74609615923998,
+            26.665857531911534
+          ],
+          "features": {
+            "high_minus_low": 33.24859176111008,
+            "frame_change": 55.13709694144191,
+            "mid_minus_outer": 23.13146550033649,
+            "relative_energy": 52.548064366358794
+          }
+        },
+        "bypass": {
+          "score": 42.51514364391969,
+          "independent_score": 42.51514364391969,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            42.80603264265943,
+            42.51514364391969,
+            39.30215965599953,
+            28.70293643405848
+          ],
+          "features": {
+            "high_minus_low": 34.870856618443135,
+            "frame_change": 56.83010757740076,
+            "mid_minus_outer": 23.93216185993493,
+            "relative_energy": 54.42744851989993
+          }
+        },
+        "adapted": {
+          "score": 42.51484394379974,
+          "independent_score": 42.51484394379974,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            42.80706857778318,
+            42.51484394379974,
+            39.30127728412502,
+            28.705024215796378
+          ],
+          "features": {
+            "high_minus_low": 34.8777994342712,
+            "frame_change": 56.83213069014411,
+            "mid_minus_outer": 23.92542265828066,
+            "relative_energy": 54.42402299250298
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 1.49853930148792,
+          "ci95": [
+            1.2861422992622218,
+            1.7427210852737562
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 1.629207673161126,
+              "ci95": [
+                1.2368887282988532,
+                2.054560181354183
+              ]
+            },
+            "frame_change": {
+              "delta": 1.6950337487022011,
+              "ci95": [
+                1.2754214603344292,
+                2.201054177620999
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.7939571579441704,
+              "ci95": [
+                0.4659171635470328,
+                1.1362863504043335
+              ]
+            },
+            "relative_energy": {
+              "delta": 1.8759586261441825,
+              "ci95": [
+                1.3735192088035861,
+                2.446578791042693
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": -0.000299700119951396,
+          "ci95": [
+            -0.008762217235299663,
+            0.008474106116307471
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.00694281582806866,
+              "ci95": [
+                -0.008487375242191496,
+                0.025263643155056047
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0020231127433518736,
+              "ci95": [
+                -0.0089997076388876,
+                0.012752484394479414
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0067392016542697775,
+              "ci95": [
+                -0.02647118735430176,
+                0.013587030153966128
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0034255273969563405,
+              "ci95": [
+                -0.017730950662585343,
+                0.009429860716625505
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 1.4988390016078714,
+          "ci95": [
+            1.2867341566631412,
+            1.7397822887284105
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 1.6222648573330574,
+              "ci95": [
+                1.226913410408565,
+                2.0469477181028752
+              ]
+            },
+            "frame_change": {
+              "delta": 1.6930106359588493,
+              "ci95": [
+                1.2729605696483568,
+                2.1981729690836964
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.8006963595984402,
+              "ci95": [
+                0.4734494833521826,
+                1.1439920116989188
+              ]
+            },
+            "relative_energy": {
+              "delta": 1.8793841535411389,
+              "ci95": [
+                1.3799919617640017,
+                2.445072140591693
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 41.26400325878961,
+            "independent_score": 41.016304642311816,
+            "independent_penalty": 0.1,
+            "fixed_scores": [
+              41.26400325878961,
+              41.016304642311816,
+              37.74609615923998,
+              26.665857531911534
+            ],
+            "features": {
+              "high_minus_low": 33.25146381489654,
+              "frame_change": 55.45673032963987,
+              "mid_minus_outer": 23.39739163824125,
+              "relative_energy": 52.95042725238077
+            }
+          },
+          "with_block1": {
+            "score": 62.85590839836925,
+            "independent_score": 62.85590839836925,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              62.85590839836925,
+              62.38867547871396,
+              59.36118511258262,
+              46.66094370627661
+            ],
+            "features": {
+              "high_minus_low": 64.37811502568408,
+              "frame_change": 65.6683884036112,
+              "mid_minus_outer": 57.11106456001899,
+              "relative_energy": 64.26606560416275
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 21.59190513957965,
+            "ci95": [
+              19.69650450666855,
+              23.904515539492376
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 31.126651210787543,
+                "ci95": [
+                  26.076566019206133,
+                  37.87429271509701
+                ]
+              },
+              "frame_change": {
+                "delta": 10.211658073971336,
+                "ci95": [
+                  9.59570926028643,
+                  10.943579994479888
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 33.71367292177774,
+                "ci95": [
+                  31.25063067475323,
+                  36.083383449979905
+                ]
+              },
+              "relative_energy": {
+                "delta": 11.315638351781978,
+                "ci95": [
+                  9.325262343724408,
+                  13.370758002379475
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "out": {
+      "penalty": 0.1,
+      "scores": {
+        "original": {
+          "score": 41.016304642311816,
+          "independent_score": 41.016304642311816,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            41.26400325878961,
+            41.016304642311816,
+            37.74609615923998,
+            26.665857531911534
+          ],
+          "features": {
+            "high_minus_low": 33.24859176111008,
+            "frame_change": 55.13709694144191,
+            "mid_minus_outer": 23.13146550033649,
+            "relative_energy": 52.548064366358794
+          }
+        },
+        "bypass": {
+          "score": 42.52780462726842,
+          "independent_score": 42.52780462726842,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            42.8181128343899,
+            42.52780462726842,
+            39.316222190098536,
+            28.711164381022545
+          ],
+          "features": {
+            "high_minus_low": 34.88736821992868,
+            "frame_change": 56.838060247981616,
+            "mid_minus_outer": 23.94682420805513,
+            "relative_energy": 54.438965833108234
+          }
+        },
+        "adapted": {
+          "score": 43.645264554240086,
+          "independent_score": 44.08883967058073,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            44.08883967058073,
+            43.645264554240086,
+            39.956146397399145,
+            28.95232394352002
+          ],
+          "features": {
+            "high_minus_low": 36.51563115556024,
+            "frame_change": 57.142259361888584,
+            "mid_minus_outer": 25.63861858874542,
+            "relative_energy": 55.28454911076608
+          }
+        },
+        "bypass_first": {
+          "score": 42.51514364391969,
+          "independent_score": 42.51514364391969,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            42.80603264265943,
+            42.51514364391969,
+            39.30215965599953,
+            28.70293643405848
+          ],
+          "features": {
+            "high_minus_low": 34.870856618443135,
+            "frame_change": 56.83010757740076,
+            "mid_minus_outer": 23.93216185993493,
+            "relative_energy": 54.42744851989993
+          }
+        },
+        "adapted_first": {
+          "score": 43.63416903014386,
+          "independent_score": 44.07855229721314,
+          "independent_penalty": 0.01,
+          "fixed_scores": [
+            44.07855229721314,
+            43.63416903014386,
+            39.943075048418564,
+            28.944340531304345
+          ],
+          "features": {
+            "high_minus_low": 36.501501994017694,
+            "frame_change": 57.135962817286725,
+            "mid_minus_outer": 25.627650457616657,
+            "relative_energy": 55.271560851654364
+          }
+        },
+        "pre_readout": {
+          "score": 42.51484394379974,
+          "independent_score": 42.51484394379974,
+          "independent_penalty": 0.1,
+          "fixed_scores": [
+            42.80706857778318,
+            42.51484394379974,
+            39.30127728412502,
+            28.705024215796378
+          ],
+          "features": {
+            "high_minus_low": 34.8777994342712,
+            "frame_change": 56.83213069014411,
+            "mid_minus_outer": 23.92542265828066,
+            "relative_energy": 54.42402299250298
+          }
+        }
+      },
+      "comparisons": {
+        "adapted_minus_original": {
+          "delta": 2.6289599119282636,
+          "ci95": [
+            2.362224509265887,
+            2.9183031324697097
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 3.2670393944501654,
+              "ci95": [
+                2.8029796006729697,
+                3.7572899824233548
+              ]
+            },
+            "frame_change": {
+              "delta": 2.0051624204466734,
+              "ci95": [
+                1.5861342764648336,
+                2.5114623590722998
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 2.5071530884089306,
+              "ci95": [
+                2.0524405307471163,
+                2.99959880376588
+              ]
+            },
+            "relative_energy": {
+              "delta": 2.736484744407285,
+              "ci95": [
+                2.2357996766981625,
+                3.328494822469605
+              ]
+            }
+          }
+        },
+        "adapted_minus_bypass": {
+          "delta": 1.1174599269716659,
+          "ci95": [
+            0.9779126736118816,
+            1.2497015877984785
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 1.628262935631561,
+              "ci95": [
+                1.3210007531920474,
+                1.8983520423660754
+              ]
+            },
+            "frame_change": {
+              "delta": 0.30419911390696797,
+              "ci95": [
+                0.2442638676892729,
+                0.36376030404422893
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 1.6917943806902898,
+              "ci95": [
+                1.3177804689647845,
+                2.05629953118975
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.8455832776578447,
+              "ci95": [
+                0.6146313379902051,
+                1.0958700543832511
+              ]
+            }
+          }
+        },
+        "bypass_minus_original": {
+          "delta": 1.5114999849565978,
+          "ci95": [
+            1.2992075955830265,
+            1.752841268836142
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 1.6387764588186045,
+              "ci95": [
+                1.2439197341258212,
+                2.061920620037386
+              ]
+            },
+            "frame_change": {
+              "delta": 1.7009633065397054,
+              "ci95": [
+                1.2799785800996077,
+                2.2081119597899015
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.8153587077186408,
+              "ci95": [
+                0.48781108023076014,
+                1.1612497913508921
+              ]
+            },
+            "relative_energy": {
+              "delta": 1.8909014667494404,
+              "ci95": [
+                1.3955778540885038,
+                2.4557514272917977
+              ]
+            }
+          }
+        },
+        "adapted_minus_adapted_first": {
+          "delta": 0.01109552409622161,
+          "ci95": [
+            0.008595462042032053,
+            0.013745461911318646
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.01412916154254873,
+              "ci95": [
+                0.009699941861230776,
+                0.019018090716428127
+              ]
+            },
+            "frame_change": {
+              "delta": 0.006296544601859466,
+              "ci95": [
+                0.002710075090986841,
+                0.009647398898000504
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 0.010968131128763048,
+              "ci95": [
+                0.0056363750370870495,
+                0.016427550117602767
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.012988259111715195,
+              "ci95": [
+                0.007427401314657444,
+                0.01907526456830783
+              ]
+            }
+          }
+        },
+        "adapted_first_minus_bypass_first": {
+          "delta": 1.1190253862241706,
+          "ci95": [
+            0.979416564041736,
+            1.2510123600929524
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 1.6306453755745594,
+              "ci95": [
+                1.3228901078133113,
+                1.8996437822783188
+              ]
+            },
+            "frame_change": {
+              "delta": 0.30585523988596464,
+              "ci95": [
+                0.2452606991363929,
+                0.3653651859753983
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 1.6954885976817273,
+              "ci95": [
+                1.3210131089353228,
+                2.061581405890551
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.844112331754431,
+              "ci95": [
+                0.6135141288889365,
+                1.0941199925106773
+              ]
+            }
+          }
+        },
+        "adapted_first_minus_pre_readout": {
+          "delta": 1.119325086344122,
+          "ci95": [
+            0.9817710032905617,
+            1.250957660817977
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 1.6237025597464907,
+              "ci95": [
+                1.3114517599381137,
+                1.8951332637154636
+              ]
+            },
+            "frame_change": {
+              "delta": 0.30383212714261276,
+              "ci95": [
+                0.24828302820385276,
+                0.35993567957989303
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": 1.702227799335997,
+              "ci95": [
+                1.326262650572291,
+                2.065094847778461
+              ]
+            },
+            "relative_energy": {
+              "delta": 0.8475378591513874,
+              "ci95": [
+                0.6177332763025201,
+                1.095563314528305
+              ]
+            }
+          }
+        },
+        "pre_readout_minus_bypass_first": {
+          "delta": -0.000299700119951396,
+          "ci95": [
+            -0.008762217235299663,
+            0.008474106116307471
+          ],
+          "features": {
+            "high_minus_low": {
+              "delta": 0.00694281582806866,
+              "ci95": [
+                -0.008487375242191496,
+                0.025263643155056047
+              ]
+            },
+            "frame_change": {
+              "delta": 0.0020231127433518736,
+              "ci95": [
+                -0.0089997076388876,
+                0.012752484394479414
+              ]
+            },
+            "mid_minus_outer": {
+              "delta": -0.0067392016542697775,
+              "ci95": [
+                -0.02647118735430176,
+                0.013587030153966128
+              ]
+            },
+            "relative_energy": {
+              "delta": -0.0034255273969563405,
+              "ci95": [
+                -0.017730950662585343,
+                0.009429860716625505
+              ]
+            }
+          }
+        }
+      },
+      "access_control": {
+        "penalty": 0.01,
+        "scores": {
+          "original": {
+            "score": 41.26400325878961,
+            "independent_score": 41.016304642311816,
+            "independent_penalty": 0.1,
+            "fixed_scores": [
+              41.26400325878961,
+              41.016304642311816,
+              37.74609615923998,
+              26.665857531911534
+            ],
+            "features": {
+              "high_minus_low": 33.25146381489654,
+              "frame_change": 55.45673032963987,
+              "mid_minus_outer": 23.39739163824125,
+              "relative_energy": 52.95042725238077
+            }
+          },
+          "with_block1": {
+            "score": 62.85590839836925,
+            "independent_score": 62.85590839836925,
+            "independent_penalty": 0.01,
+            "fixed_scores": [
+              62.85590839836925,
+              62.38867547871396,
+              59.36118511258262,
+              46.66094370627661
+            ],
+            "features": {
+              "high_minus_low": 64.37811502568408,
+              "frame_change": 65.6683884036112,
+              "mid_minus_outer": 57.11106456001899,
+              "relative_energy": 64.26606560416275
+            }
+          }
+        },
+        "comparisons": {
+          "with_block1_minus_original": {
+            "delta": 21.59190513957965,
+            "ci95": [
+              19.69650450666855,
+              23.904515539492376
+            ],
+            "features": {
+              "high_minus_low": {
+                "delta": 31.126651210787543,
+                "ci95": [
+                  26.076566019206133,
+                  37.87429271509701
+                ]
+              },
+              "frame_change": {
+                "delta": 10.211658073971336,
+                "ci95": [
+                  9.59570926028643,
+                  10.943579994479888
+                ]
+              },
+              "mid_minus_outer": {
+                "delta": 33.71367292177774,
+                "ci95": [
+                  31.25063067475323,
+                  36.083383449979905
+                ]
+              },
+              "relative_energy": {
+                "delta": 11.315638351781978,
+                "ci95": [
+                  9.325262343724408,
+                  13.370758002379475
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
