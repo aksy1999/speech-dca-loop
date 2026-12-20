@@ -60,12 +60,12 @@ def read_reports(results):
     return reports
 
 
-def output_metrics(results, reports):
+def matched_reports(results, reports):
     """Match both encoder tasks; transcription WER is measured on the full test set."""
     folder = results / "treble_recovery"
     wer = json.loads((results / "clean_gt_and_treble10_robustness.json").read_bytes())
     reference = json.loads((folder / "layers.json").read_bytes())["metadata"]
-    metrics = {}
+    matched = {}
     alignment = None
     for name, rows in reports.items():
         acoustic = json.loads((folder / f"depth_{name}.json").read_bytes())["metadata"]
@@ -82,16 +82,75 @@ def output_metrics(results, reports):
         transcripts = [model[k][meta["condition"]] for k in ("base", "ours")]
         if any(r["num_utts"] != sum(meta["records"]) for r in transcripts):
             raise ValueError("Incomplete WER evaluation")
+        keys = [str(i) for i in range(1, len(rows))] + ["out"]
+        letters = [chars["blocks"][k] for k in keys]
+        for block in letters:
+            for variant in ("adapted", "bypass"):
+                expected = block["scores"][variant]["score"] - block["scores"]["original"]["score"]
+                actual = block["comparisons"][variant + "_minus_original"]["delta"]
+                if not np.isclose(actual, expected, atol=1e-8):
+                    raise ValueError(f"Inconsistent character comparison for {name}")
+        matched[name] = rows, letters, tuple(r["wer"] for r in transcripts)
+    return matched
+
+
+def output_metrics(matched):
+    metrics = {}
+    for name, (rows, letters, (a, b)) in matched.items():
         scores = []
-        for block in (rows[-1], chars["blocks"]["out"]):
+        for block in (rows[-1], letters[-1]):
             before, after = [block["scores"][k]["score"] for k in ("original", "adapted")]
             difference = block["comparisons"]["adapted_minus_original"]["delta"]
-            if not np.isclose(after - before, difference):
-                raise ValueError("Output scores and reported difference disagree")
             scores.append((before, after, difference))
-        a, b = [r["wer"] for r in transcripts]
         metrics[name] = [*scores, (a, b, b - a)]
     return metrics
+
+
+def compact(folder, matched):
+    """Plot changes at every block and a separate paired comparison at the output."""
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.08), sharey=True)
+    fig.subplots_adjust(left=.085, right=.993, top=.731, bottom=.242, wspace=.09)
+    styles = (dict(color=BLUE, marker="o", ls="-", label="Acoustic score"),
+              dict(color=GOLD, marker="s", ls="--", label="Character score"))
+    for ax, (name, (acoustic, letters, wer)) in zip(axes, matched.items()):
+        n = len(acoustic) - 1
+        # Only the first pass has block numbers. The last two positions are
+        # alternative outputs of the same checkpoint, not two more layers.
+        step = (n - 1) / 4
+        off, on = n + 1.08 * step, n + 2.52 * step
+        axis(ax)
+        ax.set_xlim(1 - .14 * step, on + 1.34 * step)
+        ax.set_ylim(-.62, 3.55)
+        ax.set_yticks([0, 1, 2, 3])
+        ax.spines[["bottom", "left"]].set_visible(False)
+        ax.tick_params(length=0, labelsize=8)
+        ax.axvspan(n + .41 * step, ax.get_xlim()[1], lw=0, color="#EFF4F7", zorder=-2)
+        ax.axhline(0, color=GRAY, lw=.8)
+        ticks = [1, *range(n // 4, n + 1, n // 4)]
+        ax.set_xticks([*ticks, off, on], [*map(str, ticks), "DCA off", "DCA on"])
+        for label, x in (("Encoder block", (n + 1) / 2), ("Encoder output", (on + off) / 2)):
+            ax.text(x, -.236, label, transform=ax.get_xaxis_transform(), ha="center", va="top")
+        ax.text(0, 1.085, NAMES[name], transform=ax.transAxes, weight="bold", fontsize=9.2)
+        # WER compares the original and full recognizers, not the two DCA settings.
+        change = wer[1] - wer[0]
+        direction = "↓" if change < 0 else "↑" if change > 0 else "="
+        ax.text(.995, 1.085, f"WER {direction} {abs(change):.2f} percentage points", transform=ax.transAxes,
+                ha="right", color=GRAY, fontsize=8)
+        for series, style in zip((acoustic, letters), styles):
+            y = [r["comparisons"]["adapted_minus_original"]["delta"] for r in series]
+            control = series[-1]["comparisons"]["bypass_minus_original"]["delta"]
+            ax.plot(range(1, n + 1), y[:-1], markevery=[i - 1 for i in ticks],
+                    lw=1.45, ms=3.3, mec="white", mew=.45, **style)
+            ax.plot([off, on], [control, y[-1]], lw=1.25, ms=4.2, mew=.8,
+                    color=style["color"], marker=style["marker"], ls=style["ls"])
+            ax.plot(off, control, marker=style["marker"], color=style["color"], mfc="white", mew=1, ms=4.2)
+            ax.annotate(f"{y[-1]:+.2f}", (on, y[-1]), xytext=(5, 1.4 if style["marker"] == "o" else -1.4),
+                        textcoords="offset points",
+                        color=style["color"], fontsize=8, weight="bold", va="center")
+    axes[0].set_ylabel("Change from original\n(score points)")
+    fig.legend(handles=[Line2D([], [], lw=1.45, ms=4, **style) for style in styles],
+               loc="upper center", ncol=2, frameon=False, fontsize=8.5, handlelength=2.3)
+    save(fig, folder, "figure3_compact")
 
 
 def axes_for_blocks(ax, n):
@@ -235,7 +294,9 @@ def changes(folder, reports):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
-    parser.add_argument("--matched", action="store_true", help="Add character score and WER under each model")
+    layout = parser.add_mutually_exclusive_group()
+    layout.add_argument("--matched", action="store_true", help="Add character score and WER under each model")
+    layout.add_argument("--compact", action="store_true", help="One row with both score changes and output controls")
     args = parser.parse_args()
     results = args.results
     plt.rcParams.update({"font.size": 8, "pdf.fonttype": 42, "axes.linewidth": .55,
@@ -243,8 +304,10 @@ if __name__ == "__main__":
                          "axes.titlesize": 8.6, "axes.titleweight": "bold", "axes.titlepad": 6})
     data = read_reports(results)
     folder = results / "treble_recovery"
-    if args.matched:
-        figure_three(folder, data, output_metrics(results, data))
+    if args.compact:
+        compact(folder, matched_reports(results, data))
+    elif args.matched:
+        figure_three(folder, data, output_metrics(matched_reports(results, data)))
     else:
         absolute(folder, data)
         changes(folder, data)

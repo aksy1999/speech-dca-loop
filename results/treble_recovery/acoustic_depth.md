@@ -12,21 +12,25 @@ adaptation.** We saw the largest gains near the end of each encoder. Both
 models also made fewer word errors. These are results for the adapted
 systems as a whole, not for DCA alone.
 
-[Figure 3 with output scores (PDF)](figure3_matched.pdf) ·
+[Compact Figure 3 (PDF)](figure3_compact.pdf) · [Detailed comparison with tables (PDF)](figure3_matched.pdf) ·
 [Acoustic-only version (PDF)](figure3_acoustic.pdf) · [Two-panel version (PDF)](depth_changes.pdf) ·
 [Original and adapted scores (PDF)](depth_scores.pdf)
 
-![Acoustic prediction across blocks, final acoustic and character scores, and word error rates](figure3_matched.png)
+![Acoustic and character score changes by encoder block and at the output, with WER reductions above each model](figure3_compact.png)
 
-**Suggested caption.** Acoustic prediction on Treble10 with background noise
-added at 5 dB. Top: We predicted acoustic features of the original recording
-from each encoder block, first using that block alone and then including
-the first block. Bottom: We compared the adapted and original models (blue)
-and ran the same adapted model with encoder DCA on and off (orange). Bands
-and error bars in the lower plots show 95% intervals across speakers.
-The tables report acoustic and character scores at the encoder output on
-753 held-out recordings and word error rate (WER) on all 3,085 recordings.
-Arrows indicate which direction is better.
+**Suggested caption.** Changes in acoustic and character scores after
+adaptation on Treble10 at 5 dB. Zero denotes the original model at each
+block. The curves show the first pass. The shaded areas compare the same
+adapted encoder with DCA off and on at inference. We measured both scores on
+753 held-out recordings and the reduction in word error rate (WER) on all
+3,085 recordings.
+
+The labels next to the filled output markers are **gains over the original
+model**, not gains over DCA off. The slope between the two output markers
+shows what switching DCA on changes. Inside the encoder, the two settings
+differ by less than 0.07 points at every block for both scores, so only the
+full adapted model is shown there. WER compares the original and fully
+adapted recognizers. The tables below give the paired intervals.
 
 ## Acoustic prediction
 
@@ -154,7 +158,7 @@ measuring character prediction.
 At each block we used one common ridge penalty for the model comparisons.
 We chose it by mean validation score from 0.01, 0.1, 1 and 10, then refit on
 the fitting and validation data. We used this same setting for the extra
-block-1 input in the figure. `access_control` also reports a separate choice
+block-1 input in the detailed comparison. `access_control` also reports a separate choice
 optimized for just the two early-access predictors. The JSON includes the
 scores for every fixed setting and for independently selected settings.
 Intervals use 5,000 paired resamples of held-out speakers within each source
@@ -182,10 +186,12 @@ for model in whisper parakeet; do
 done
 python -m paper_release.eval.plot_acoustic_depth results
 python -m paper_release.eval.plot_acoustic_depth results --matched
+python -m paper_release.eval.plot_acoustic_depth results --compact
 ```
 
-Only the last command is needed to draw the matched figure from the
+Only the last command is needed to draw the compact figure from the
 published aggregates. It checks the model revisions, checkpoint and recording
 hashes, alignment, split sizes and block counts against the other reports.
-The command without `--matched` reproduces the acoustic-only figures. No recordings,
+Use `--matched` for the detailed comparison or omit both flags for the
+acoustic-only figures. No recordings,
 transcripts, speaker identifiers or hidden states are included.
