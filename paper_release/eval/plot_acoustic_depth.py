@@ -1,4 +1,4 @@
-"""Draw the acoustic-only layer comparison and a separate first-block access control."""
+"""Draw the layer comparison, with optional output-level character and recognition results."""
 
 import argparse
 import json
@@ -15,6 +15,7 @@ from paper_release.eval.plot_treble_recovery import BLUE, GOLD, GRAY, INK, axis,
 
 
 NAMES = {"whisper": "Whisper Turbo", "parakeet": "Parakeet"}
+WER_KEYS = {"whisper": "whisper_turbo", "parakeet": "parakeet_0p6b"}
 TEAL = "#007464"
 
 
@@ -57,6 +58,40 @@ def read_reports(results):
                 block["early_score"] = scores["with_block1"]["fixed_scores"][idx]
         reports[name] = [blocks[k] for k in keys]
     return reports
+
+
+def output_metrics(results, reports):
+    """Match both encoder tasks; transcription WER is measured on the full test set."""
+    folder = results / "treble_recovery"
+    wer = json.loads((results / "clean_gt_and_treble10_robustness.json").read_bytes())
+    reference = json.loads((folder / "layers.json").read_bytes())["metadata"]
+    metrics = {}
+    alignment = None
+    for name, rows in reports.items():
+        acoustic = json.loads((folder / f"depth_{name}.json").read_bytes())["metadata"]
+        chars = json.loads((folder / f"character_{name}.json").read_bytes())
+        meta = chars["metadata"]
+        if (meta["task"] != "character" or meta["held_letters"] != reference["held_letters"]
+                or meta["aligner"] != reference["aligner"] or len(chars["blocks"]) != len(rows)
+                or any(meta[k] != v for k, v in acoustic.items() if k != "device")):
+            raise ValueError(f"Unmatched acoustic and character measurements for {name}")
+        if alignment is not None and alignment != meta["alignment_sha256"]:
+            raise ValueError("Different character alignments across models")
+        alignment = meta["alignment_sha256"]
+        model = wer[WER_KEYS[name]]
+        transcripts = [model[k][meta["condition"]] for k in ("base", "ours")]
+        if any(r["num_utts"] != sum(meta["records"]) for r in transcripts):
+            raise ValueError("Incomplete WER evaluation")
+        scores = []
+        for block in (rows[-1], chars["blocks"]["out"]):
+            before, after = [block["scores"][k]["score"] for k in ("original", "adapted")]
+            difference = block["comparisons"]["adapted_minus_original"]["delta"]
+            if not np.isclose(after - before, difference):
+                raise ValueError("Output scores and reported difference disagree")
+            scores.append((before, after, difference))
+        a, b = [r["wer"] for r in transcripts]
+        metrics[name] = [*scores, (a, b, b - a)]
+    return metrics
 
 
 def axes_for_blocks(ax, n):
@@ -120,11 +155,35 @@ def paired_changes(ax, rows):
     ax.set_yticks([-1, 0, 1, 2, 3])
 
 
-def figure_three(folder, reports):
+def output_table(fig, ax, values):
+    """Keep the two model columns; no third curve or second vertical scale."""
+    box = ax.get_position()
+    table = fig.add_axes([box.x0, .02, box.width, .19])
+    table.set_axis_off()
+    table.set(xlim=(0, 1), ylim=(0, 4))
+    table.axhline(4, color=GRAY, lw=.8)
+    table.axhline(3, color="#C0CED9", lw=.6)
+    table.axhline(0, color=GRAY, lw=.8)
+    columns = (.485, .695, .91)
+    for x, label in zip(columns, ("Original", "Adapted", "Change")):
+        table.text(x, 3.5, label, ha="center", va="center", fontsize=7.5, weight="bold")
+    for i, label in enumerate(("Acoustic score ↑", "Character score ↑", "WER (%) ↓")):
+        a, b, diff = values[i]
+        y = 2.5 - i
+        table.text(.012, y, label, va="center", fontsize=7.6)
+        for x, text, color in zip(columns, (f"{a:.2f}", f"{b:.2f}", f"{diff:+.2f}"), (GRAY, INK, BLUE)):
+            table.text(x, y, text.replace("-", "−"), ha="center", va="center", color=color,
+                       fontsize=7.7, weight="bold" if color == BLUE else "normal")
+
+
+def figure_three(folder, reports, metrics=None):
     """Separate an illustrative input to the predictor from the real encoder measurements."""
-    fig, axes = plt.subplots(2, 2, figsize=(7.1, 3.73), sharex="col", sharey="row",
+    height = 4.82 if metrics else 3.73
+    fig, axes = plt.subplots(2, 2, figsize=(7.1, height), sharex="col", sharey="row",
                              gridspec_kw=dict(height_ratios=[1.14, 1]))
-    fig.subplots_adjust(left=.094, right=.989, top=.82, bottom=.139, wspace=.12, hspace=.41)
+    scale = 3.73 / height
+    fig.subplots_adjust(left=.094, right=.989, top=1 - .18 * scale, bottom=1 - .861 * scale,
+                        wspace=.12, hspace=.41)
     colors = (GRAY, TEAL, BLUE, GOLD)
     labels = ("Original", "Original with block 1 also given to the predictor",
               "Adapted − original", "Same adapted model: DCA on − off")
@@ -146,14 +205,16 @@ def figure_three(folder, reports):
             top.plot(x, values[:-1], markevery=marks, **style)
             top.plot(out, values[-1], **style)
         paired_changes(bottom, rows)
+        if metrics:
+            output_table(fig, bottom, metrics[name])
     axes[0, 0].set_ylabel("Acoustic\nscore (%)")
     axes[0, 0].set_ylim(35, 73)
     axes[0, 0].set_yticks([40, 50, 60, 70])
     axes[1, 0].set_ylabel("Change in score\n(points)")
     for i, y in enumerate((.977, .503)):
         fig.legend(handles=handles[2*i:2*i+2], ncol=2, loc="upper center",
-                   bbox_to_anchor=(.54, y), frameon=False, fontsize=7.9)
-    save(fig, folder, "figure3_acoustic")
+                   bbox_to_anchor=(.54, 1 - (1 - y) * scale), frameon=False, fontsize=7.9)
+    save(fig, folder, "figure3_matched" if metrics else "figure3_acoustic")
 
 
 def changes(folder, reports):
@@ -174,12 +235,17 @@ def changes(folder, reports):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
-    results = parser.parse_args().results
+    parser.add_argument("--matched", action="store_true", help="Add character score and WER under each model")
+    args = parser.parse_args()
+    results = args.results
     plt.rcParams.update({"font.size": 8, "pdf.fonttype": 42, "axes.linewidth": .55,
                          "axes.edgecolor": GRAY, "text.color": INK, "axes.labelcolor": INK,
                          "axes.titlesize": 8.6, "axes.titleweight": "bold", "axes.titlepad": 6})
     data = read_reports(results)
     folder = results / "treble_recovery"
-    absolute(folder, data)
-    changes(folder, data)
-    figure_three(folder, data)
+    if args.matched:
+        figure_three(folder, data, output_metrics(results, data))
+    else:
+        absolute(folder, data)
+        changes(folder, data)
+        figure_three(folder, data)

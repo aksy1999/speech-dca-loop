@@ -1,30 +1,34 @@
-# Which acoustic features reach the end of the encoder?
+# What happens to acoustic features and characters after adaptation?
 
 We gave Whisper Turbo and Parakeet the same Treble10 recordings with background
 noise added at 5 dB. We then asked how well a simple linear predictor could
 recover four acoustic features of the corresponding recordings **before** we
 added noise. The reference recordings still contain room reverberation.
-We did not retrain either speech recognizer.
+We also checked how well we could predict the corresponding letters from
+the same encoder states. We did not retrain either speech recognizer.
 
-**Both adapted encoders made all four features easier to predict at the
-output. The improvement was concentrated in the last few blocks, not
-throughout the encoder.** Switching encoder DCA on at inference had a much
-larger effect on Parakeet than on Whisper Turbo.
+**At the encoder output, both acoustic and character scores increased after
+adaptation.** We saw the largest gains near the end of each encoder. Both
+models also made fewer word errors. These are results for the adapted
+systems as a whole, not for DCA alone.
 
-[Figure 3 candidate (PDF)](figure3_acoustic.pdf) · [Two-panel version (PDF)](depth_changes.pdf) ·
+[Figure 3 with output scores (PDF)](figure3_matched.pdf) ·
+[Acoustic-only version (PDF)](figure3_acoustic.pdf) · [Two-panel version (PDF)](depth_changes.pdf) ·
 [Original and adapted scores (PDF)](depth_scores.pdf)
 
-![First-block access in the original models and actual changes after adaptation](figure3_acoustic.png)
+![Acoustic prediction across blocks, final acoustic and character scores, and word error rates](figure3_matched.png)
 
 **Suggested caption.** Acoustic prediction on Treble10 with background noise
-added at 5 dB. Top: We predicted features of the original recording from each
-encoder block, first using that block alone and then including the first
-block. Bottom: We compared the adapted and original models (blue) and ran
-the same adapted model with encoder DCA on and off (orange). The shaded
-regions in the top row show the difference between the two scores. The bands
-in the bottom row and the output error bars show 95% intervals across speakers.
+added at 5 dB. Top: We predicted acoustic features of the original recording
+from each encoder block, first using that block alone and then including
+the first block. Bottom: We compared the adapted and original models (blue)
+and ran the same adapted model with encoder DCA on and off (orange). Bands
+and error bars in the lower plots show 95% intervals across speakers.
+The tables report acoustic and character scores at the encoder output on
+753 held-out recordings and word error rate (WER) on all 3,085 recordings.
+Arrows indicate which direction is better.
 
-## Results
+## Acoustic prediction
 
 The original model's score peaked at block 12 for Whisper Turbo (65.34)
 and block 5 for Parakeet (63.70). At the output, giving the predictor access
@@ -57,6 +61,28 @@ and +0.011 points, respectively. The output gains over the original models
 remained positive at all four predictor settings. These tests do not
 separate the effects of training with DCA or Looping, measure the decoder,
 or explain what caused the reduction in word error rate.
+
+## Did the character score drop?
+
+No, not at the encoder output. We evaluated the same 59,659 letters from
+753 recordings by 18 held-out speakers. The character score increased
+for both models at all four predictor settings. The table shows the
+validation-selected setting and paired 95% intervals for the changes.
+
+| Model | Original | Adapted, DCA off | Adapted, DCA on | Adapted − original | DCA on − off |
+|---|---:|---:|---:|---:|---:|
+| [Whisper Turbo](character_whisper.json) | 29.56 | 32.11 | 32.07 | +2.51 [2.27, 2.74] | −0.036 [−0.073, +0.003] |
+| [Parakeet](character_parakeet.json) | 12.25 | 12.94 | 13.40 | +1.15 [1.06, 1.22] | +0.462 [0.426, 0.497] |
+
+Switching encoder DCA on in the same adapted checkpoint helped character
+prediction in Parakeet. For Whisper Turbo the estimated change was small
+and the interval includes zero. The overall gains do not mean that every
+block improved. For example, the character score fell by 0.037 points at
+Whisper block 13 and by 0.006 points at Parakeet block 15.
+
+The corresponding WERs fell from 16.16% to 12.56% for Whisper Turbo and
+from 19.54% to 17.41% for Parakeet. The figure reports WER changes in
+percentage points and prediction changes in score points.
 
 ## What the comparisons mean
 
@@ -105,6 +131,26 @@ not labels for speech sounds or a direct estimate of pitch. We averaged
 features. A higher score means lower prediction error. It is not recognition
 accuracy or word error rate.
 
+For the **character score**, we estimated the time of each letter in the
+reference transcript using an independent speech model (Wav2Vec2) on the
+room recording **without** added noise. We reused the same times for both
+models and all three encoder settings. We used the nearest valid frame of
+the noisy input to predict which of the 26 letters occurred at each time.
+We retained repeated letters and letters that fell in the same frame.
+The score uses the same error reduction as above, summing squared errors
+over the 26 letters before taking the ratio. The constant predictor uses
+the letter frequencies of the fitting set. The character score measures
+how easily letters can be predicted from an encoder state, not the character
+error rate of a transcript. We never gave the character predictor an extra
+early block.
+
+Both prediction scores use the same 753 test recordings. Word error rate
+(WER) comes from the [existing transcription evaluation](../clean_gt_and_treble10_robustness.json)
+on all 3,085 recordings at 5 dB. It measures word insertions, deletions and
+substitutions relative to the number of reference words. Lower WER is better.
+It is a separate check on the complete recognizer, not a substitute for
+measuring character prediction.
+
 At each block we used one common ridge penalty for the model comparisons.
 We chose it by mean validation score from 0.01, 0.1, 1 and 10, then refit on
 the fitting and validation data. We used this same setting for the extra
@@ -129,13 +175,17 @@ work=$(mktemp -d)
 out=results/treble_recovery
 python -m unittest paper_release.eval.test_treble_recovery paper_release.eval.test_encoder_probes
 python -m paper_release.eval.treble_paired prepare "$work"
+python -m paper_release.eval.treble_reference "$work" --workers 16
 for model in whisper parakeet; do
     python -m paper_release.eval.treble_acoustic_depth "$work" "$model" "$out/depth_$model.json"
+    python -m paper_release.eval.treble_acoustic_depth "$work" "$model" "$out/character_$model.json" --task character
 done
 python -m paper_release.eval.plot_acoustic_depth results
+python -m paper_release.eval.plot_acoustic_depth results --matched
 ```
 
-Only the last command is needed to draw the figures from the published
-aggregates. It checks the model revisions, checkpoint and recording hashes,
-split sizes and block counts against the earlier reports. No recordings,
+Only the last command is needed to draw the matched figure from the
+published aggregates. It checks the model revisions, checkpoint and recording
+hashes, alignment, split sizes and block counts against the other reports.
+The command without `--matched` reproduces the acoustic-only figures. No recordings,
 transcripts, speaker identifiers or hidden states are included.
