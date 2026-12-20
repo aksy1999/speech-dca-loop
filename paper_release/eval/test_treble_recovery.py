@@ -11,11 +11,84 @@ import torch
 
 from paper_release.eval.eval_clean_gt_and_treble_robustness import _add_deterministic_snr_noise, treble_suites
 from paper_release.eval.score_treble_recovery import REFERENCE, compare, measure, partition, stability, tasks
+from paper_release.eval.treble_acoustic_depth import NOISY, collect, make_targets, observe, summarize
 from paper_release.eval.treble_paired import CONDITIONS, load
 from paper_release.eval.treble_states import chunks, encode
 
 
 class TrebleTests(unittest.TestCase):
+    def test_bypass_preserves_first_block_results_and_restores_both_updates(self):
+        for name, method, readout in (("whisper", "_run_enc_layer", "enc_readout_dca"),
+                                     ("parakeet", "_run_conformer_block", "readout_dca")):
+            model = SimpleNamespace(enc_dca="block", has_dca=True)
+            setattr(model, method, lambda i, x: x)
+            setattr(model, readout, "output")
+            with observe(name, None, model, "bypass") as blocks:
+                self.assertIsNone(model.enc_dca)
+                self.assertIsNone(getattr(model, readout))
+                self.assertTrue(model.has_dca)
+                getattr(model, method)(0, "first pass")
+                getattr(model, method)(0, "second pass")
+                self.assertEqual(blocks, {1: "first pass"})
+            self.assertEqual(model.enc_dca, "block")
+            self.assertEqual(getattr(model, readout), "output")
+
+    def test_unpadded_block_and_gated_output(self):
+        device = torch.device("cpu")
+        model = SimpleNamespace(_run_conformer_block=lambda i, x: x)
+        base = SimpleNamespace(encoder=SimpleNamespace(layers=[None]))
+        mask = torch.tensor([[True, False], [True, True]])
+        x = torch.tensor([[[1], [99]], [[2], [3]]])
+        model.extract_gpu_parakeet_mel = lambda *_: (x, mask, None)
+
+        def run(mel, mask, raw, enc_loops):
+            state = model._run_conformer_block(0, mel)
+            first = state + 1
+            final = first.clone()
+            final[1] = model._run_conformer_block(0, first[1] + 2)
+            return dict(e_passes=[first, final], out_mask=mask)
+
+        model.encode_cortical = run
+        rows = [dict(wav=np.ones(n, np.float32)) for n in (1280, 2560)]
+        states, sizes, changed = collect("parakeet", base, model, "adapted", chunks(rows), rows, device, 2)
+        self.assertEqual((sizes, changed), ([1, 2], {1}))
+        self.assertEqual(states[1].flatten().tolist(), [1, 2, 3])
+        torch.testing.assert_close(states[1], states["pre_readout"])
+        self.assertEqual(states["first"].flatten().tolist(), [2, 3, 4])
+        self.assertEqual(states["out"].flatten().tolist(), [2, 5, 6])
+        mask[0] = torch.tensor([False, True])
+        with self.assertRaisesRegex(ValueError, "Invalid frame mask"):
+            collect("parakeet", base, model, "adapted", chunks(rows), rows, device, 2)
+
+    def test_whisper_window_keeps_both_halves_in_one_recording(self):
+        rows = [dict(wav=np.zeros(31 * 16000, np.float32))]
+        self.assertEqual(len(chunks(rows)), 1)
+        parts = chunks(rows, max_seconds=30)
+        self.assertEqual(len(parts), 2)
+        self.assertEqual(sum(b - a for _, a, b in parts), len(rows[0]["wav"]))
+        y, ids, _ = make_targets(rows, parts, [2, 3])
+        self.assertEqual(ids.tolist(), [0] * 5)
+        self.assertEqual(y.shape, (5, 4))
+        self.assertTrue(torch.isfinite(y).all())
+
+    def test_extra_access_is_not_part_of_the_adapted_score(self):
+        split = partition([("a", str(i)) for i in range(50)], 40)
+        x = torch.linspace(-1., 1., 50)[:, None]
+        task = x.repeat(1, 4), torch.arange(50), None
+        bad, good = [measure({NOISY: v}, task, split, "cpu", conditions=(NOISY,))
+                     for v in (torch.zeros_like(x), x)]
+        fits = {k: dict.fromkeys([1, 2, "out", "first", "pre_readout"], bad)
+                for k in ("original", "adapted", "bypass")}
+        fits["access"] = {2: good, "out": good}
+        result = summarize(fits, 2)
+        self.assertNotIn("access_control", result[1])
+        for k in (2, "out"):
+            self.assertGreater(result[k]["access_control"]["scores"]["with_block1"]["score"], 99.)
+            self.assertNotIn("with_block1", result[k]["scores"])
+            for delta in result[k]["comparisons"].values():
+                self.assertEqual(delta["ci95"], [0., 0.])
+                self.assertNotIn("change_from_unmodified", delta)
+
     def test_bypass_changes_only_dca_and_keeps_the_fp32_spectrogram(self):
         mel, mask = torch.ones(1, 2, 3), torch.ones(1, 3, dtype=torch.bool)
         extract = Mock(return_value=(mel, mask))

@@ -93,7 +93,7 @@ def scores(totals):
     return 100 * (1 - totals[..., 1:, :] / totals[..., :1, :])
 
 
-def measure(states, task, partitioned, device, transfer=False):
+def measure(states, task, partitioned, device, transfer=False, conditions=(REFERENCE, *CONDITIONS[:2])):
     group, cluster, draws = partitioned
     y, clips, index = task
     letters = index is not None
@@ -106,7 +106,7 @@ def measure(states, task, partitioned, device, transfer=False):
         return (v if index is None else v[index]).to(device)
 
     results = {}
-    for key in [REFERENCE, *CONDITIONS[:2]]:
+    for key in conditions:
         x = features(key)
         params = fit(x, y, groups == 0)
         val = errors(x[groups == 1], y[groups == 1], params, letters)
@@ -154,7 +154,7 @@ def compare(fits, pairs, task):
             # Pair *across* noise conditions as well: did the gap grow under noise?
             if key == REFERENCE:
                 reference[a, b] = delta.mean(), diff.mean(-1)
-            else:
+            elif (a, b) in reference:
                 d0, samples0 = reference[a, b]
                 comparison["change_from_unmodified"] = dict(
                     delta=float(delta.mean() - d0), ci95=interval(diff.mean(-1) - samples0))

@@ -29,16 +29,16 @@ BLOCKS = (1, 12, 24, 36, 48)
 BATCH = 24
 
 
-def chunks(rows):
-    # Use exactly the same boundaries under all conditions, including the two long clips.
+def chunks(rows, max_seconds=35):
+    # Use exactly the same boundaries under all conditions, including long clips.
     parts = []
     for idx, row in enumerate(rows):
         n = len(row["wav"])
-        mid = n // 2560 * 1280 if n > 35 * 16000 else n
+        mid = n // 2560 * 1280 if n > max_seconds * 16000 else n
         parts.append((idx, 0, mid))
         if mid < n:
             parts.append((idx, mid, n))
-    if any(b - a > 35 * 16000 for _, a, b in parts):
+    if any(b - a > max_seconds * 16000 for _, a, b in parts):
         raise ValueError("Overlong encoder input")
     return sorted(parts, key=lambda p: p[2] - p[1])
 
