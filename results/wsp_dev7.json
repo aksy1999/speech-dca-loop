@@ -13,6 +13,19 @@
   },
   {
     "candidates_in_order": [
+      "cohere_pack",
+      "stage_cov_pack",
+      "musci_en"
+    ],
+    "parameters": 4949937174,
+    "threshold": 0.7,
+    "margin": 0.55,
+    "calibration_wer": 5.60649,
+    "validation_wer": 5.22587,
+    "validation_routed_fraction": 0.13381
+  },
+  {
+    "candidates_in_order": [
       "cohere",
       "stage"
     ],
@@ -57,6 +70,18 @@
     "margin": 0.55,
     "calibration_wer": 5.58191,
     "validation_wer": 5.24633,
+    "validation_routed_fraction": 0.13381
+  },
+  {
+    "candidates_in_order": [
+      "cohere_pack",
+      "stage_cov_pack"
+    ],
+    "parameters": 2986615550,
+    "threshold": 0.7,
+    "margin": 0.55,
+    "calibration_wer": 5.58084,
+    "validation_wer": 5.25635,
     "validation_routed_fraction": 0.13381
   },
   {
@@ -107,6 +132,19 @@
     "margin": 0.55,
     "calibration_wer": 5.55912,
     "validation_wer": 5.26898,
+    "validation_routed_fraction": 0.13381
+  },
+  {
+    "candidates_in_order": [
+      "cohere_pack",
+      "musci_en",
+      "stage_cov_pack"
+    ],
+    "parameters": 4949937174,
+    "threshold": 0.7,
+    "margin": 0.55,
+    "calibration_wer": 5.5642,
+    "validation_wer": 5.27556,
     "validation_routed_fraction": 0.13381
   },
   {
@@ -388,6 +426,17 @@
     "margin": 0.0,
     "calibration_wer": 6.40661,
     "validation_wer": 6.34743,
+    "validation_routed_fraction": 0.0
+  },
+  {
+    "candidates_in_order": [
+      "stage_cov_pack"
+    ],
+    "parameters": 778155180,
+    "threshold": 0.0,
+    "margin": 0.0,
+    "calibration_wer": 6.70609,
+    "validation_wer": 6.3709,
     "validation_routed_fraction": 0.0
   },
   {

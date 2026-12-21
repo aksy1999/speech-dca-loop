@@ -85,7 +85,7 @@ These results are for selection, not an unbiased benchmark estimate.
 - The 2.987B compressed pair used packed skew-symmetric rotations, folded
   encoder weights and removal of 896 of 5,120 feed-forward channels per
   Whisper block. Replacing the removed channels only by their mean severely
-  degraded StageAI by itself. The pair did not beat Cohere alone.
+  degraded StageAI by itself. This initial pair did not beat Cohere alone.
 - The 4.950B three-stream variant (packed Cohere, English Musci, pruned StageAI
   as a tiebreaker) scored 5.269%. Pruning Musci to 24,576 tokens was much worse
   than retaining all ASCII tokens plus byte fallback, prompt and special IDs.
@@ -96,6 +96,20 @@ adaptations, `cohere0.6` and `cohere1.35` scale only the encoder update.
 `musci_en` the English vocabulary. Third streams are consulted only for
 disagreements between the first two. The sweep did not test every possible
 ordering or combination.
+
+We selected the 3.173B model from the first 36 configurations. In four
+additional development checks we replaced mean-only compensation with a
+covariance-based weight edit (`stage_cov_pack`). We measured channel means
+and covariance on 56 unlabeled clips from the calibration half, including
+padded frames because Whisper attends to them. We projected the removed
+channels onto retained channels using a regularized covariance solve, folded
+the projection into the output weights, and corrected the bias to retain the
+mean. The standalone corrected StageAI stream went from 65.52% WER with
+mean-only pruning to 6.37% with covariance compensation, versus 6.12%
+unpruned. The [compact pair](results/wsp_compact_policy.json) scored 5.256%
+and the updated 4.950B triple scored 5.226% with Musci as tiebreaker.
+The compact pair's replacement margin is 0.55, also selected on development
+data. Neither compact policy was used to revise the main model.
 
 The [routing diagnostic](results/wsp_dev7_diagnostic.json) asks how much a
 perfect choice between the two complete transcripts could recover on the
@@ -131,6 +145,7 @@ python -m paper_release.eval.wsp_stream stage_new --out wsp_private/stage_new.js
 python -m paper_release.eval.wsp_select wsp_private/cohere.json wsp_private/stage_new.json \
   --out wsp_private/selected.json
 python -m paper_release.eval.wsp_bundle results/wsp_public7_policy.json wsp_private/model
+python -m paper_release.eval.wsp_bundle results/wsp_compact_policy.json wsp_private/compact
 ```
 
 To evaluate, provide cached `ws1_r0_<split>.pt` files from
@@ -145,12 +160,17 @@ python -m paper_release.eval.wsp_public7 results/wsp_public7_policy.json \
   wsp_private/public7 --batch 320 --cache /dev/shm/oasr_v118_eval_cache
 python -m paper_release.eval.wsp_public7 results/wsp_public7_policy.json \
   wsp_private/public7 --batch 320 --score
+python -m paper_release.eval.wsp_public7 results/wsp_compact_policy.json \
+  wsp_private/compact-test --batch 320 --bundle wsp_private/compact
+python -m paper_release.eval.wsp_public7 results/wsp_compact_policy.json \
+  wsp_private/compact-test --batch 320 --score
 ```
 
 Only share the summary, never the intermediate references, raw predictions
 or development traces. The export is a directory with `ensemble.json`,
-safetensors weights and third-party notices. [SHA-256 checksums](results/wsp_ensemble.sha256)
-identify the exact private export. Both streams returned identical
+safetensors weights and third-party notices. SHA-256 checksums identify the
+exact private [full](results/wsp_ensemble.sha256) and [compact](results/wsp_compact.sha256)
+exports. Both streams in each model returned identical
 transcripts and word costs before and after reload on 30 development clips.
 Reload on a GPU with the same software and pinned upstream assets:
 
@@ -158,6 +178,7 @@ Reload on a GPU with the same software and pinned upstream assets:
 from paper_release.eval.wsp_bundle import load_bundle
 
 model = load_bundle("wsp_private/model")
+print(sum(p.numel() for p in model.parameters()))
 texts = model.transcribe(wavs)  # list of 16 kHz, mono float32 arrays
 ```
 
