@@ -12,3 +12,6 @@ license = {text = "Apache-2.0"}
 
 [tool.setuptools.packages.find]
 include = ["paper_release*", "normalizer*"]
+
+[tool.setuptools.package-data]
+paper_release = ["notices/*.txt", "notices/*.md"]

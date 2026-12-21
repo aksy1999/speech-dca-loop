@@ -6,6 +6,7 @@ from dataclasses import asdict
 import json
 import os
 from pathlib import Path
+import shutil
 
 import torch
 from huggingface_hub import snapshot_download
@@ -33,6 +34,9 @@ BASES = {
 def export(ensemble, policy, directory):
     check_budget(policy["streams"])
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
+    notices = Path(__file__).resolve().parents[1] / "notices"
+    for name in ("THIRD_PARTY_NOTICES.md", "Apache-2.0.txt", "Whisper-MIT.txt"):
+        shutil.copyfile(notices / name, directory / name)
     configs = []
     for i, (stream, source) in enumerate(zip(ensemble.streams, policy["streams"], strict=True)):
         model = stream.model
@@ -61,7 +65,10 @@ def load_bundle(directory):
         config = entry["config"]
         if entry["revision"] != revision or config["base_model_id"] != repo:
             raise ValueError("Unexpected upstream revision")
-        config["base_model_id"] = snapshot_download(repo, revision=revision, cache_dir=os.environ.get("HF_HOME"))
+        config["base_model_id"] = snapshot_download(
+            repo, revision=revision, cache_dir=os.environ.get("HF_HOME"),
+            allow_patterns=["*.json", "*.model", "*.txt", "*.safetensors", "*.jinja"],
+        )
         if arch != "cohere":
             config["ablation_mode"] = "cdr_dca_only"
             config["base_enc_lora_layers" if arch == "whisper" else "base_audio_lora_layers"] = 0

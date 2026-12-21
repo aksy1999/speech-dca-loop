@@ -11,5 +11,7 @@ hf_cache/
 data_cache/
 checkpoints/*.pt
 checkpoints/*.safetensors
+wsp_private/
+stream-*.safetensors
 paper/
 .DS_Store
