@@ -1,0 +1,47 @@
+{
+  "streams": [
+    {
+      "stream": "cohere",
+      "scale": 1.0,
+      "parameters": 2286267986,
+      "checkpoint": "best_cohere_v9_stage1_enc_pure_r1_hollow.pt"
+    },
+    {
+      "stream": "stage_new",
+      "scale": 1.0,
+      "parameters": 886569772,
+      "checkpoint": "best_v3_routes_stageai_s3830_full_cdr_ppc.pt"
+    }
+  ],
+  "parameters": 3172837758,
+  "calibration": {
+    "wer": 5.558128840001585,
+    "sets": {
+      "ami_cleaned": 5.744286596664608,
+      "earnings22_cleaned_aa_chunked": 9.494535519125684,
+      "gigaspeech_cleaned": 5.856959514642399,
+      "spgispeech": 1.8480702470900552,
+      "urgent2024": 5.8472998137802605,
+      "monsoon_en_in": 6.651108518086348,
+      "voxpopuli_cleaned_aa": 3.464641670621737
+    },
+    "routed": 0.1479979726305119,
+    "margin": 0.12,
+    "threshold": 0.7
+  },
+  "validation": {
+    "wer": 5.206515046414,
+    "sets": {
+      "ami_cleaned": 4.961284772010324,
+      "earnings22_cleaned_aa_chunked": 8.469873150105709,
+      "gigaspeech_cleaned": 6.123421491541578,
+      "spgispeech": 1.771172638436482,
+      "urgent2024": 5.41288028447254,
+      "monsoon_en_in": 6.914483821263483,
+      "voxpopuli_cleaned_aa": 2.7924891670678864
+    },
+    "routed": 0.1403953370501774,
+    "margin": 0.12,
+    "threshold": 0.7
+  }
+}
