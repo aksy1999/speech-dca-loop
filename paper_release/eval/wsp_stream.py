@@ -76,6 +76,7 @@ def fold_cohere(model):
 
 def compensate(weight, mean, covariance, keep, drop):
     """Project the removed channels' varying component onto retained channels."""
+    covariance = covariance.float()
     cross = covariance[keep][:, drop]
     retained = covariance[keep][:, keep]
     retained.diagonal().add_(retained.diagonal().mean().clamp_min(1e-7) * .01)
@@ -94,10 +95,13 @@ def prune_stage(model, wavs, remove=896, preserve_covariance=False):
     def measure(layer, inputs):
         if preserve_covariance:
             # Whisper attends to all 1500 positions, including the padded tail.
-            x = inputs[0].flatten(0, 1).float()
-            mean = x.mean(0)
-            x = x - mean
-            cov = (x.T @ x) / len(x)
+            # The pre-hook runs in the encoder's BF16 autocast context. Accumulate
+            # the covariance in FP32 for the subsequent regularized linear solve.
+            with torch.autocast(inputs[0].device.type, enabled=False):
+                x = inputs[0].flatten(0, 1).float()
+                mean = x.mean(0)
+                x = x - mean
+                cov = (x.T @ x) / len(x)
             stats.append((cov.diagonal(), mean, cov))
         else:
             variance, mean = torch.var_mean(inputs[0][valid].float(), dim=0, unbiased=False)

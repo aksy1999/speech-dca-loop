@@ -15,7 +15,7 @@ class WeightTests(unittest.TestCase):
         x = torch.tensor([[1., 2., 3.], [2., 1., 5.], [4., 4., 9.], [1., 3., 3.]])
         weight = torch.tensor([[1., 1., 2.]])
         mean, keep, drop = x.mean(0), torch.tensor([0, 1]), torch.tensor([2])
-        new, bias = compensate(weight, mean, torch.cov(x.T), keep, drop)
+        new, bias = compensate(weight, mean, torch.cov(x.T).bfloat16(), keep, drop)
         baseline = x[:, keep] @ weight[:, keep].T + weight[:, drop] @ mean[drop]
         actual, expected = x[:, keep] @ new.T + bias, x @ weight.T
         self.assertTrue(torch.allclose(actual.mean(0), expected.mean(0)))
