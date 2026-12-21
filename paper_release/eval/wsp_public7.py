@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
 import os
@@ -12,7 +13,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from normalizer.eval_utils import align_manifests, merge_chunked_manifest
+from normalizer.eval_utils import _align_pair, merge_chunked_manifest
 from paper_release.eval.wsp_fusion import Ensemble, check_budget
 from paper_release.eval.wsp_stream import (
     LIVE_PUBLIC_7_KEYS, WEIGHTS, load_openasr_faithful_dev10, make_stream,
@@ -87,18 +88,40 @@ def merge(parts, expected):
     return rows
 
 
-def score(parts, expected):
+def paired_counts(pair):
+    actual, baseline = pair
+    a = _align_pair((actual["text"], actual["pred_text"], "en", False))
+    b = a if actual["pred_text"] == baseline["pred_text"] else _align_pair(
+        (baseline["text"], baseline["pred_text"], "en", False))
+    if a["ref_len"] != b["ref_len"]:
+        raise ValueError("Inconsistent reference lengths")
+    return a["ref_len"], a["total"], b["total"]
+
+
+def bootstrap(rows, rng, repeats=10000):
+    """Resample recordings in pairs. Grouping identical counts is exact and saves memory."""
+    values, counts = np.unique(rows, axis=0, return_counts=True)
+    draws = rng.multinomial(len(rows), counts / len(rows), size=repeats)
+    words, actual, primary = (draws @ values).T
+    return 100 * (actual - primary) / words
+
+
+def score(parts, expected, rng):
     rows = merge(parts, expected)
     primary = [dict(r, pred_text=r["primary"]) for r in rows]
     outputs = [merge_chunked_manifest(m) for m in (rows, primary)]
-    actual, control = align_manifests(outputs, num_workers=8)
+    with ProcessPoolExecutor(max_workers=8) as pool:
+        counts = np.array(list(pool.map(paired_counts, zip(*outputs, strict=True), chunksize=32)))
+    words, actual, control = map(int, counts.sum(axis=0))
     audio = sum(p["audio"] for p in parts)
     seconds = sum(p["seconds"] for p in parts)
-    return {"clips": len(rows), "recordings": len(outputs[0]), "words": actual["ref_len"],
-            "errors": actual["total"], "primary_errors": control["total"],
-            "wer": 100 * actual["err_rate"], "primary_wer": 100 * control["err_rate"],
+    return {"clips": len(rows), "recordings": len(outputs[0]), "words": words,
+            "errors": actual, "primary_errors": control,
+            "fewer_errors": int((counts[:, 1] < counts[:, 2]).sum()),
+            "more_errors": int((counts[:, 1] > counts[:, 2]).sum()),
+            "wer": 100 * actual / words, "primary_wer": 100 * control / words,
             "audio_seconds": audio, "inference_seconds": seconds, "rtfx": audio / seconds,
-            "routed": sum(p["routed"] for p in parts)}
+            "routed": sum(p["routed"] for p in parts)}, bootstrap(counts, rng)
 
 
 def main():
@@ -130,14 +153,16 @@ def main():
             stream.decode(dummy)
         model.transcribe(dummy)
 
-    sets = {}
+    sets, differences = {}, []
+    paired_rng = np.random.default_rng(3830)
     for key, expected in COUNTS.items():
         paths = [args.work / f"{key}.{i}.json" for i in range(args.workers)]
         if args.score:
             parts = [json.loads(p.read_bytes()) for p in paths]
             if any(p["lock"] != lock or p["split"] != key for p in parts):
                 raise ValueError("Mismatched evaluation shards")
-            sets[key] = score(parts, expected)
+            sets[key], draws = score(parts, expected, paired_rng)
+            differences.append(draws)
             print(key, sets[key], flush=True)
             continue
         path = paths[args.rank]
@@ -158,8 +183,10 @@ def main():
         tmp.replace(path)
 
     if args.score:
+        interval = np.percentile(np.mean(differences, axis=0), [2.5, 97.5]).tolist()
         summary = dict(lock, sets=sets, wer=fmean(s["wer"] for s in sets.values()),
                        primary_wer=fmean(s["primary_wer"] for s in sets.values()),
+                       paired_wer_delta_ci95=interval,
                        pooled_rtfx=sum(s["audio_seconds"] for s in sets.values())
                        / sum(s["inference_seconds"] for s in sets.values()),
                        mean_rtfx=fmean(s["rtfx"] for s in sets.values()))

@@ -2,10 +2,11 @@
 import unittest
 from unittest.mock import Mock
 
+import numpy as np
 import torch
 
 from paper_release.eval.wsp_fusion import Ensemble, check_budget, combine
-from paper_release.eval.wsp_public7 import merge, partition
+from paper_release.eval.wsp_public7 import bootstrap, merge, paired_counts, partition
 from paper_release.eval.wsp_stream import ShortlistInput, ShortlistOutput, compensate, pack_rotations
 
 
@@ -52,6 +53,15 @@ class WeightTests(unittest.TestCase):
 
 
 class FusionTests(unittest.TestCase):
+    def test_paired_delta_sign_and_denominator(self):
+        def row(text):
+            return {"text": "take a seat", "pred_text": text}
+
+        self.assertEqual(paired_counts((row("take a seat"), row("take a sheet"))), (3, 0, 1))
+        rows = np.array([[2, 0, 1], [2, 0, 1], [4, 1, 3]])
+        draws = bootstrap(rows, np.random.default_rng(1), repeats=32)
+        self.assertTrue(np.all(draws == -50.))
+
     def test_gate_preserves_order_and_skips_confident_audio(self):
         main, second = Mock(), Mock()
         main.decode.return_value = [("take a sheet", [.01, .01, .95]), ("easy", [.05])]
