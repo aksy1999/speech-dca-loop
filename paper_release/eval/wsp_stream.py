@@ -26,6 +26,7 @@ WEIGHTS = {
     "musci_en": ("qwen_asr", "best_v3_musci2b_all_dca_s101_full_cdr_ppc.pt"),
     "stage_new": ("whisper", "best_v3_routes_stageai_s3830_full_cdr_ppc.pt"),
     "stage_new_pack": ("whisper", "best_v3_routes_stageai_s3830_full_cdr_ppc.pt"),
+    "stage_cov_pack": ("whisper", "best_v3_routes_stageai_s3830_full_cdr_ppc.pt"),
     "musci_new": ("qwen_asr", "best_v3_routes_musci_s3830_full_cdr_ppc.pt"),
 }
 DEV_COUNTS = (600, 340, 700, 800, 406, 600, 500)
@@ -73,16 +74,34 @@ def fold_cohere(model):
         model.base_enc_lora[index] = None
 
 
+def compensate(weight, mean, covariance, keep, drop):
+    """Project the removed channels' varying component onto retained channels."""
+    cross = covariance[keep][:, drop]
+    retained = covariance[keep][:, keep]
+    retained.diagonal().add_(retained.diagonal().mean().clamp_min(1e-7) * .01)
+    projection = torch.linalg.solve(retained, cross)
+    delta = weight[:, drop] @ projection.T
+    return weight[:, keep] + delta, weight[:, drop] @ mean[drop] - delta @ mean[keep]
+
+
 @torch.no_grad()
-def prune_stage(model, wavs, remove=896):
+def prune_stage(model, wavs, remove=896, preserve_covariance=False):
     """Retain high-variance FFN channels and fold the others' mean into the bias."""
     layers = model.whisper.model.encoder.layers
     stats = []
     mel, valid = model.extract_gpu_whisper_mel_30s(wavs, DEVICE)
 
     def measure(layer, inputs):
-        variance, mean = torch.var_mean(inputs[0][valid].float(), dim=0, unbiased=False)
-        stats.append((variance, mean))
+        if preserve_covariance:
+            # Whisper attends to all 1500 positions, including the padded tail.
+            x = inputs[0].flatten(0, 1).float()
+            mean = x.mean(0)
+            x = x - mean
+            cov = (x.T @ x) / len(x)
+            stats.append((cov.diagonal(), mean, cov))
+        else:
+            variance, mean = torch.var_mean(inputs[0][valid].float(), dim=0, unbiased=False)
+            stats.append((variance, mean, None))
 
     hooks = [block.fc2.register_forward_pre_hook(measure) for block in layers]
     try:
@@ -91,16 +110,20 @@ def prune_stage(model, wavs, remove=896):
     finally:
         for hook in hooks:
             hook.remove()
-    for layer, (variance, mean) in zip(layers, stats, strict=True):
+    for layer, (variance, mean, cov) in zip(layers, stats, strict=True):
         up, down = layer.fc1, layer.fc2
         importance = variance * down.weight.float().square().sum(0)
         order = importance.argsort(stable=True)
         drop, keep = order[:remove], order[remove:].sort().values
-        correction = down.weight[:, drop].float() @ mean[drop]
+        if cov is not None:
+            new_weight, correction = compensate(down.weight.float(), mean, cov, keep, drop)
+        else:
+            new_weight = down.weight[:, keep]
+            correction = down.weight[:, drop].float() @ mean[drop]
         down.bias.copy_(down.bias.float() + correction)
         up.weight = torch.nn.Parameter(up.weight[keep], requires_grad=False)
         up.bias = torch.nn.Parameter(up.bias[keep], requires_grad=False)
-        down.weight = torch.nn.Parameter(down.weight[:, keep].contiguous(), requires_grad=False)
+        down.weight = torch.nn.Parameter(new_weight.to(down.weight.dtype).contiguous(), requires_grad=False)
         up.out_features = down.in_features = len(keep)
 
 
@@ -208,7 +231,8 @@ def make_stream(name, directory, scale=1.0, keep=None, calibration=None, dev=Non
         if arch == "cohere":
             fold_cohere(model)
         else:
-            prune_stage(model, [dev[k][i]["wav"] for k in LIVE_PUBLIC_7_KEYS for i in range(0, 16, 2)])
+            wavs = [dev[k][i]["wav"] for k in LIVE_PUBLIC_7_KEYS for i in range(0, 16, 2)]
+            prune_stage(model, wavs, preserve_covariance=name == "stage_cov_pack")
     if name == "musci_en":
         restrict_vocab(model, shortlist_ids(model))
     if calibration is not None:

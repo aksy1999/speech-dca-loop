@@ -6,10 +6,20 @@ import torch
 
 from paper_release.eval.wsp_fusion import Ensemble, check_budget, combine
 from paper_release.eval.wsp_public7 import merge, partition
-from paper_release.eval.wsp_stream import ShortlistInput, ShortlistOutput, pack_rotations
+from paper_release.eval.wsp_stream import ShortlistInput, ShortlistOutput, compensate, pack_rotations
 
 
 class WeightTests(unittest.TestCase):
+    def test_channel_projection_preserves_mean_and_reduces_variation_error(self):
+        x = torch.tensor([[1., 2., 3.], [2., 1., 5.], [4., 4., 9.], [1., 3., 3.]])
+        weight = torch.tensor([[1., 1., 2.]])
+        mean, keep, drop = x.mean(0), torch.tensor([0, 1]), torch.tensor([2])
+        new, bias = compensate(weight, mean, torch.cov(x.T), keep, drop)
+        baseline = x[:, keep] @ weight[:, keep].T + weight[:, drop] @ mean[drop]
+        actual, expected = x[:, keep] @ new.T + bias, x @ weight.T
+        self.assertTrue(torch.allclose(actual.mean(0), expected.mean(0)))
+        self.assertLess((actual - expected).norm(), (baseline - expected).norm())
+
     def test_packed_skew_reconstructs_exact_cayley_argument(self):
         matrix = torch.randn(2, 3, 4, 8, 8)
         layer = torch.nn.Module()

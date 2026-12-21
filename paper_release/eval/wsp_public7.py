@@ -31,9 +31,9 @@ def build(policy, root, routes):
         name = source["stream"]
         if source["checkpoint"] != WEIGHTS[name][1]:
             raise ValueError("Checkpoint mismatch")
-        if name in ("stage_pack", "stage_new_pack"):
+        if name.startswith("stage") and name.endswith("_pack"):
             dev = load_openasr_faithful_dev10(root / "openasr_faithful_dev10_clean.pt")
-        stream = make_stream(name, routes if "_new" in name else root, source["scale"],
+        stream = make_stream(name, routes if "routes_" in source["checkpoint"] else root, source["scale"],
                              keep=source.get("keep"), dev=dev)
         if stream.parameters != source["parameters"]:
             raise ValueError(f"{name}: size mismatch: {stream.parameters}")
