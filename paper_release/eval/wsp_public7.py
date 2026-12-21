@@ -130,6 +130,7 @@ def main():
     parser.add_argument("work", type=Path, help="Private directory for raw prediction shards")
     parser.add_argument("--weights", type=Path, default=Path("checkpoints"))
     parser.add_argument("--routes", type=Path, default=Path("checkpoints"))
+    parser.add_argument("--bundle", type=Path, help="Use exported weights instead of rebuilding edits")
     parser.add_argument("--cache", type=Path, default=Path("/dev/shm/oasr_v118_eval_cache"))
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--rank", type=int, default=0)
@@ -144,7 +145,14 @@ def main():
     args.work.mkdir(parents=True, exist_ok=True)
     if not args.score:
         torch.manual_seed(3830)
-        model = build(policy, args.weights, args.routes)
+        if args.bundle:
+            from paper_release.eval.wsp_bundle import load_bundle
+
+            if json.loads((args.bundle / "ensemble.json").read_bytes())["policy"] != policy:
+                raise ValueError("The exported policy does not match the evaluation policy")
+            model = load_bundle(args.bundle)
+        else:
+            model = build(policy, args.weights, args.routes)
         print("Locked", lock, torch.cuda.get_device_name(), flush=True)
         # No test-dependent warmup or model choice.
         rng = np.random.default_rng(3830)
