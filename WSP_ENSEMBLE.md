@@ -14,22 +14,30 @@ points**, short of the 3.5% target. The ensemble made 517 fewer errors in total.
 Of 69,549 scored recordings, 896 improved and 564 got worse. We routed 5,330 of
 69,884 input clips (7.63%) to TheStageAI.
 
-| Public set | Cohere WER (%) | Ensemble WER (%) | RTFx |
-|---|---:|---:|---:|
-| AMI | 6.407 | 6.364 | 224.6 |
-| Earnings-22 | 4.365 | 4.261 | 285.3 |
-| GigaSpeech | 7.082 | 7.067 | 368.8 |
-| SPGISpeech | 1.808 | 1.769 | 512.9 |
-| URGENT-24 | 6.508 | 6.438 | 313.5 |
-| Monsoon | 2.711 | 2.670 | 471.8 |
-| VoxPopuli | 1.434 | 1.428 | 324.1 |
-| Equal-weight mean | 4.331 | 4.286 | 357.3 |
+The [2,986,615,550-parameter export](results/wsp_compact_public7.json) scored
+**4.3040%** at **438.9× pooled RTFx** (362.2× mean RTFx). Its own packed
+Cohere control scored 4.3369%; this is a separate run, not the full model's
+baseline. The compact ensemble avoided 327 errors and routed 5,302 clips.
+The paired interval for its WER change is −0.055 to −0.011 percentage points.
+The difference from the full ensemble is only 0.0185 points, so the compact
+export is a reasonable choice for a strict 3B budget. Neither reaches 3.5%.
+
+| Public set | Full Cohere WER (%) | Full pair WER (%) | Full RTFx | Compact pair WER (%) | Compact RTFx |
+|---|---:|---:|---:|---:|---:|
+| AMI | 6.407 | 6.364 | 224.6 | 6.335 | 222.4 |
+| Earnings-22 | 4.365 | 4.261 | 285.3 | 4.313 | 285.8 |
+| GigaSpeech | 7.082 | 7.067 | 368.8 | 7.078 | 373.4 |
+| SPGISpeech | 1.808 | 1.769 | 512.9 | 1.789 | 521.3 |
+| URGENT-24 | 6.508 | 6.438 | 313.5 | 6.492 | 320.4 |
+| Monsoon | 2.711 | 2.670 | 471.8 | 2.687 | 480.5 |
+| VoxPopuli | 1.434 | 1.428 | 324.1 | 1.434 | 331.9 |
+| Equal-weight mean | 4.331 | 4.286 | 357.3 | 4.304 | 362.2 |
 
 We use the repository's OpenASR English normalization and compound-aware
 alignment, join the 341 Earnings-22 chunks into six calls, and average the
-seven **unrounded** WERs equally. Independently rescoring both sets of raw
+seven **unrounded** WERs equally. Independently rescoring both pairs and their control
 transcripts with `normalizer.eval_utils.score_manifests` reproduced every
-two-decimal split WER. The 95% paired interval for ensemble minus
+two-decimal split WER. The 95% paired interval for the full ensemble minus its
 primary is −0.084 to −0.006 percentage points (10,000 within-set bootstrap
 resamples; sampling calls for Earnings-22). It describes variation over
 recordings, not the choice of checkpoints. The new fusion policy was selected
