@@ -3,6 +3,8 @@
 Official single-model codebase and reproduction suite for our ICASSP paper:
 **"Improving Speech Recognition with Deep Cross-Layer Attention and Uncertainty-Gated Encoder Looping."**
 
+The [training-free WSP ensemble experiment](WSP_ENSEMBLE.md) is separate from the paper's single-model results. It includes a frozen selection policy, model credits, and a paired Public-7 evaluation.
+
 ---
 
 ## Overview in Plain Terms
