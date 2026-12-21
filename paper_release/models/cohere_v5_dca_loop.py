@@ -544,6 +544,8 @@ class CohereHDDCALoopModel(nn.Module):
         enc = self.cohere.model.encoder
         out: dict = {"_meta": (device, dtype)}
         for li_s, blp in self.base_enc_lora.items():
+            if blp is None:  # Already folded into this block by the WSP exporter.
+                continue
             blk = enc.layers[int(li_s)]
             pairs = {
                 "q": (blk.self_attn.q_proj, blp.q),
@@ -1459,6 +1461,7 @@ class CohereHDDCALoopModel(nn.Module):
         device: torch.device,
         dec_loops: int = 1,
         forced_clean_alpha: Optional[float] = None,
+        token_trace=None,
     ) -> List[str]:
         e_out: torch.Tensor = ed["e_out"]                       # type: ignore[assignment]
         taps: List[torch.Tensor] = ed["taps"]                   # type: ignore[assignment]
@@ -1581,6 +1584,8 @@ class CohereHDDCALoopModel(nn.Module):
         next_tok = lg0.argmax(dim=-1)
         finished = next_tok == self.eos_id
         gen_tokens = [next_tok]
+        if token_trace is not None:
+            probabilities = [lg0.float().softmax(-1).gather(1, next_tok[:, None]).flatten()]
 
         cur_pos = Lp
         for step_i in range(max_new - 1):
@@ -1590,6 +1595,8 @@ class CohereHDDCALoopModel(nn.Module):
             lg_t = _step_all(dec.embed_tokens(next_tok.unsqueeze(1)).to(dtype), p_step, slice(cur_pos, cur_pos + 1), cur_pos + 1, None)
             cur_pos += 1
             cand = lg_t.argmax(dim=-1)
+            if token_trace is not None:
+                probabilities.append(lg_t.float().softmax(-1).gather(1, cand[:, None]).flatten())
             is_end = cand == self.eos_id
             next_tok = torch.where(finished, torch.full_like(cand, self.eos_id), cand)
             gen_tokens.append(next_tok)
@@ -1599,6 +1606,8 @@ class CohereHDDCALoopModel(nn.Module):
                 finished = finished | (gt16[:, :8] == gt16[:, 8:]).all(dim=1)
 
         tok_mat = torch.stack(gen_tokens, dim=1)
+        if token_trace is not None:
+            token_trace(tok_mat.tolist(), torch.stack(probabilities, dim=1))
         return [t.strip() for t in self.tokenizer.batch_decode(tok_mat, skip_special_tokens=True)]
 
     @torch.inference_mode()
@@ -1607,6 +1616,7 @@ class CohereHDDCALoopModel(nn.Module):
         wav_list: List[np.ndarray],
         device: torch.device,
         num_loops: int = 1,
+        token_trace=None,
     ) -> List[str]:
         """Single-Decode `AS-CLCT` Looped Inference (`~270-370x` RTFx!)."""
         if not wav_list:
@@ -1616,7 +1626,7 @@ class CohereHDDCALoopModel(nn.Module):
         if len(wav_list) > safe_b:
             out_all: List[str] = []
             for s in range(0, len(wav_list), safe_b):
-                out_all.extend(self._decode_single_pass_as_clct(wav_list[s : s + safe_b], device, num_loops=num_loops))
+                out_all.extend(self._decode_single_pass_as_clct(wav_list[s : s + safe_b], device, num_loops=num_loops, token_trace=token_trace))
             return out_all
 
         k_enc = min(max(1, num_loops), self.cfg.max_enc_loops) if self.has_loop else 1
@@ -1626,7 +1636,7 @@ class CohereHDDCALoopModel(nn.Module):
         mel_raw, mel_mask = self.extract_gpu_cohere_raw_mel(wav_list, device)
         with torch.amp.autocast("cuda", dtype=torch.bfloat16):
             ed = self.encode_cohere_as_clct(mel_raw, mel_mask, enc_loops=k_enc)
-            return self._decode_from_encoded(ed, max_new, device, dec_loops=k_dec)
+            return self._decode_from_encoded(ed, max_new, device, dec_loops=k_dec, token_trace=token_trace)
 
     @torch.inference_mode()
     def transcribe_dual_register(self, wav_list: List[np.ndarray], device: torch.device) -> Tuple[List[str], List[str]]:

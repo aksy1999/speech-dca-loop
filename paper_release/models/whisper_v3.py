@@ -959,6 +959,7 @@ class WhisperCorticalV3(nn.Module):
         dec_loops: Optional[int] = None,
         return_diagnostics: bool = False,
         branch_conflict_runnerup: bool = False,
+        token_trace=None,
     ):
         """High-throughput SINGLE-PASS static-KV greedy decode (`no second generation pass!`)."""
         if not wav_list:
@@ -1086,6 +1087,8 @@ class WhisperCorticalV3(nn.Module):
             branched = torch.zeros((B,), device=device, dtype=torch.bool)
             finished = next_tok == self.eos_id
             gen_tokens = [next_tok]
+            if token_trace is not None:
+                probabilities = [top2_p0[:, 0]]
 
             cur_pos = Lp
             for step_i in range(max_new - 1):
@@ -1113,6 +1116,8 @@ class WhisperCorticalV3(nn.Module):
                 else:
                     cand = lg_t.argmax(dim=-1)
 
+                if token_trace is not None:
+                    probabilities.append(lg_t.float().softmax(-1).gather(1, cand[:, None]).flatten())
                 next_tok = torch.where(finished, torch.full_like(cand, self.eos_id), cand)
                 gen_tokens.append(next_tok)
                 finished = finished | (next_tok == self.eos_id)
@@ -1122,6 +1127,8 @@ class WhisperCorticalV3(nn.Module):
             tok_mat = torch.stack(gen_tokens, dim=1)
             clean_rows = trim_degenerate_ngram_tails(tok_mat, (self.eos_id,))
             hyps = [t.strip() for t in self.tokenizer.batch_decode(clean_rows, skip_special_tokens=True)]
+            if token_trace is not None:
+                token_trace(clean_rows, torch.stack(probabilities, dim=1))
             if return_diagnostics:
                 avg_nll = (-sum_logp / (tok_cnt + 1.0).pow(0.85)).detach().cpu().tolist()
                 mm_list = min_margin.detach().cpu().tolist()

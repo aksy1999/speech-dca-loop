@@ -1039,6 +1039,7 @@ class QwenASRCorticalV3(nn.Module):
         dec_loops: Optional[int] = None,
         return_diagnostics: bool = False,
         branch_conflict_runnerup: bool = False,
+        token_trace=None,
     ):
         """High-throughput SINGLE-PASS static-KV greedy decode (`0` extra generation passes!)."""
         from transformers.models.qwen3.modeling_qwen3 import apply_rotary_pos_emb, repeat_kv
@@ -1181,6 +1182,8 @@ class QwenASRCorticalV3(nn.Module):
             tok_cnt = (~finished).float()
             branched = torch.zeros((B,), device=device, dtype=torch.bool)
             gen_tokens = [next_tok]
+            if token_trace is not None:
+                probabilities = [top2_p0[:, 0]]
 
             step_mask_buf = None
             if not bool(amask.all()):
@@ -1217,6 +1220,8 @@ class QwenASRCorticalV3(nn.Module):
                 else:
                     cand = lg_t.argmax(dim=-1)
 
+                if token_trace is not None:
+                    probabilities.append(lg_t.float().softmax(-1).gather(1, cand[:, None]).flatten())
                 next_tok = torch.where(finished, torch.full_like(cand, self.im_end_id), cand)
                 gen_tokens.append(next_tok)
                 finished = finished | (next_tok == self.im_end_id) | (next_tok == self.eos_id)
@@ -1227,6 +1232,8 @@ class QwenASRCorticalV3(nn.Module):
             clean_rows = trim_degenerate_ngram_tails(tok_mat, (self.im_end_id, self.eos_id))
             raw_txts = self.tokenizer.batch_decode(clean_rows, skip_special_tokens=True)
             hyps = [(t.split("<asr_text>", 1)[-1] if "<asr_text>" in t else t).strip() for t in raw_txts]
+            if token_trace is not None:
+                token_trace(clean_rows, torch.stack(probabilities, dim=1))
             if return_diagnostics:
                 avg_nll = (-sum_logp / (tok_cnt + 1.0).pow(0.85)).detach().cpu().tolist()
                 mm_list = min_margin.detach().cpu().tolist()
