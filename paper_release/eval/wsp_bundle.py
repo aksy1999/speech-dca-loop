@@ -56,7 +56,8 @@ def load_bundle(directory):
     directory = Path(directory)
     data = json.loads((directory / "ensemble.json").read_bytes())
     policy = data["policy"]
-    check_budget(policy["streams"])
+    if check_budget(policy["streams"]) != policy["parameters"]:
+        raise ValueError("Incorrect parameter total in export")
     streams = []
     for i, (entry, source) in enumerate(zip(data["models"], policy["streams"], strict=True)):
         name = source["stream"]
@@ -95,7 +96,10 @@ def load_bundle(directory):
             raise ValueError(f"Unexpected size after reload: {stream.parameters}")
         streams.append(stream)
     settings = policy["calibration"]
-    return Ensemble(streams, settings["margin"], settings["threshold"])
+    ensemble = Ensemble(streams, settings["margin"], settings["threshold"])
+    if sum(p.numel() for p in ensemble.parameters()) != policy["parameters"]:
+        raise ValueError("The resident model size differs from the published total")
+    return ensemble
 
 
 def main():

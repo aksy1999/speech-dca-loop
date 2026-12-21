@@ -43,6 +43,9 @@ class WeightTests(unittest.TestCase):
         self.assertTrue(y[:, [1, 3, 4, 6, 7, 8]].isneginf().all())
 
     def test_budget_includes_conditional_experts_and_blocks_nc(self):
+        streams = [Mock(model=torch.nn.Linear(width, 1, bias=False)) for width in (3, 5)]
+        model = Ensemble(streams, margin=1., threshold=10.)
+        self.assertEqual(sum(p.numel() for p in model.parameters()), 8)
         main = {"stream": "cohere", "parameters": 2_300_000_000}
         stage = {"stream": "stage", "parameters": 890_000_000}
         self.assertEqual(check_budget([main, stage]), 3_190_000_000)

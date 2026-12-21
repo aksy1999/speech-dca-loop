@@ -72,6 +72,11 @@ class Ensemble:
         self.margin = margin
         self.threshold = threshold
 
+    def parameters(self):
+        """Expose the leaderboard's total count, not a routing-weighted active count."""
+        for stream in self.streams:
+            yield from stream.model.parameters()
+
     def transcribe(self, wavs):
         return self.predict(wavs)[0]
 
