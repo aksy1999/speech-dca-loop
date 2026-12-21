@@ -1,0 +1,45 @@
+{
+  "threshold": 0.7,
+  "sets": {
+    "ami_cleaned": {
+      "primary": 5.10467450530542,
+      "oracle": 4.186980212216805,
+      "gated_oracle": 4.359047892170921
+    },
+    "earnings22_cleaned_aa_chunked": {
+      "primary": 8.892706131078224,
+      "oracle": 7.90169133192389,
+      "gated_oracle": 8.192389006342495
+    },
+    "gigaspeech_cleaned": {
+      "primary": 6.19490111984751,
+      "oracle": 5.658803907553014,
+      "gated_oracle": 6.028115320467
+    },
+    "spgispeech": {
+      "primary": 1.8017100977198697,
+      "oracle": 1.374185667752443,
+      "gated_oracle": 1.7609934853420195
+    },
+    "urgent2024": {
+      "primary": 5.373370209403398,
+      "oracle": 4.780719083366258,
+      "gated_oracle": 5.096799683919399
+    },
+    "monsoon_en_in": {
+      "primary": 6.933744221879815,
+      "oracle": 6.163328197226503,
+      "gated_oracle": 6.721879815100154
+    },
+    "voxpopuli_cleaned_aa": {
+      "primary": 2.760391590434922,
+      "oracle": 2.535708554004173,
+      "gated_oracle": 2.760391590434922
+    }
+  },
+  "dev_mean": {
+    "primary": 5.2944996965241655,
+    "oracle": 4.657345279149013,
+    "gated_oracle": 4.988516684825273
+  }
+}
