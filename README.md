@@ -6,15 +6,15 @@ Deep Cross-Layer Attention (DCA) lets later encoder blocks use speech features f
 
 ## Get the paper code
 
-The paper links to the reproduction branch, which differs from `main`. With repository access, use Python 3.12 and run:
+To check the paper's results from `main`, use Python 3.12 and run:
 
 ```bash
-git clone --branch cursor/paper-reproduction-3830 --single-branch https://github.com/aksy1999/speech-dca-loop.git
+git clone https://github.com/aksy1999/speech-dca-loop.git
 cd speech-dca-loop
 python3 -m reproduction.matched_tables
 ```
 
-For the exact revision cited in the PDF, use **Code → Download ZIP** on the linked commit, extract it and run the Python command from the extracted directory.
+For a [fixed snapshot of the paper code and results](https://github.com/aksy1999/speech-dca-loop/tree/275ebec1256451bc1c2a2c58f67551e0b335ea0f), use **Code → Download ZIP**, extract it and run the Python command from the extracted directory.
 
 | What you want to do | What you need |
 |---|---|
