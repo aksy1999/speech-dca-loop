@@ -1,0 +1,3826 @@
+{
+  "cohere": {
+    "sets": {
+      "ami_cleaned": {
+        "clips": 7715,
+        "audio_samples": 459641445,
+        "order_sha256": "bc9dab474db0eff96b9d35204a78e959cf67dd5ca71e58d9c4616f1ad22a53e5",
+        "original": {
+          "wer": 6.516248117744207,
+          "words": 82348,
+          "edits": 5366,
+          "seconds": 38.09428654843941,
+          "rtfx": 754.1180821426059
+        },
+        "one_pass": {
+          "wer": 6.404527128770583,
+          "words": 82348,
+          "edits": 5274,
+          "seconds": 73.55987986642867,
+          "rtfx": 390.5334044137112
+        },
+        "conditional": {
+          "wer": 6.355952785738572,
+          "words": 82348,
+          "edits": 5234,
+          "seconds": 127.76049279980361,
+          "rtfx": 224.85503681889492
+        },
+        "lora": {
+          "wer": 6.466459416136397,
+          "words": 82348,
+          "edits": 5325,
+          "seconds": 37.74956467025913,
+          "rtfx": 761.0045457062697
+        },
+        "scalar": {
+          "wer": 6.510176324865206,
+          "words": 82348,
+          "edits": 5361,
+          "seconds": 46.739882801659405,
+          "rtfx": 614.6269222455151
+        }
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "clips": 341,
+        "audio_samples": 110415002,
+        "order_sha256": "3befb87d20befd2dd697456ac1fcf635410fa0466b954aa8cb1b370b10370868",
+        "original": {
+          "wer": 4.676539360872954,
+          "words": 15396,
+          "edits": 720,
+          "seconds": 10.146014779806137,
+          "rtfx": 680.1623863918576
+        },
+        "one_pass": {
+          "wer": 4.377760457261626,
+          "words": 15396,
+          "edits": 674,
+          "seconds": 20.03206842415966,
+          "rtfx": 344.4945114443164
+        },
+        "conditional": {
+          "wer": 4.377760457261626,
+          "words": 15396,
+          "edits": 674,
+          "seconds": 35.12323361518793,
+          "rtfx": 196.47785567260266
+        },
+        "lora": {
+          "wer": 4.579111457521434,
+          "words": 15396,
+          "edits": 705,
+          "seconds": 9.97231716522947,
+          "rtfx": 692.0094408009339
+        },
+        "scalar": {
+          "wer": 4.760976877110938,
+          "words": 15396,
+          "edits": 733,
+          "seconds": 12.180624697124586,
+          "rtfx": 566.55038609219
+        }
+      },
+      "gigaspeech_cleaned": {
+        "clips": 18757,
+        "audio_samples": 2024243136,
+        "order_sha256": "c298b1e15d164cef9bcbe21d59ebf240b25f5cbe2876b64fde2f1bdf488132b8",
+        "original": {
+          "wer": 7.1223715387152735,
+          "words": 397143,
+          "edits": 28286,
+          "seconds": 149.15227641235106,
+          "rtfx": 848.228394786494
+        },
+        "one_pass": {
+          "wer": 7.079565798717338,
+          "words": 397143,
+          "edits": 28116,
+          "seconds": 290.1325348112732,
+          "rtfx": 436.0600098927071
+        },
+        "conditional": {
+          "wer": 7.067731270600262,
+          "words": 397143,
+          "edits": 28069,
+          "seconds": 462.9111404309515,
+          "rtfx": 273.30341603405674
+        },
+        "lora": {
+          "wer": 7.077047814011578,
+          "words": 397143,
+          "edits": 28106,
+          "seconds": 149.29836360691115,
+          "rtfx": 847.3984104280129
+        },
+        "scalar": {
+          "wer": 7.108774421304165,
+          "words": 397143,
+          "edits": 28232,
+          "seconds": 183.57941524591297,
+          "rtfx": 689.1578548200905
+        }
+      },
+      "spgispeech": {
+        "clips": 39341,
+        "audio_samples": 5760119992,
+        "order_sha256": "f7893d4a4d79917371af3f8b0c21c944e0e3f080b60dcaf5e6d3ebb0987979d7",
+        "original": {
+          "wer": 2.969042788781689,
+          "words": 968595,
+          "edits": 28758,
+          "seconds": 355.6634609049652,
+          "rtfx": 1012.2139018272544
+        },
+        "one_pass": {
+          "wer": 1.809631476520114,
+          "words": 968595,
+          "edits": 17528,
+          "seconds": 651.4245758794714,
+          "rtfx": 552.6464810050545
+        },
+        "conditional": {
+          "wer": 1.805501783511168,
+          "words": 968595,
+          "edits": 17488,
+          "seconds": 970.8643250095192,
+          "rtfx": 370.81133813055715
+        },
+        "lora": {
+          "wer": 1.8474181675519694,
+          "words": 968595,
+          "edits": 17894,
+          "seconds": 345.62350549176335,
+          "rtfx": 1041.6175224765766
+        },
+        "scalar": {
+          "wer": 1.869305540499383,
+          "words": 968595,
+          "edits": 18106,
+          "seconds": 431.0393509611022,
+          "rtfx": 835.2079658093392
+        }
+      },
+      "urgent2024": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 6.8266379077918575,
+          "words": 18545,
+          "edits": 1266,
+          "seconds": 7.647746032336727,
+          "rtfx": 905.9718096291165
+        },
+        "one_pass": {
+          "wer": 6.433000808843355,
+          "words": 18545,
+          "edits": 1193,
+          "seconds": 14.916482762200758,
+          "rtfx": 464.4957141007521
+        },
+        "conditional": {
+          "wer": 6.373685629549744,
+          "words": 18545,
+          "edits": 1182,
+          "seconds": 25.69729226618074,
+          "rtfx": 269.62538467986883
+        },
+        "lora": {
+          "wer": 6.71339983823133,
+          "words": 18545,
+          "edits": 1245,
+          "seconds": 7.587139645125717,
+          "rtfx": 913.20875014489
+        },
+        "scalar": {
+          "wer": 6.8050687516850905,
+          "words": 18545,
+          "edits": 1262,
+          "seconds": 9.462543926434591,
+          "rtfx": 732.2177171768919
+        }
+      },
+      "monsoon_en_in": {
+        "clips": 2102,
+        "audio_samples": 323961719,
+        "order_sha256": "c196a113f5fa7bd653dda7d6f747092cb333cd60c3f2924dd45f9b33711cdb72",
+        "original": {
+          "wer": 2.7338394483210213,
+          "words": 48869,
+          "edits": 1336,
+          "seconds": 19.77094756043516,
+          "rtfx": 1024.1091063343222
+        },
+        "one_pass": {
+          "wer": 2.7338394483210213,
+          "words": 48869,
+          "edits": 1336,
+          "seconds": 37.63190864655189,
+          "rtfx": 538.0435956004914
+        },
+        "conditional": {
+          "wer": 2.7113302911866417,
+          "words": 48869,
+          "edits": 1325,
+          "seconds": 58.70239209802821,
+          "rtfx": 344.91963127649285
+        },
+        "lora": {
+          "wer": 2.7174691522232908,
+          "words": 48869,
+          "edits": 1328,
+          "seconds": 19.582238545874134,
+          "rtfx": 1033.9781833454406
+        },
+        "scalar": {
+          "wer": 2.803413206736377,
+          "words": 48869,
+          "edits": 1370,
+          "seconds": 24.741863806033507,
+          "rtfx": 818.3541707380368
+        }
+      },
+      "voxpopuli_cleaned_aa": {
+        "clips": 628,
+        "audio_samples": 113958054,
+        "order_sha256": "cac22093655553ad3c1fda57588298d9444baded059f2362a4e4c30af7da6b37",
+        "original": {
+          "wer": 1.2991395309600136,
+          "words": 17781,
+          "edits": 231,
+          "seconds": 9.046988469548523,
+          "rtfx": 787.2651102599926
+        },
+        "one_pass": {
+          "wer": 1.4397390472976774,
+          "words": 17781,
+          "edits": 256,
+          "seconds": 18.10336436261423,
+          "rtfx": 393.4284386226367
+        },
+        "conditional": {
+          "wer": 1.428491085990664,
+          "words": 17781,
+          "edits": 254,
+          "seconds": 24.988481618929654,
+          "rtfx": 285.0264567337516
+        },
+        "lora": {
+          "wer": 1.5972105055958605,
+          "words": 17781,
+          "edits": 284,
+          "seconds": 8.948130101431161,
+          "rtfx": 795.9627647636515
+        },
+        "scalar": {
+          "wer": 1.5634666216748214,
+          "words": 17781,
+          "edits": 278,
+          "seconds": 11.199831912992522,
+          "rtfx": 635.9361846080552
+        }
+      },
+      "urgent2024_clean": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 3.850094365057967,
+          "words": 18545,
+          "edits": 714,
+          "seconds": 7.507221722044051,
+          "rtfx": 922.9302888650375
+        },
+        "one_pass": {
+          "wer": 3.855486654084659,
+          "words": 18545,
+          "edits": 715,
+          "seconds": 14.619700762443244,
+          "rtfx": 473.9250430008176
+        },
+        "conditional": {
+          "wer": 3.882448099218118,
+          "words": 18545,
+          "edits": 720,
+          "seconds": 23.201173450564966,
+          "rtfx": 298.63327073791964
+        },
+        "lora": {
+          "wer": 3.88784038824481,
+          "words": 18545,
+          "edits": 721,
+          "seconds": 7.540480398340151,
+          "rtfx": 918.859535000604
+        },
+        "scalar": {
+          "wer": 3.9849015907252627,
+          "words": 18545,
+          "edits": 739,
+          "seconds": 9.341606080764905,
+          "rtfx": 741.6971185251126
+        }
+      },
+      "librispeech_test_clean": {
+        "clips": 2620,
+        "audio_samples": 311239690,
+        "order_sha256": "b69f6119f7e4f62dba6537e386ee4ee50e542b47b64d9924ceb86481e741317b",
+        "original": {
+          "wer": 1.028301886792453,
+          "words": 53000,
+          "edits": 545,
+          "seconds": 22.171824077842757,
+          "rtfx": 877.3513878111494
+        },
+        "one_pass": {
+          "wer": 1.0094339622641508,
+          "words": 53000,
+          "edits": 535,
+          "seconds": 43.182801629416645,
+          "rtfx": 450.4682394610714
+        },
+        "conditional": {
+          "wer": 1.0094339622641508,
+          "words": 53000,
+          "edits": 535,
+          "seconds": 58.01637008716352,
+          "rtfx": 335.2929629305433
+        },
+        "lora": {
+          "wer": 0.9943396226415095,
+          "words": 53000,
+          "edits": 527,
+          "seconds": 22.060907477745786,
+          "rtfx": 881.7624861816283
+        },
+        "scalar": {
+          "wer": 1.0471698113207548,
+          "words": 53000,
+          "edits": 555,
+          "seconds": 27.295580696780235,
+          "rtfx": 712.6604427688399
+        }
+      },
+      "librispeech_test_other": {
+        "clips": 2939,
+        "audio_samples": 307673122,
+        "order_sha256": "2ed51547fb9754f8fe92aaecb1cae9b65f5c5cc9df71c725ff9a5e5bf7f85595",
+        "original": {
+          "wer": 2.136598474669291,
+          "words": 52841,
+          "edits": 1129,
+          "seconds": 22.997591563034803,
+          "rtfx": 836.1558240693631
+        },
+        "one_pass": {
+          "wer": 2.0836093185216025,
+          "words": 52841,
+          "edits": 1101,
+          "seconds": 44.70330509985797,
+          "rtfx": 430.1599195416335
+        },
+        "conditional": {
+          "wer": 2.0817168486591853,
+          "words": 52841,
+          "edits": 1100,
+          "seconds": 67.63300266722217,
+          "rtfx": 284.3222889218175
+        },
+        "lora": {
+          "wer": 2.09307166783369,
+          "words": 52841,
+          "edits": 1106,
+          "seconds": 22.937786460854113,
+          "rtfx": 838.3359116982539
+        },
+        "scalar": {
+          "wer": 2.094964137696107,
+          "words": 52841,
+          "edits": 1107,
+          "seconds": 28.42911801650189,
+          "rtfx": 676.4040345478904
+        }
+      },
+      "treble10_snr5db": {
+        "clips": 3085,
+        "audio_samples": 388949048,
+        "order_sha256": "8309d354cde04e3eedceccabe46251f7b48da59f8725f0431f77af33e5b9938b",
+        "original": {
+          "wer": 11.443563314031483,
+          "words": 58889,
+          "edits": 6739,
+          "seconds": 29.894081564620137,
+          "rtfx": 813.181547238777
+        },
+        "one_pass": {
+          "wer": 3.662823277691929,
+          "words": 58889,
+          "edits": 2157,
+          "seconds": 54.953656633617356,
+          "rtfx": 442.3602902728227
+        },
+        "conditional": {
+          "wer": 3.59829509755642,
+          "words": 58889,
+          "edits": 2119,
+          "seconds": 93.09812069288455,
+          "rtfx": 261.1149969416939
+        },
+        "lora": {
+          "wer": 4.004143388408702,
+          "words": 58889,
+          "edits": 2358,
+          "seconds": 28.76364057441242,
+          "rtfx": 845.1404277949815
+        },
+        "scalar": {
+          "wer": 3.642445957649137,
+          "words": 58889,
+          "edits": 2145,
+          "seconds": 35.045192004414275,
+          "rtfx": 693.6562224266887
+        }
+      }
+    },
+    "settings": {
+      "model": "cohere",
+      "original": "CohereLabs/cohere-transcribe-2.0",
+      "revision": "e7a14c47621a0b2f905fe22e42f601ac0e218201",
+      "checkpoint": "best_cohere_v9_r1_hollow.pt",
+      "threshold": 0.05,
+      "batch": 64,
+      "torch": "2.8.0+cu128",
+      "transformers": "5.28.0.dev0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "arch": "cohere_v9",
+      "selected": "one_pass",
+      "control_prefix": "cohere_v5_v9_controlled_abl",
+      "stage1": "best_cohere_v9_stage1_enc_pure_r1_hollow.pt",
+      "nll_threshold": 0.28
+    },
+    "summary": {
+      "original": {
+        "public7": 4.591974099026716,
+        "public10": 3.915881341970673,
+        "treble5": 11.443563314031483,
+        "seconds": 642.1983580708038,
+        "rtfx": 937.4993521217029
+      },
+      "one_pass": {
+        "public7": 4.325437737961674,
+        "public10": 3.7226594100602126,
+        "treble5": 3.662823277691929,
+        "seconds": 1208.3066222444177,
+        "rtfx": 498.2680170259089
+      },
+      "conditional": {
+        "public7": 4.302921900548383,
+        "public10": 3.709405221398013,
+        "treble5": 3.59829509755642,
+        "seconds": 1854.8979040435515,
+        "rtfx": 324.5788047485249
+      },
+      "lora": {
+        "public7": 4.42830233589598,
+        "public10": 3.7973368029991867,
+        "treble5": 4.004143388408702,
+        "seconds": 631.3004335635342,
+        "rtfx": 953.6830843383359
+      },
+      "scalar": {
+        "public7": 4.48874024912514,
+        "public10": 3.8548217283618107,
+        "treble5": 3.642445957649137,
+        "seconds": 784.0098181453068,
+        "rtfx": 767.9247513114884
+      }
+    },
+    "conditions": {
+      "ls_other_codec_8khz": {
+        "audio_text_sha256": "6601ccc135427b06a914d2a01f3c55661c5658f1575b1ac8fa8214b15fa4e791",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 1196,
+          "wer": 2.263393955451259
+        },
+        "one_pass": {
+          "words": 52841,
+          "edits": 1160,
+          "wer": 2.1952650404042315
+        }
+      },
+      "ls_other_snr5db": {
+        "audio_text_sha256": "b89116651739c1f5eff00e5df8d4a80a7d337633bb77ba764851f3636ae88a74",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 2456,
+          "wer": 4.647905982097235
+        },
+        "one_pass": {
+          "words": 52841,
+          "edits": 1698,
+          "wer": 3.2134138263848153
+        }
+      },
+      "treble10_farfield": {
+        "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 1015,
+          "wer": 1.7235816536195214
+        },
+        "one_pass": {
+          "words": 58889,
+          "edits": 1017,
+          "wer": 1.7269778736266537
+        }
+      },
+      "treble10_snr10db": {
+        "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 2489,
+          "wer": 4.226595798875851
+        },
+        "one_pass": {
+          "words": 58889,
+          "edits": 1381,
+          "wer": 2.345089914924689
+        }
+      },
+      "ls_other_codec_5khz": {
+        "audio_text_sha256": "440b00d2c7349fd40aa706b8574523352d1b0f058e49c91150fe69d4f7c48d45",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 1465,
+          "wer": 2.772468348441551
+        },
+        "one_pass": {
+          "words": 52841,
+          "edits": 1390,
+          "wer": 2.630533108760243
+        }
+      }
+    }
+  },
+  "distil": {
+    "sets": {
+      "ami_cleaned": {
+        "clips": 7715,
+        "audio_samples": 459641445,
+        "order_sha256": "bc9dab474db0eff96b9d35204a78e959cf67dd5ca71e58d9c4616f1ad22a53e5",
+        "original": {
+          "wer": 12.258949822703649,
+          "words": 82348,
+          "edits": 10095,
+          "seconds": 81.48213440575637,
+          "rtfx": 352.56305596322863
+        },
+        "one_pass": {
+          "wer": 7.787681546607082,
+          "words": 82348,
+          "edits": 6413,
+          "seconds": 157.24135928042233,
+          "rtfx": 182.69741780384615
+        },
+        "conditional": {
+          "wer": 7.787681546607082,
+          "words": 82348,
+          "edits": 6413,
+          "seconds": 161.2416211902164,
+          "rtfx": 178.16485657019118
+        },
+        "lora": {
+          "wer": 8.018409676009131,
+          "words": 82348,
+          "edits": 6603,
+          "seconds": 81.6388774055522,
+          "rtfx": 351.88615063619505
+        },
+        "scalar": {
+          "wer": 7.866614854034099,
+          "words": 82348,
+          "edits": 6478,
+          "seconds": 145.18213628302328,
+          "rtfx": 197.8727620903539
+        }
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "clips": 341,
+        "audio_samples": 110415002,
+        "order_sha256": "3befb87d20befd2dd697456ac1fcf635410fa0466b954aa8cb1b370b10370868",
+        "original": {
+          "wer": 7.7682514938945175,
+          "words": 15396,
+          "edits": 1196,
+          "seconds": 4.1021448681131005,
+          "rtfx": 1682.275455126548
+        },
+        "one_pass": {
+          "wer": 5.624837620161081,
+          "words": 15396,
+          "edits": 866,
+          "seconds": 7.624264771817252,
+          "rtfx": 905.1282755170048
+        },
+        "conditional": {
+          "wer": 5.624837620161081,
+          "words": 15396,
+          "edits": 866,
+          "seconds": 7.796526218065992,
+          "rtfx": 885.1297913946921
+        },
+        "lora": {
+          "wer": 5.956092491556248,
+          "words": 15396,
+          "edits": 917,
+          "seconds": 4.140115487156436,
+          "rtfx": 1666.846648700562
+        },
+        "scalar": {
+          "wer": 5.481943361912185,
+          "words": 15396,
+          "edits": 844,
+          "seconds": 6.91262644296512,
+          "rtfx": 998.3090626896212
+        }
+      },
+      "gigaspeech_cleaned": {
+        "clips": 18757,
+        "audio_samples": 2024243136,
+        "order_sha256": "c298b1e15d164cef9bcbe21d59ebf240b25f5cbe2876b64fde2f1bdf488132b8",
+        "original": {
+          "wer": 8.241112143484841,
+          "words": 397143,
+          "edits": 32729,
+          "seconds": 205.59751143492758,
+          "rtfx": 615.3537322364067
+        },
+        "one_pass": {
+          "wer": 7.401867841054734,
+          "words": 397143,
+          "edits": 29396,
+          "seconds": 392.10875117895193,
+          "rtfx": 322.65333436095784
+        },
+        "conditional": {
+          "wer": 7.401867841054734,
+          "words": 397143,
+          "edits": 29396,
+          "seconds": 401.8109017710667,
+          "rtfx": 314.86252722949394
+        },
+        "lora": {
+          "wer": 7.450968542817071,
+          "words": 397143,
+          "edits": 29591,
+          "seconds": 205.94472011481412,
+          "rtfx": 614.3162880284953
+        },
+        "scalar": {
+          "wer": 7.359062101056798,
+          "words": 397143,
+          "edits": 29226,
+          "seconds": 360.6945703602396,
+          "rtfx": 350.75436781220293
+        }
+      },
+      "spgispeech": {
+        "clips": 39341,
+        "audio_samples": 5760119992,
+        "order_sha256": "f7893d4a4d79917371af3f8b0c21c944e0e3f080b60dcaf5e6d3ebb0987979d7",
+        "original": {
+          "wer": 2.57207604829676,
+          "words": 968595,
+          "edits": 24913,
+          "seconds": 433.9719485070091,
+          "rtfx": 829.5639861943415
+        },
+        "one_pass": {
+          "wer": 2.048637459412861,
+          "words": 968595,
+          "edits": 19843,
+          "seconds": 824.4395952865016,
+          "rtfx": 436.6693467395795
+        },
+        "conditional": {
+          "wer": 2.048637459412861,
+          "words": 968595,
+          "edits": 19843,
+          "seconds": 844.8509327610955,
+          "rtfx": 426.1195502542007
+        },
+        "lora": {
+          "wer": 2.1680888296966225,
+          "words": 968595,
+          "edits": 21000,
+          "seconds": 433.9863416054286,
+          "rtfx": 829.5364738167528
+        },
+        "scalar": {
+          "wer": 1.991028241938065,
+          "words": 968595,
+          "edits": 19285,
+          "seconds": 758.2067126722541,
+          "rtfx": 474.814445035939
+        }
+      },
+      "urgent2024": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 12.364518738204367,
+          "words": 18545,
+          "edits": 2293,
+          "seconds": 10.740158505970612,
+          "rtfx": 645.1154616245436
+        },
+        "one_pass": {
+          "wer": 11.852251280668643,
+          "words": 18545,
+          "edits": 2198,
+          "seconds": 20.654770626220852,
+          "rtfx": 335.44997607982225
+        },
+        "conditional": {
+          "wer": 11.852251280668643,
+          "words": 18545,
+          "edits": 2198,
+          "seconds": 21.171354727819562,
+          "rtfx": 327.2649483972621
+        },
+        "lora": {
+          "wer": 11.981666217309247,
+          "words": 18545,
+          "edits": 2222,
+          "seconds": 10.751541000092402,
+          "rtfx": 644.4324876257695
+        },
+        "scalar": {
+          "wer": 11.598813696414128,
+          "words": 18545,
+          "edits": 2151,
+          "seconds": 18.993631519610062,
+          "rtfx": 364.7876555542573
+        }
+      },
+      "monsoon_en_in": {
+        "clips": 2102,
+        "audio_samples": 323961719,
+        "order_sha256": "c196a113f5fa7bd653dda7d6f747092cb333cd60c3f2924dd45f9b33711cdb72",
+        "original": {
+          "wer": 3.6546686038183713,
+          "words": 48869,
+          "edits": 1786,
+          "seconds": 22.7687419061549,
+          "rtfx": 889.2721223225169
+        },
+        "one_pass": {
+          "wer": 3.3190775338148932,
+          "words": 48869,
+          "edits": 1622,
+          "seconds": 43.73068060190417,
+          "rtfx": 463.0069131971926
+        },
+        "conditional": {
+          "wer": 3.3190775338148932,
+          "words": 48869,
+          "edits": 1622,
+          "seconds": 44.82699315645732,
+          "rtfx": 451.68337226703625
+        },
+        "lora": {
+          "wer": 3.204485461130778,
+          "words": 48869,
+          "edits": 1566,
+          "seconds": 22.840392728568986,
+          "rtfx": 886.4824558018257
+        },
+        "scalar": {
+          "wer": 3.2720129325339173,
+          "words": 48869,
+          "edits": 1599,
+          "seconds": 40.20193739258684,
+          "rtfx": 503.6475540911025
+        }
+      },
+      "voxpopuli_cleaned_aa": {
+        "clips": 628,
+        "audio_samples": 113958054,
+        "order_sha256": "cac22093655553ad3c1fda57588298d9444baded059f2362a4e4c30af7da6b37",
+        "original": {
+          "wer": 2.2327203194421013,
+          "words": 17781,
+          "edits": 397,
+          "seconds": 7.192456774879247,
+          "rtfx": 990.2566811212538
+        },
+        "one_pass": {
+          "wer": 1.8671615769641752,
+          "words": 17781,
+          "edits": 332,
+          "seconds": 13.59124369197525,
+          "rtfx": 524.0416945216944
+        },
+        "conditional": {
+          "wer": 1.8671615769641752,
+          "words": 17781,
+          "edits": 332,
+          "seconds": 13.914189879782498,
+          "rtfx": 511.87876811634646
+        },
+        "lora": {
+          "wer": 1.9346493448062538,
+          "words": 17781,
+          "edits": 344,
+          "seconds": 7.195160372182727,
+          "rtfx": 989.884589999674
+        },
+        "scalar": {
+          "wer": 1.805297789775603,
+          "words": 17781,
+          "edits": 321,
+          "seconds": 12.407062930287793,
+          "rtfx": 574.0583742517368
+        }
+      },
+      "urgent2024_clean": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 5.403073604745214,
+          "words": 18545,
+          "edits": 1002,
+          "seconds": 10.740021663019434,
+          "rtfx": 645.1236813010387
+        },
+        "one_pass": {
+          "wer": 4.89080614720949,
+          "words": 18545,
+          "edits": 907,
+          "seconds": 20.66865305020474,
+          "rtfx": 335.2246658584927
+        },
+        "conditional": {
+          "wer": 4.89080614720949,
+          "words": 18545,
+          "edits": 907,
+          "seconds": 21.174351807218045,
+          "rtfx": 327.2186263637181
+        },
+        "lora": {
+          "wer": 4.885413858182798,
+          "words": 18545,
+          "edits": 906,
+          "seconds": 10.761614832561463,
+          "rtfx": 643.8292412711128
+        },
+        "scalar": {
+          "wer": 4.71286060932866,
+          "words": 18545,
+          "edits": 874,
+          "seconds": 18.986081266310066,
+          "rtfx": 364.93272178259133
+        }
+      },
+      "librispeech_test_clean": {
+        "clips": 2620,
+        "audio_samples": 311239690,
+        "order_sha256": "b69f6119f7e4f62dba6537e386ee4ee50e542b47b64d9924ceb86481e741317b",
+        "original": {
+          "wer": 1.8603773584905658,
+          "words": 53000,
+          "edits": 986,
+          "seconds": 28.901644570520148,
+          "rtfx": 673.0579146641935
+        },
+        "one_pass": {
+          "wer": 1.8150943396226416,
+          "words": 53000,
+          "edits": 962,
+          "seconds": 55.32558462070301,
+          "rtfx": 351.6000916820103
+        },
+        "conditional": {
+          "wer": 1.8150943396226416,
+          "words": 53000,
+          "edits": 962,
+          "seconds": 56.676271273056045,
+          "rtfx": 343.22089629505547
+        },
+        "lora": {
+          "wer": 1.79811320754717,
+          "words": 53000,
+          "edits": 953,
+          "seconds": 29.002903438173234,
+          "rtfx": 670.7080436435514
+        },
+        "scalar": {
+          "wer": 1.7924528301886793,
+          "words": 53000,
+          "edits": 950,
+          "seconds": 50.678563981316984,
+          "rtfx": 383.84040700465187
+        }
+      },
+      "librispeech_test_other": {
+        "clips": 2939,
+        "audio_samples": 307673122,
+        "order_sha256": "2ed51547fb9754f8fe92aaecb1cae9b65f5c5cc9df71c725ff9a5e5bf7f85595",
+        "original": {
+          "wer": 4.435949357506481,
+          "words": 52841,
+          "edits": 2344,
+          "seconds": 31.93692868598737,
+          "rtfx": 602.1108139129595
+        },
+        "one_pass": {
+          "wer": 4.18614333566738,
+          "words": 52841,
+          "edits": 2212,
+          "seconds": 61.56687237042934,
+          "rtfx": 312.3363163439823
+        },
+        "conditional": {
+          "wer": 4.18614333566738,
+          "words": 52841,
+          "edits": 2212,
+          "seconds": 63.08986940328032,
+          "rtfx": 304.79648011444715
+        },
+        "lora": {
+          "wer": 4.1615412274559525,
+          "words": 52841,
+          "edits": 2199,
+          "seconds": 32.15185945853591,
+          "rtfx": 598.085785669693
+        },
+        "scalar": {
+          "wer": 3.955262012452452,
+          "words": 52841,
+          "edits": 2090,
+          "seconds": 56.438839096575975,
+          "rtfx": 340.71519600350206
+        }
+      },
+      "treble10_snr5db": {
+        "clips": 3085,
+        "audio_samples": 388949048,
+        "order_sha256": "8309d354cde04e3eedceccabe46251f7b48da59f8725f0431f77af33e5b9938b",
+        "original": {
+          "wer": 18.275059858377627,
+          "words": 58889,
+          "edits": 10762,
+          "seconds": 35.304713803809136,
+          "rtfx": 688.5572174607797
+        },
+        "one_pass": {
+          "wer": 12.465825536178233,
+          "words": 58889,
+          "edits": 7341,
+          "seconds": 67.28502790443599,
+          "rtfx": 361.28862924046325
+        },
+        "conditional": {
+          "wer": 12.465825536178233,
+          "words": 58889,
+          "edits": 7341,
+          "seconds": 67.90692742378451,
+          "rtfx": 357.9799060601529
+        },
+        "lora": {
+          "wer": 13.994124539387661,
+          "words": 58889,
+          "edits": 8241,
+          "seconds": 35.187376513611525,
+          "rtfx": 690.8533090154201
+        },
+        "scalar": {
+          "wer": 12.341863505917914,
+          "words": 58889,
+          "edits": 7268,
+          "seconds": 60.67750213108957,
+          "rtfx": 400.63144734404847
+        }
+      }
+    },
+    "settings": {
+      "model": "distil",
+      "original": "distil-whisper/distil-large-v3.5",
+      "revision": "728a7691f3ff1d3d971528d3203a6e9559165d41",
+      "checkpoint": "best_v3_distil_whisper_v3p5_v34_full_cdr_ppc.pt",
+      "threshold": 0.3,
+      "batch": 64,
+      "torch": "2.8.0+cu128",
+      "transformers": "5.28.0.dev0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "arch": "whisper",
+      "selected": "conditional",
+      "control_prefix": "v3_distil_whisper_v3p5"
+    },
+    "summary": {
+      "original": {
+        "public7": 7.013185309977801,
+        "public10": 6.0791697490586865,
+        "treble5": 18.275059858377627,
+        "seconds": 837.4336913223378,
+        "rtfx": 718.9351836016112
+      },
+      "one_pass": {
+        "public7": 5.700216408383353,
+        "public10": 5.079355868118298,
+        "treble5": 12.465825536178233,
+        "seconds": 1596.9517754791304,
+        "rtfx": 377.0060898954603
+      },
+      "conditional": {
+        "public7": 5.700216408383353,
+        "public10": 5.079355868118298,
+        "treble5": 12.465825536178233,
+        "seconds": 1636.5530121880583,
+        "rtfx": 367.8833133673133
+      },
+      "lora": {
+        "public7": 5.8163372233321935,
+        "public10": 5.155942885651127,
+        "treble5": 13.994124539387661,
+        "seconds": 838.4135264430661,
+        "rtfx": 718.0949801456763
+      },
+      "scalar": {
+        "public7": 5.624967568237828,
+        "public10": 4.983534842963459,
+        "treble5": 12.341863505917914,
+        "seconds": 1468.7021619451698,
+        "rtfx": 409.9269138595279
+      }
+    },
+    "conditions": {
+      "ls_other_codec_8khz": {
+        "audio_text_sha256": "6601ccc135427b06a914d2a01f3c55661c5658f1575b1ac8fa8214b15fa4e791",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 2679,
+          "wer": 5.069926761416324
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 2505,
+          "wer": 4.74063700535569
+        }
+      },
+      "ls_other_snr5db": {
+        "audio_text_sha256": "b89116651739c1f5eff00e5df8d4a80a7d337633bb77ba764851f3636ae88a74",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 4961,
+          "wer": 9.388542987452924
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 4304,
+          "wer": 8.145190287844665
+        }
+      },
+      "treble10_farfield": {
+        "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 2905,
+          "wer": 4.93300956035932
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 2722,
+          "wer": 4.622255429706736
+        }
+      },
+      "treble10_snr10db": {
+        "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 6087,
+          "wer": 10.336395591706431
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 4732,
+          "wer": 8.03545653687446
+        }
+      }
+    }
+  },
+  "musci": {
+    "sets": {
+      "ami_cleaned": {
+        "clips": 7715,
+        "audio_samples": 459641445,
+        "order_sha256": "bc9dab474db0eff96b9d35204a78e959cf67dd5ca71e58d9c4616f1ad22a53e5",
+        "original": {
+          "wer": 6.500461456258805,
+          "words": 82348,
+          "edits": 5353,
+          "seconds": 57.59031340875663,
+          "rtfx": 498.82677506200133
+        },
+        "one_pass": {
+          "wer": 6.563608102200417,
+          "words": 82348,
+          "edits": 5405,
+          "seconds": 63.416444135131314,
+          "rtfx": 452.99907152292616
+        },
+        "conditional": {
+          "wer": 6.557536309321417,
+          "words": 82348,
+          "edits": 5400,
+          "seconds": 66.9422411529813,
+          "rtfx": 429.1399543503423
+        }
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "clips": 341,
+        "audio_samples": 110415002,
+        "order_sha256": "3befb87d20befd2dd697456ac1fcf635410fa0466b954aa8cb1b370b10370868",
+        "original": {
+          "wer": 5.839179007534424,
+          "words": 15396,
+          "edits": 899,
+          "seconds": 10.766786136198789,
+          "rtfx": 640.9468468774076
+        },
+        "one_pass": {
+          "wer": 5.5598856845934,
+          "words": 15396,
+          "edits": 856,
+          "seconds": 11.689604110084474,
+          "rtfx": 590.3482752719272
+        },
+        "conditional": {
+          "wer": 5.592361652377241,
+          "words": 15396,
+          "edits": 861,
+          "seconds": 12.23279051692225,
+          "rtfx": 564.1343743648333
+        }
+      },
+      "gigaspeech_cleaned": {
+        "clips": 18757,
+        "audio_samples": 2024243136,
+        "order_sha256": "c298b1e15d164cef9bcbe21d59ebf240b25f5cbe2876b64fde2f1bdf488132b8",
+        "original": {
+          "wer": 6.404494099102842,
+          "words": 397143,
+          "edits": 25435,
+          "seconds": 233.72683300077915,
+          "rtfx": 541.2951280590802
+        },
+        "one_pass": {
+          "wer": 6.470213499923201,
+          "words": 397143,
+          "edits": 25696,
+          "seconds": 253.84615256614052,
+          "rtfx": 498.3931988767725
+        },
+        "conditional": {
+          "wer": 6.469458104511474,
+          "words": 397143,
+          "edits": 25693,
+          "seconds": 264.78334362991154,
+          "rtfx": 477.80647477898253
+        }
+      },
+      "spgispeech": {
+        "clips": 39341,
+        "audio_samples": 5760119992,
+        "order_sha256": "f7893d4a4d79917371af3f8b0c21c944e0e3f080b60dcaf5e6d3ebb0987979d7",
+        "original": {
+          "wer": 1.857226188448216,
+          "words": 968595,
+          "edits": 17989,
+          "seconds": 516.0378788858652,
+          "rtfx": 697.6377398443356
+        },
+        "one_pass": {
+          "wer": 1.8544386456671775,
+          "words": 968595,
+          "edits": 17962,
+          "seconds": 557.7738891190384,
+          "rtfx": 645.436271799321
+        },
+        "conditional": {
+          "wer": 1.8538191917158358,
+          "words": 968595,
+          "edits": 17956,
+          "seconds": 585.8468533980194,
+          "rtfx": 614.5078656851877
+        }
+      },
+      "urgent2024": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 10.229172283634401,
+          "words": 18545,
+          "edits": 1897,
+          "seconds": 11.251042330637574,
+          "rtfx": 615.8222597414552
+        },
+        "one_pass": {
+          "wer": 9.463467241844164,
+          "words": 18545,
+          "edits": 1755,
+          "seconds": 12.284873865777627,
+          "rtfx": 563.9978389848466
+        },
+        "conditional": {
+          "wer": 9.490428686977621,
+          "words": 18545,
+          "edits": 1760,
+          "seconds": 12.929285137914121,
+          "rtfx": 535.8875017909766
+        }
+      },
+      "monsoon_en_in": {
+        "clips": 2102,
+        "audio_samples": 323961719,
+        "order_sha256": "c196a113f5fa7bd653dda7d6f747092cb333cd60c3f2924dd45f9b33711cdb72",
+        "original": {
+          "wer": 3.4479936155845223,
+          "words": 48869,
+          "edits": 1685,
+          "seconds": 26.363509972114116,
+          "rtfx": 768.0163778994836
+        },
+        "one_pass": {
+          "wer": 3.3579569870470034,
+          "words": 48869,
+          "edits": 1641,
+          "seconds": 29.195139278424904,
+          "rtfx": 693.526660188359
+        },
+        "conditional": {
+          "wer": 3.341586690949273,
+          "words": 48869,
+          "edits": 1633,
+          "seconds": 30.76087485300377,
+          "rtfx": 658.2259943599373
+        }
+      },
+      "voxpopuli_cleaned_aa": {
+        "clips": 628,
+        "audio_samples": 113958054,
+        "order_sha256": "cac22093655553ad3c1fda57588298d9444baded059f2362a4e4c30af7da6b37",
+        "original": {
+          "wer": 1.4734829312187165,
+          "words": 17781,
+          "edits": 262,
+          "seconds": 10.258351157885045,
+          "rtfx": 694.3005035975406
+        },
+        "one_pass": {
+          "wer": 1.4959788538327428,
+          "words": 17781,
+          "edits": 266,
+          "seconds": 11.006375083234161,
+          "rtfx": 647.1139063622688
+        },
+        "conditional": {
+          "wer": 1.4847308925257299,
+          "words": 17781,
+          "edits": 264,
+          "seconds": 11.505227108951658,
+          "rtfx": 619.0558697844759
+        }
+      },
+      "urgent2024_clean": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 4.7506066325155025,
+          "words": 18545,
+          "edits": 881,
+          "seconds": 11.07382504735142,
+          "rtfx": 625.6774224690462
+        },
+        "one_pass": {
+          "wer": 4.583445672688056,
+          "words": 18545,
+          "edits": 850,
+          "seconds": 12.36802840908058,
+          "rtfx": 560.2058859610158
+        },
+        "conditional": {
+          "wer": 4.615799406848207,
+          "words": 18545,
+          "edits": 856,
+          "seconds": 12.863519144942984,
+          "rtfx": 538.627278774164
+        }
+      },
+      "librispeech_test_clean": {
+        "clips": 2620,
+        "audio_samples": 311239690,
+        "order_sha256": "b69f6119f7e4f62dba6537e386ee4ee50e542b47b64d9924ceb86481e741317b",
+        "original": {
+          "wer": 1.0339622641509434,
+          "words": 53000,
+          "edits": 548,
+          "seconds": 28.85819534654729,
+          "rtfx": 674.0712782418452
+        },
+        "one_pass": {
+          "wer": 0.9943396226415095,
+          "words": 53000,
+          "edits": 527,
+          "seconds": 31.064345504622906,
+          "rtfx": 626.199596643848
+        },
+        "conditional": {
+          "wer": 1.0,
+          "words": 53000,
+          "edits": 530,
+          "seconds": 32.788206066703424,
+          "rtfx": 593.2767588878272
+        }
+      },
+      "librispeech_test_other": {
+        "clips": 2939,
+        "audio_samples": 307673122,
+        "order_sha256": "2ed51547fb9754f8fe92aaecb1cae9b65f5c5cc9df71c725ff9a5e5bf7f85595",
+        "original": {
+          "wer": 2.1990499801290664,
+          "words": 52841,
+          "edits": 1162,
+          "seconds": 31.252771286759526,
+          "rtfx": 615.2916792101171
+        },
+        "one_pass": {
+          "wer": 2.106318956870612,
+          "words": 52841,
+          "edits": 1113,
+          "seconds": 33.728073741309345,
+          "rtfx": 570.1354388776753
+        },
+        "conditional": {
+          "wer": 2.111996366457864,
+          "words": 52841,
+          "edits": 1116,
+          "seconds": 35.355442475993186,
+          "rtfx": 543.8927864658215
+        }
+      },
+      "treble10_snr5db": {
+        "clips": 3085,
+        "audio_samples": 388949048,
+        "order_sha256": "8309d354cde04e3eedceccabe46251f7b48da59f8725f0431f77af33e5b9938b",
+        "original": {
+          "wer": 13.068654587444176,
+          "words": 58889,
+          "edits": 7696,
+          "seconds": 35.34913110733032,
+          "rtfx": 687.6920234952818
+        },
+        "one_pass": {
+          "wer": 12.448844436142572,
+          "words": 58889,
+          "edits": 7331,
+          "seconds": 39.030736960005015,
+          "rtfx": 622.8249168062051
+        },
+        "conditional": {
+          "wer": 12.499787736249553,
+          "words": 58889,
+          "edits": 7361,
+          "seconds": 41.19872485450469,
+          "rtfx": 590.0501917437866
+        }
+      }
+    },
+    "settings": {
+      "model": "musci",
+      "original": "Musci-research/Musci-ASR-qwen-1019-hf",
+      "revision": "90caacb67144e9f105dc1b66964789ae803b6b29",
+      "checkpoint": "best_v3_musci2b_all_dca_s101_full_cdr_ppc.pt",
+      "threshold": 0.24,
+      "batch": 64,
+      "torch": "2.8.0+cu128",
+      "transformers": "5.28.0.dev0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "arch": "qwen_asr",
+      "selected": "conditional",
+      "control_prefix": null
+    },
+    "summary": {
+      "original": {
+        "public7": 5.107429940254561,
+        "public10": 4.373562845857744,
+        "treble5": 13.068654587444176,
+        "seconds": 937.1795065728948,
+        "rtfx": 642.4175309025188
+      },
+      "one_pass": {
+        "public7": 4.966507002158301,
+        "public10": 4.244965326730829,
+        "treble5": 12.448844436142572,
+        "seconds": 1016.3729258128442,
+        "rtfx": 592.3618480327997
+      },
+      "conditional": {
+        "public7": 4.9699887897683706,
+        "public10": 4.251771730168466,
+        "treble5": 12.499787736249553,
+        "seconds": 1066.0077834853437,
+        "rtfx": 564.7806272638511
+      }
+    },
+    "conditions": {
+      "ls_other_codec_8khz": {
+        "audio_text_sha256": "6601ccc135427b06a914d2a01f3c55661c5658f1575b1ac8fa8214b15fa4e791",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 1422,
+          "wer": 2.691092144357601
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 1319,
+          "wer": 2.4961677485286047
+        }
+      },
+      "ls_other_snr5db": {
+        "audio_text_sha256": "b89116651739c1f5eff00e5df8d4a80a7d337633bb77ba764851f3636ae88a74",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 3136,
+          "wer": 5.934785488541095
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 3036,
+          "wer": 5.74553850229935
+        }
+      },
+      "treble10_farfield": {
+        "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 1556,
+          "wer": 2.642259165548744
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 1471,
+          "wer": 2.4979198152456314
+        }
+      },
+      "treble10_snr10db": {
+        "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 3551,
+          "wer": 6.029988622662976
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 3396,
+          "wer": 5.766781572110241
+        }
+      }
+    }
+  },
+  "oruk": {
+    "sets": {
+      "ami_cleaned": {
+        "clips": 7715,
+        "audio_samples": 459641445,
+        "order_sha256": "bc9dab474db0eff96b9d35204a78e959cf67dd5ca71e58d9c4616f1ad22a53e5",
+        "original": {
+          "wer": 6.715402924175451,
+          "words": 82348,
+          "edits": 5530,
+          "seconds": 66.31738580623642,
+          "rtfx": 433.18339471997837
+        },
+        "one_pass": {
+          "wer": 6.7421188128430565,
+          "words": 82348,
+          "edits": 5552,
+          "seconds": 84.82672567013651,
+          "rtfx": 338.66202055484536
+        },
+        "conditional": {
+          "wer": 6.739690095691456,
+          "words": 82348,
+          "edits": 5550,
+          "seconds": 89.34271773486398,
+          "rtfx": 321.5437255642124
+        }
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "clips": 341,
+        "audio_samples": 110415002,
+        "order_sha256": "3befb87d20befd2dd697456ac1fcf635410fa0466b954aa8cb1b370b10370868",
+        "original": {
+          "wer": 5.891140555988569,
+          "words": 15396,
+          "edits": 907,
+          "seconds": 11.926694261142984,
+          "rtfx": 578.612771812485
+        },
+        "one_pass": {
+          "wer": 5.748246297739672,
+          "words": 15396,
+          "edits": 885,
+          "seconds": 14.636354739079252,
+          "rtfx": 471.49291937933214
+        },
+        "conditional": {
+          "wer": 5.748246297739672,
+          "words": 15396,
+          "edits": 885,
+          "seconds": 21.46585406176746,
+          "rtfx": 321.48441916835566
+        }
+      },
+      "gigaspeech_cleaned": {
+        "clips": 18757,
+        "audio_samples": 2024243136,
+        "order_sha256": "c298b1e15d164cef9bcbe21d59ebf240b25f5cbe2876b64fde2f1bdf488132b8",
+        "original": {
+          "wer": 6.508738665921343,
+          "words": 397143,
+          "edits": 25849,
+          "seconds": 264.97989089158364,
+          "rtfx": 477.4520646616298
+        },
+        "one_pass": {
+          "wer": 6.525105566508789,
+          "words": 397143,
+          "edits": 25914,
+          "seconds": 339.93782349070534,
+          "rtfx": 372.171577439835
+        },
+        "conditional": {
+          "wer": 6.524853768038214,
+          "words": 397143,
+          "edits": 25913,
+          "seconds": 367.4657787452452,
+          "rtfx": 344.29109679818595
+        }
+      },
+      "spgispeech": {
+        "clips": 39341,
+        "audio_samples": 5760119992,
+        "order_sha256": "f7893d4a4d79917371af3f8b0c21c944e0e3f080b60dcaf5e6d3ebb0987979d7",
+        "original": {
+          "wer": 1.8835529813802467,
+          "words": 968595,
+          "edits": 18244,
+          "seconds": 602.5065169890877,
+          "rtfx": 597.5163576637633
+        },
+        "one_pass": {
+          "wer": 1.898110149236781,
+          "words": 968595,
+          "edits": 18385,
+          "seconds": 766.3485525620636,
+          "rtfx": 469.76992165825794
+        },
+        "conditional": {
+          "wer": 1.8974906952854393,
+          "words": 968595,
+          "edits": 18379,
+          "seconds": 825.3141082245857,
+          "rtfx": 436.2066465511507
+        }
+      },
+      "urgent2024": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 9.16149905634942,
+          "words": 18545,
+          "edits": 1699,
+          "seconds": 13.1263950872235,
+          "rtfx": 527.840451735599
+        },
+        "one_pass": {
+          "wer": 9.10218387705581,
+          "words": 18545,
+          "edits": 1688,
+          "seconds": 16.751596284564584,
+          "rtfx": 413.6108699613455
+        },
+        "conditional": {
+          "wer": 9.10218387705581,
+          "words": 18545,
+          "edits": 1688,
+          "seconds": 27.872688465286046,
+          "rtfx": 248.58177283936053
+        }
+      },
+      "monsoon_en_in": {
+        "clips": 2102,
+        "audio_samples": 323961719,
+        "order_sha256": "c196a113f5fa7bd653dda7d6f747092cb333cd60c3f2924dd45f9b33711cdb72",
+        "original": {
+          "wer": 3.402975301315762,
+          "words": 48869,
+          "edits": 1663,
+          "seconds": 30.79794324701652,
+          "rtfx": 657.4337537770948
+        },
+        "one_pass": {
+          "wer": 3.4295770324745747,
+          "words": 48869,
+          "edits": 1676,
+          "seconds": 39.174996617017314,
+          "rtfx": 516.8502663942694
+        },
+        "conditional": {
+          "wer": 3.4275307454623585,
+          "words": 48869,
+          "edits": 1675,
+          "seconds": 44.810826333006844,
+          "rtfx": 451.84633032723116
+        }
+      },
+      "voxpopuli_cleaned_aa": {
+        "clips": 628,
+        "audio_samples": 113958054,
+        "order_sha256": "cac22093655553ad3c1fda57588298d9444baded059f2362a4e4c30af7da6b37",
+        "original": {
+          "wer": 1.4734829312187165,
+          "words": 17781,
+          "edits": 262,
+          "seconds": 12.003440128872171,
+          "rtfx": 593.3614279350107
+        },
+        "one_pass": {
+          "wer": 1.4847308925257299,
+          "words": 17781,
+          "edits": 264,
+          "seconds": 14.630058134207502,
+          "rtfx": 486.8318573763353
+        },
+        "conditional": {
+          "wer": 1.4847308925257299,
+          "words": 17781,
+          "edits": 264,
+          "seconds": 19.357458544895053,
+          "rtfx": 367.93974573063537
+        }
+      },
+      "urgent2024_clean": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 4.470207603127528,
+          "words": 18545,
+          "edits": 829,
+          "seconds": 13.462993380380794,
+          "rtfx": 514.6435207044592
+        },
+        "one_pass": {
+          "wer": 4.513345915341063,
+          "words": 18545,
+          "edits": 837,
+          "seconds": 17.084713195450604,
+          "rtfx": 405.5463052399961
+        },
+        "conditional": {
+          "wer": 4.513345915341063,
+          "words": 18545,
+          "edits": 837,
+          "seconds": 19.856667885091156,
+          "rtfx": 348.9327792858028
+        }
+      },
+      "librispeech_test_clean": {
+        "clips": 2620,
+        "audio_samples": 311239690,
+        "order_sha256": "b69f6119f7e4f62dba6537e386ee4ee50e542b47b64d9924ceb86481e741317b",
+        "original": {
+          "wer": 1.030188679245283,
+          "words": 53000,
+          "edits": 546,
+          "seconds": 34.103516490897164,
+          "rtfx": 570.3951564699263
+        },
+        "one_pass": {
+          "wer": 1.0377358490566038,
+          "words": 53000,
+          "edits": 550,
+          "seconds": 42.84115741425194,
+          "rtfx": 454.0605763029352
+        },
+        "conditional": {
+          "wer": 1.0377358490566038,
+          "words": 53000,
+          "edits": 550,
+          "seconds": 46.88073840551078,
+          "rtfx": 414.9354572178279
+        }
+      },
+      "librispeech_test_other": {
+        "clips": 2939,
+        "audio_samples": 307673122,
+        "order_sha256": "2ed51547fb9754f8fe92aaecb1cae9b65f5c5cc9df71c725ff9a5e5bf7f85595",
+        "original": {
+          "wer": 2.1782328116424745,
+          "words": 52841,
+          "edits": 1151,
+          "seconds": 36.443447968689725,
+          "rtfx": 527.6550709889202
+        },
+        "one_pass": {
+          "wer": 2.136598474669291,
+          "words": 52841,
+          "edits": 1129,
+          "seconds": 45.96809274144471,
+          "rtfx": 418.32429796815717
+        },
+        "conditional": {
+          "wer": 2.136598474669291,
+          "words": 52841,
+          "edits": 1129,
+          "seconds": 59.49037443194538,
+          "rtfx": 323.2383441626823
+        }
+      },
+      "treble10_snr5db": {
+        "clips": 3085,
+        "audio_samples": 388949048,
+        "order_sha256": "8309d354cde04e3eedceccabe46251f7b48da59f8725f0431f77af33e5b9938b",
+        "original": {
+          "wer": 13.873558729134473,
+          "words": 58889,
+          "edits": 8170,
+          "seconds": 44.238843095023185,
+          "rtfx": 549.5016098812667
+        },
+        "one_pass": {
+          "wer": 13.13488087758325,
+          "words": 58889,
+          "edits": 7735,
+          "seconds": 54.43228785949759,
+          "rtfx": 446.59734977056274
+        },
+        "conditional": {
+          "wer": 13.097522457504798,
+          "words": 58889,
+          "edits": 7713,
+          "seconds": 105.77162978169508,
+          "rtfx": 229.8283154960612
+        }
+      }
+    },
+    "settings": {
+      "model": "oruk",
+      "original": "oruk/oruk-fourier-2b",
+      "revision": "f6380e78e53e25c29f011548dcb86fee7548e10a",
+      "checkpoint": "best_oruk_fourier_2b_stage2.pt",
+      "threshold": 0.25,
+      "batch": 64,
+      "torch": "2.8.0+cu128",
+      "transformers": "5.28.0.dev0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "arch": "qwen_v2",
+      "selected": "conditional",
+      "control_prefix": null
+    },
+    "summary": {
+      "original": {
+        "public7": 5.005256059478501,
+        "public10": 4.2715421510364795,
+        "treble5": 13.873558729134473,
+        "seconds": 1085.6682242511306,
+        "rtfx": 554.5529759243785
+      },
+      "one_pass": {
+        "public7": 4.990010375483488,
+        "public10": 4.261775286745137,
+        "treble5": 13.13488087758325,
+        "seconds": 1382.2000708489213,
+        "rtfx": 435.5813295937872
+      },
+      "conditional": {
+        "public7": 4.989246624542669,
+        "public10": 4.261240661086564,
+        "treble5": 13.097522457504798,
+        "seconds": 1521.8572128321975,
+        "rtfx": 395.6090883878369
+      }
+    },
+    "conditions": {
+      "ls_other_codec_8khz": {
+        "audio_text_sha256": "6601ccc135427b06a914d2a01f3c55661c5658f1575b1ac8fa8214b15fa4e791",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 1364,
+          "wer": 2.5813288923373894
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 1372,
+          "wer": 2.596468651236729
+        }
+      },
+      "ls_other_snr5db": {
+        "audio_text_sha256": "b89116651739c1f5eff00e5df8d4a80a7d337633bb77ba764851f3636ae88a74",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 3378,
+          "wer": 6.392763195246115
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 3064,
+          "wer": 5.798527658447039
+        }
+      },
+      "treble10_farfield": {
+        "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 1442,
+          "wer": 2.4486746251422167
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 1424,
+          "wer": 2.418108645078028
+        }
+      },
+      "treble10_snr10db": {
+        "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 3542,
+          "wer": 6.014705632630882
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 3271,
+          "wer": 5.554517821664487
+        }
+      },
+      "ls_other_codec_5khz": {
+        "audio_text_sha256": "440b00d2c7349fd40aa706b8574523352d1b0f058e49c91150fe69d4f7c48d45",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 2093,
+          "wer": 3.960939422039704
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 2074,
+          "wer": 3.9249824946537726
+        }
+      }
+    }
+  },
+  "parakeet": {
+    "sets": {
+      "ami_cleaned": {
+        "clips": 7715,
+        "audio_samples": 459641445,
+        "order_sha256": "bc9dab474db0eff96b9d35204a78e959cf67dd5ca71e58d9c4616f1ad22a53e5",
+        "original": {
+          "wer": 10.060960800505173,
+          "words": 82348,
+          "edits": 8285,
+          "seconds": 8.107761504361406,
+          "rtfx": 3543.2209367587557
+        },
+        "one_pass": {
+          "wer": 8.7955991645213,
+          "words": 82348,
+          "edits": 7243,
+          "seconds": 9.704166343668476,
+          "rtfx": 2960.335725411739
+        },
+        "conditional": {
+          "wer": 8.784669937339098,
+          "words": 82348,
+          "edits": 7234,
+          "seconds": 13.48548905691132,
+          "rtfx": 2130.259435995545
+        },
+        "lora": {
+          "wer": 9.191480060232186,
+          "words": 82348,
+          "edits": 7569,
+          "seconds": 8.039789776550606,
+          "rtfx": 3573.17680075278
+        },
+        "scalar": {
+          "wer": 9.30441540778161,
+          "words": 82348,
+          "edits": 7662,
+          "seconds": 9.880540839396417,
+          "rtfx": 2907.4916828393893
+        }
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "clips": 341,
+        "audio_samples": 110415002,
+        "order_sha256": "3befb87d20befd2dd697456ac1fcf635410fa0466b954aa8cb1b370b10370868",
+        "original": {
+          "wer": 6.313328137178488,
+          "words": 15396,
+          "edits": 972,
+          "seconds": 1.6116818669252098,
+          "rtfx": 4281.82370641528
+        },
+        "one_pass": {
+          "wer": 6.196414653156665,
+          "words": 15396,
+          "edits": 954,
+          "seconds": 1.9624789559748024,
+          "rtfx": 3516.4390446022217
+        },
+        "conditional": {
+          "wer": 6.222395427383736,
+          "words": 15396,
+          "edits": 958,
+          "seconds": 2.5038645989261568,
+          "rtfx": 2756.114539084755
+        },
+        "lora": {
+          "wer": 6.5341647181086,
+          "words": 15396,
+          "edits": 1006,
+          "seconds": 1.6243235000874847,
+          "rtfx": 4248.499528959792
+        },
+        "scalar": {
+          "wer": 8.385294881787479,
+          "words": 15396,
+          "edits": 1291,
+          "seconds": 2.006789751118049,
+          "rtfx": 3438.7945329874537
+        }
+      },
+      "gigaspeech_cleaned": {
+        "clips": 18757,
+        "audio_samples": 2024243136,
+        "order_sha256": "c298b1e15d164cef9bcbe21d59ebf240b25f5cbe2876b64fde2f1bdf488132b8",
+        "original": {
+          "wer": 8.279637309482982,
+          "words": 397143,
+          "edits": 32882,
+          "seconds": 30.319480126025155,
+          "rtfx": 4172.7363224610135
+        },
+        "one_pass": {
+          "wer": 7.792407268918248,
+          "words": 397143,
+          "edits": 30947,
+          "seconds": 36.364861914655194,
+          "rtfx": 3479.0506367635576
+        },
+        "conditional": {
+          "wer": 7.799205827623804,
+          "words": 397143,
+          "edits": 30974,
+          "seconds": 46.842231470160186,
+          "rtfx": 2700.878929745132
+        },
+        "lora": {
+          "wer": 7.870968391737988,
+          "words": 397143,
+          "edits": 31259,
+          "seconds": 30.44696299638599,
+          "rtfx": 4155.264878635586
+        },
+        "scalar": {
+          "wer": 7.9442417466756305,
+          "words": 397143,
+          "edits": 31550,
+          "seconds": 37.10042048874311,
+          "rtfx": 3410.0744501908493
+        }
+      },
+      "spgispeech": {
+        "clips": 39341,
+        "audio_samples": 5760119992,
+        "order_sha256": "f7893d4a4d79917371af3f8b0c21c944e0e3f080b60dcaf5e6d3ebb0987979d7",
+        "original": {
+          "wer": 3.1887424568576135,
+          "words": 968595,
+          "edits": 30886,
+          "seconds": 75.15392408776097,
+          "rtfx": 4790.268823216754
+        },
+        "one_pass": {
+          "wer": 2.6966895348417035,
+          "words": 968595,
+          "edits": 26120,
+          "seconds": 91.0515113978181,
+          "rtfx": 3953.888232860536
+        },
+        "conditional": {
+          "wer": 2.6941084767111123,
+          "words": 968595,
+          "edits": 26095,
+          "seconds": 110.29099860368297,
+          "rtfx": 3264.1603037219957
+        },
+        "lora": {
+          "wer": 2.7423226425905565,
+          "words": 968595,
+          "edits": 26562,
+          "seconds": 75.18479484831914,
+          "rtfx": 4788.30194624184
+        },
+        "scalar": {
+          "wer": 2.807468549806679,
+          "words": 968595,
+          "edits": 27193,
+          "seconds": 92.73030065954663,
+          "rtfx": 3882.3070446168886
+        }
+      },
+      "urgent2024": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 11.641952008627662,
+          "words": 18545,
+          "edits": 2159,
+          "seconds": 1.6540933933574706,
+          "rtfx": 4188.785433956831
+        },
+        "one_pass": {
+          "wer": 10.612024804529522,
+          "words": 18545,
+          "edits": 1968,
+          "seconds": 1.9981607906520367,
+          "rtfx": 3467.5098945561117
+        },
+        "conditional": {
+          "wer": 10.595847937449447,
+          "words": 18545,
+          "edits": 1965,
+          "seconds": 2.587123421486467,
+          "rtfx": 2678.1259274128693
+        },
+        "lora": {
+          "wer": 10.698301428956592,
+          "words": 18545,
+          "edits": 1984,
+          "seconds": 1.648215829161927,
+          "rtfx": 4203.722710285477
+        },
+        "scalar": {
+          "wer": 10.822324076570505,
+          "words": 18545,
+          "edits": 2007,
+          "seconds": 2.0031450397800654,
+          "rtfx": 3458.881995514777
+        }
+      },
+      "monsoon_en_in": {
+        "clips": 2102,
+        "audio_samples": 323961719,
+        "order_sha256": "c196a113f5fa7bd653dda7d6f747092cb333cd60c3f2924dd45f9b33711cdb72",
+        "original": {
+          "wer": 4.239906689312243,
+          "words": 48869,
+          "edits": 2072,
+          "seconds": 4.1471660358365625,
+          "rtfx": 4882.275573858396
+        },
+        "one_pass": {
+          "wer": 3.773353250526919,
+          "words": 48869,
+          "edits": 1844,
+          "seconds": 5.058719299733639,
+          "rtfx": 4002.5164943558175
+        },
+        "conditional": {
+          "wer": 3.769260676502486,
+          "words": 48869,
+          "edits": 1842,
+          "seconds": 6.3126954273320735,
+          "rtfx": 3207.442473754388
+        },
+        "lora": {
+          "wer": 3.754936667416972,
+          "words": 48869,
+          "edits": 1835,
+          "seconds": 4.163239075336605,
+          "rtfx": 4863.42654627946
+        },
+        "scalar": {
+          "wer": 3.7938161206490824,
+          "words": 48869,
+          "edits": 1854,
+          "seconds": 5.158548380015418,
+          "rtfx": 3925.0591340658284
+        }
+      },
+      "voxpopuli_cleaned_aa": {
+        "clips": 628,
+        "audio_samples": 113958054,
+        "order_sha256": "cac22093655553ad3c1fda57588298d9444baded059f2362a4e4c30af7da6b37",
+        "original": {
+          "wer": 3.200044991845228,
+          "words": 17781,
+          "edits": 569,
+          "seconds": 1.7368728190194815,
+          "rtfx": 4100.690791523126
+        },
+        "one_pass": {
+          "wer": 2.311456048591193,
+          "words": 17781,
+          "edits": 411,
+          "seconds": 2.126769967377186,
+          "rtfx": 3348.918070243201
+        },
+        "conditional": {
+          "wer": 2.3002080872841795,
+          "words": 17781,
+          "edits": 409,
+          "seconds": 4.623420007061213,
+          "rtfx": 1540.4999684480756
+        },
+        "lora": {
+          "wer": 2.311456048591193,
+          "words": 17781,
+          "edits": 411,
+          "seconds": 1.7538359528407454,
+          "rtfx": 4061.028834232558
+        },
+        "scalar": {
+          "wer": 2.373319835779765,
+          "words": 17781,
+          "edits": 422,
+          "seconds": 2.1903473515994847,
+          "rtfx": 3251.711820866648
+        }
+      },
+      "urgent2024_clean": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 5.661903478026422,
+          "words": 18545,
+          "edits": 1050,
+          "seconds": 1.5969737370032817,
+          "rtfx": 4338.607549991138
+        },
+        "one_pass": {
+          "wer": 4.912375303316257,
+          "words": 18545,
+          "edits": 911,
+          "seconds": 1.9325126665644348,
+          "rtfx": 3585.3024057107687
+        },
+        "conditional": {
+          "wer": 4.901590725262874,
+          "words": 18545,
+          "edits": 909,
+          "seconds": 2.507966527948156,
+          "rtfx": 2762.653422718737
+        },
+        "lora": {
+          "wer": 4.7775680776489615,
+          "words": 18545,
+          "edits": 886,
+          "seconds": 1.5931463334709406,
+          "rtfx": 4349.0306991478765
+        },
+        "scalar": {
+          "wer": 4.933944459423025,
+          "words": 18545,
+          "edits": 915,
+          "seconds": 1.965225535677746,
+          "rtfx": 3525.62196384779
+        }
+      },
+      "librispeech_test_clean": {
+        "clips": 2620,
+        "audio_samples": 311239690,
+        "order_sha256": "b69f6119f7e4f62dba6537e386ee4ee50e542b47b64d9924ceb86481e741317b",
+        "original": {
+          "wer": 1.6037735849056605,
+          "words": 53000,
+          "edits": 850,
+          "seconds": 4.325338896363974,
+          "rtfx": 4497.330981706986
+        },
+        "one_pass": {
+          "wer": 1.5207547169811322,
+          "words": 53000,
+          "edits": 806,
+          "seconds": 5.252261918503791,
+          "rtfx": 3703.638723055422
+        },
+        "conditional": {
+          "wer": 1.5264150943396226,
+          "words": 53000,
+          "edits": 809,
+          "seconds": 6.856811726232991,
+          "rtfx": 2836.957087588993
+        },
+        "lora": {
+          "wer": 1.5226415094339623,
+          "words": 53000,
+          "edits": 807,
+          "seconds": 4.322142479941249,
+          "rtfx": 4500.656957811446
+        },
+        "scalar": {
+          "wer": 1.569811320754717,
+          "words": 53000,
+          "edits": 832,
+          "seconds": 5.3471923030447215,
+          "rtfx": 3637.886861470018
+        }
+      },
+      "librispeech_test_other": {
+        "clips": 2939,
+        "audio_samples": 307673122,
+        "order_sha256": "2ed51547fb9754f8fe92aaecb1cae9b65f5c5cc9df71c725ff9a5e5bf7f85595",
+        "original": {
+          "wer": 3.1831343085861357,
+          "words": 52841,
+          "edits": 1682,
+          "seconds": 4.43463942501694,
+          "rtfx": 4336.219539410816
+        },
+        "one_pass": {
+          "wer": 3.154747260649874,
+          "words": 52841,
+          "edits": 1667,
+          "seconds": 5.40034243860282,
+          "rtfx": 3560.8056977170295
+        },
+        "conditional": {
+          "wer": 3.1528547907874565,
+          "words": 52841,
+          "edits": 1666,
+          "seconds": 7.063547788420692,
+          "rtfx": 2722.3671023395814
+        },
+        "lora": {
+          "wer": 3.162317140099544,
+          "words": 52841,
+          "edits": 1671,
+          "seconds": 4.45515589765273,
+          "rtfx": 4316.250781511687
+        },
+        "scalar": {
+          "wer": 3.2228761756969018,
+          "words": 52841,
+          "edits": 1703,
+          "seconds": 5.480154026998207,
+          "rtfx": 3508.947016865716
+        }
+      },
+      "treble10_snr5db": {
+        "clips": 3085,
+        "audio_samples": 388949048,
+        "order_sha256": "8309d354cde04e3eedceccabe46251f7b48da59f8725f0431f77af33e5b9938b",
+        "original": {
+          "wer": 19.453548200852453,
+          "words": 58889,
+          "edits": 11456,
+          "seconds": 6.11368739628233,
+          "rtfx": 3976.2117236779627
+        },
+        "one_pass": {
+          "wer": 17.441287846626704,
+          "words": 58889,
+          "edits": 10271,
+          "seconds": 7.292528627207503,
+          "rtfx": 3333.4549293786818
+        },
+        "conditional": {
+          "wer": 17.414118086569648,
+          "words": 58889,
+          "edits": 10255,
+          "seconds": 9.752676279982552,
+          "rtfx": 2492.5789395773413
+        },
+        "lora": {
+          "wer": 17.500721696751516,
+          "words": 58889,
+          "edits": 10306,
+          "seconds": 6.123842390952632,
+          "rtfx": 3969.618084213695
+        },
+        "scalar": {
+          "wer": 17.317325816366385,
+          "words": 58889,
+          "edits": 10198,
+          "seconds": 7.3463622846174985,
+          "rtfx": 3309.0275919145893
+        }
+      }
+    },
+    "settings": {
+      "model": "parakeet",
+      "original": "nvidia/parakeet-tdt-0.6b-v3",
+      "revision": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+      "checkpoint": "best_v3_parakeet_0p6b_v3_full_cdr_ppc.pt",
+      "threshold": 0.36,
+      "batch": 64,
+      "torch": "2.8.0+cu128",
+      "transformers": "5.28.0.dev0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "arch": "parakeet_tdt",
+      "selected": "conditional",
+      "control_prefix": "v3_parakeet06b_v11_abl_s101"
+    },
+    "summary": {
+      "original": {
+        "public7": 6.70351034197277,
+        "public10": 5.737338376532761,
+        "treble5": 19.453548200852453,
+        "seconds": 133.08793189167045,
+        "rtfx": 4523.780150968602
+      },
+      "one_pass": {
+        "public7": 6.025420675012222,
+        "public10": 5.176582200603281,
+        "treble5": 17.441287846626704,
+        "seconds": 160.85178569355048,
+        "rtfx": 3742.9521968256286
+      },
+      "conditional": {
+        "public7": 6.0236709100419805,
+        "public10": 5.174655698068381,
+        "treble5": 17.414118086569648,
+        "seconds": 203.07414862816222,
+        "rtfx": 2964.7325801542547
+      },
+      "lora": {
+        "public7": 6.157661422519156,
+        "public10": 5.256615668481656,
+        "treble5": 17.500721696751516,
+        "seconds": 133.23160668974742,
+        "rtfx": 4518.901780018317
+      },
+      "scalar": {
+        "public7": 6.490125802721535,
+        "public10": 5.515751257492539,
+        "treble5": 17.317325816366385,
+        "seconds": 163.86266437591985,
+        "rtfx": 3674.1776835985265
+      }
+    },
+    "conditions": {
+      "ls_other_codec_8khz": {
+        "audio_text_sha256": "6601ccc135427b06a914d2a01f3c55661c5658f1575b1ac8fa8214b15fa4e791",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 1956,
+          "wer": 3.7016710508885144
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 1920,
+          "wer": 3.6335421358414868
+        }
+      },
+      "ls_other_snr5db": {
+        "audio_text_sha256": "b89116651739c1f5eff00e5df8d4a80a7d337633bb77ba764851f3636ae88a74",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 6767,
+          "wer": 12.806343558978822
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 5343,
+          "wer": 10.111466474896387
+        }
+      },
+      "treble10_farfield": {
+        "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 1899,
+          "wer": 3.224710896771893
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 1841,
+          "wer": 3.126220516565063
+        }
+      },
+      "treble10_snr10db": {
+        "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 6692,
+          "wer": 11.363752143863879
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 4914,
+          "wer": 8.344512557523476
+        }
+      },
+      "ls_other_codec_5khz": {
+        "audio_text_sha256": "440b00d2c7349fd40aa706b8574523352d1b0f058e49c91150fe69d4f7c48d45",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 2631,
+          "wer": 4.979088208020287
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 2576,
+          "wer": 4.875002365587329
+        }
+      }
+    }
+  },
+  "qwen": {
+    "sets": {
+      "ami_cleaned": {
+        "clips": 7715,
+        "audio_samples": 459641445,
+        "order_sha256": "bc9dab474db0eff96b9d35204a78e959cf67dd5ca71e58d9c4616f1ad22a53e5",
+        "original": {
+          "wer": 9.383348715208626,
+          "words": 82348,
+          "edits": 7727,
+          "seconds": 54.28970731655136,
+          "rtfx": 529.1535307972049
+        },
+        "one_pass": {
+          "wer": 8.24428037110798,
+          "words": 82348,
+          "edits": 6789,
+          "seconds": 56.562624281970784,
+          "rtfx": 507.889983486089
+        },
+        "conditional": {
+          "wer": 8.23820857822898,
+          "words": 82348,
+          "edits": 6784,
+          "seconds": 58.187461506109685,
+          "rtfx": 493.70757150977624
+        }
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "clips": 341,
+        "audio_samples": 110415002,
+        "order_sha256": "3befb87d20befd2dd697456ac1fcf635410fa0466b954aa8cb1b370b10370868",
+        "original": {
+          "wer": 7.872174590802807,
+          "words": 15396,
+          "edits": 1212,
+          "seconds": 9.825656597269699,
+          "rtfx": 702.3385721538035
+        },
+        "one_pass": {
+          "wer": 7.177188880228631,
+          "words": 15396,
+          "edits": 1105,
+          "seconds": 10.025126040680334,
+          "rtfx": 688.3641758714169
+        },
+        "conditional": {
+          "wer": 7.177188880228631,
+          "words": 15396,
+          "edits": 1105,
+          "seconds": 10.02336904220283,
+          "rtfx": 688.4848393732677
+        }
+      },
+      "gigaspeech_cleaned": {
+        "clips": 18757,
+        "audio_samples": 2024243136,
+        "order_sha256": "c298b1e15d164cef9bcbe21d59ebf240b25f5cbe2876b64fde2f1bdf488132b8",
+        "original": {
+          "wer": 7.630752650808399,
+          "words": 397143,
+          "edits": 30305,
+          "seconds": 219.86272922018543,
+          "rtfx": 575.4281157553498
+        },
+        "one_pass": {
+          "wer": 7.618918122691324,
+          "words": 397143,
+          "edits": 30258,
+          "seconds": 225.9845928316936,
+          "rtfx": 559.839918353304
+        },
+        "conditional": {
+          "wer": 7.621939704338236,
+          "words": 397143,
+          "edits": 30270,
+          "seconds": 229.77080859127454,
+          "rtfx": 550.6147485647328
+        }
+      },
+      "spgispeech": {
+        "clips": 39341,
+        "audio_samples": 5760119992,
+        "order_sha256": "f7893d4a4d79917371af3f8b0c21c944e0e3f080b60dcaf5e6d3ebb0987979d7",
+        "original": {
+          "wer": 2.7387091612077286,
+          "words": 968595,
+          "edits": 26527,
+          "seconds": 489.70589295076206,
+          "rtfx": 735.1504335198949
+        },
+        "one_pass": {
+          "wer": 2.368688667606172,
+          "words": 968595,
+          "edits": 22943,
+          "seconds": 502.4860858428292,
+          "rtfx": 716.4526733036851
+        },
+        "conditional": {
+          "wer": 2.368688667606172,
+          "words": 968595,
+          "edits": 22943,
+          "seconds": 504.3373941392638,
+          "rtfx": 713.8227378804878
+        }
+      },
+      "urgent2024": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 11.674305742787814,
+          "words": 18545,
+          "edits": 2165,
+          "seconds": 13.113290097098798,
+          "rtfx": 528.3679580941249
+        },
+        "one_pass": {
+          "wer": 12.040981396602858,
+          "words": 18545,
+          "edits": 2233,
+          "seconds": 12.949468830600381,
+          "rtfx": 535.0522406082941
+        },
+        "conditional": {
+          "wer": 12.10568886492316,
+          "words": 18545,
+          "edits": 2245,
+          "seconds": 13.602002885425463,
+          "rtfx": 509.38397608517164
+        }
+      },
+      "monsoon_en_in": {
+        "clips": 2102,
+        "audio_samples": 323961719,
+        "order_sha256": "c196a113f5fa7bd653dda7d6f747092cb333cd60c3f2924dd45f9b33711cdb72",
+        "original": {
+          "wer": 4.266508420471055,
+          "words": 48869,
+          "edits": 2085,
+          "seconds": 30.298634654376656,
+          "rtfx": 668.267981988925
+        },
+        "one_pass": {
+          "wer": 4.48136855675377,
+          "words": 48869,
+          "edits": 2190,
+          "seconds": 31.430210491409525,
+          "rtfx": 644.2084580704305
+        },
+        "conditional": {
+          "wer": 4.48136855675377,
+          "words": 48869,
+          "edits": 2190,
+          "seconds": 31.62843822152354,
+          "rtfx": 640.170952978679
+        }
+      },
+      "voxpopuli_cleaned_aa": {
+        "clips": 628,
+        "audio_samples": 113958054,
+        "order_sha256": "cac22093655553ad3c1fda57588298d9444baded059f2362a4e4c30af7da6b37",
+        "original": {
+          "wer": 2.9694617850514597,
+          "words": 17781,
+          "edits": 528,
+          "seconds": 11.018946893047541,
+          "rtfx": 646.3755968815767
+        },
+        "one_pass": {
+          "wer": 2.513919352117429,
+          "words": 17781,
+          "edits": 447,
+          "seconds": 12.457398479804397,
+          "rtfx": 571.7388254495199
+        },
+        "conditional": {
+          "wer": 2.513919352117429,
+          "words": 17781,
+          "edits": 447,
+          "seconds": 12.84792035119608,
+          "rtfx": 554.3604085572449
+        }
+      },
+      "urgent2024_clean": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 5.09571313022378,
+          "words": 18545,
+          "edits": 945,
+          "seconds": 18.14835111796856,
+          "rtfx": 381.778061679664
+        },
+        "one_pass": {
+          "wer": 5.413858182798599,
+          "words": 18545,
+          "edits": 1004,
+          "seconds": 18.80790825258009,
+          "rtfx": 368.38984003176006
+        },
+        "conditional": {
+          "wer": 5.413858182798599,
+          "words": 18545,
+          "edits": 1004,
+          "seconds": 18.7773165081162,
+          "rtfx": 368.99001566625367
+        }
+      },
+      "librispeech_test_clean": {
+        "clips": 2620,
+        "audio_samples": 311239690,
+        "order_sha256": "b69f6119f7e4f62dba6537e386ee4ee50e542b47b64d9924ceb86481e741317b",
+        "original": {
+          "wer": 1.6867924528301887,
+          "words": 53000,
+          "edits": 894,
+          "seconds": 31.592623758595437,
+          "rtfx": 615.7285565655984
+        },
+        "one_pass": {
+          "wer": 1.732075471698113,
+          "words": 53000,
+          "edits": 918,
+          "seconds": 32.167974275769666,
+          "rtfx": 604.7157479746079
+        },
+        "conditional": {
+          "wer": 1.732075471698113,
+          "words": 53000,
+          "edits": 918,
+          "seconds": 33.098612300818786,
+          "rtfx": 587.7128759418953
+        }
+      },
+      "librispeech_test_other": {
+        "clips": 2939,
+        "audio_samples": 307673122,
+        "order_sha256": "2ed51547fb9754f8fe92aaecb1cae9b65f5c5cc9df71c725ff9a5e5bf7f85595",
+        "original": {
+          "wer": 3.989326469975966,
+          "words": 52841,
+          "edits": 2108,
+          "seconds": 32.7098186633084,
+          "rtfx": 587.8837276028802
+        },
+        "one_pass": {
+          "wer": 4.188035805529797,
+          "words": 52841,
+          "edits": 2213,
+          "seconds": 33.62582869711332,
+          "rtfx": 571.8690325288786
+        },
+        "conditional": {
+          "wer": 4.191820745254632,
+          "words": 52841,
+          "edits": 2215,
+          "seconds": 34.350644391262904,
+          "rtfx": 559.8023113036868
+        }
+      },
+      "treble10_snr5db": {
+        "clips": 3085,
+        "audio_samples": 388949048,
+        "order_sha256": "8309d354cde04e3eedceccabe46251f7b48da59f8725f0431f77af33e5b9938b",
+        "original": {
+          "wer": 18.382040788602286,
+          "words": 58889,
+          "edits": 10825,
+          "seconds": 35.68453337508254,
+          "rtfx": 681.2283418276245
+        },
+        "one_pass": {
+          "wer": 17.634872387033234,
+          "words": 58889,
+          "edits": 10385,
+          "seconds": 40.60256872163154,
+          "rtfx": 598.7137332778874
+        },
+        "conditional": {
+          "wer": 17.62298561700827,
+          "words": 58889,
+          "edits": 10378,
+          "seconds": 41.60828053345904,
+          "rtfx": 584.2422515021215
+        }
+      }
+    },
+    "settings": {
+      "model": "qwen",
+      "original": "Qwen/Qwen3-ASR-0.6B-hf",
+      "revision": "7f1569a48a89f3e3f4dc3a5c9d28bddd903bc76c",
+      "checkpoint": "best_v3_qwen06b_v11_s101_full_cdr_ppc.pt",
+      "threshold": 0.36,
+      "batch": 64,
+      "torch": "2.8.0+cu128",
+      "transformers": "5.28.0.dev0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "arch": "qwen_asr",
+      "selected": "one_pass",
+      "control_prefix": null
+    },
+    "summary": {
+      "original": {
+        "public7": 6.64789443804827,
+        "public10": 5.730709311936782,
+        "treble5": 18.382040788602286,
+        "seconds": 910.5656512691639,
+        "rtfx": 661.1939993407794
+      },
+      "one_pass": {
+        "public7": 6.34933504958688,
+        "public10": 5.577931480713467,
+        "treble5": 17.634872387033234,
+        "seconds": 936.4972180244513,
+        "rtfx": 642.8855665957575
+      },
+      "conditional": {
+        "public7": 6.358143229170911,
+        "public10": 5.584475700394772,
+        "treble5": 17.62298561700827,
+        "seconds": 946.6239679371938,
+        "rtfx": 636.0081352439887
+      }
+    },
+    "conditions": {
+      "ls_other_codec_8khz": {
+        "audio_text_sha256": "6601ccc135427b06a914d2a01f3c55661c5658f1575b1ac8fa8214b15fa4e791",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 2446,
+          "wer": 4.628981283473061
+        },
+        "one_pass": {
+          "words": 52841,
+          "edits": 2557,
+          "wer": 4.8390454382013965
+        }
+      },
+      "ls_other_snr5db": {
+        "audio_text_sha256": "b89116651739c1f5eff00e5df8d4a80a7d337633bb77ba764851f3636ae88a74",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 5169,
+          "wer": 9.782176718835753
+        },
+        "one_pass": {
+          "words": 52841,
+          "edits": 4925,
+          "wer": 9.320414072405898
+        }
+      },
+      "treble10_farfield": {
+        "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 2495,
+          "wer": 4.236784458897247
+        },
+        "one_pass": {
+          "words": 58889,
+          "edits": 2543,
+          "wer": 4.318293739068417
+        }
+      },
+      "treble10_snr10db": {
+        "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 5773,
+          "wer": 9.803189050586697
+        },
+        "one_pass": {
+          "words": 58889,
+          "edits": 5252,
+          "wer": 8.918473738728796
+        }
+      },
+      "ls_other_codec_5khz": {
+        "audio_text_sha256": "440b00d2c7349fd40aa706b8574523352d1b0f058e49c91150fe69d4f7c48d45",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 3351,
+          "wer": 6.341666508960844
+        },
+        "one_pass": {
+          "words": 52841,
+          "edits": 3430,
+          "wer": 6.491171628091823
+        }
+      }
+    }
+  },
+  "stageai": {
+    "sets": {
+      "ami_cleaned": {
+        "clips": 7715,
+        "audio_samples": 459641445,
+        "order_sha256": "bc9dab474db0eff96b9d35204a78e959cf67dd5ca71e58d9c4616f1ad22a53e5",
+        "original": {
+          "wer": 6.99470539660951,
+          "words": 82348,
+          "edits": 5760,
+          "seconds": 86.01596077857539,
+          "rtfx": 333.97976436549186
+        },
+        "one_pass": {
+          "wer": 7.07971049691553,
+          "words": 82348,
+          "edits": 5830,
+          "seconds": 304.47074770578183,
+          "rtfx": 94.3525462756778
+        },
+        "conditional": {
+          "wer": 7.083353572642929,
+          "words": 82348,
+          "edits": 5833,
+          "seconds": 392.13724364549853,
+          "rtfx": 73.2590203507179
+        }
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "clips": 341,
+        "audio_samples": 110415002,
+        "order_sha256": "3befb87d20befd2dd697456ac1fcf635410fa0466b954aa8cb1b370b10370868",
+        "original": {
+          "wer": 5.137698103403481,
+          "words": 15396,
+          "edits": 791,
+          "seconds": 4.708815390942618,
+          "rtfx": 1465.535819958862
+        },
+        "one_pass": {
+          "wer": 5.170174071187321,
+          "words": 15396,
+          "edits": 796,
+          "seconds": 14.587305627996102,
+          "rtfx": 473.0782915630184
+        },
+        "conditional": {
+          "wer": 5.1247077162899455,
+          "words": 15396,
+          "edits": 789,
+          "seconds": 18.486280654091388,
+          "rtfx": 373.3004899215723
+        }
+      },
+      "gigaspeech_cleaned": {
+        "clips": 18757,
+        "audio_samples": 2024243136,
+        "order_sha256": "c298b1e15d164cef9bcbe21d59ebf240b25f5cbe2876b64fde2f1bdf488132b8",
+        "original": {
+          "wer": 7.366112458232929,
+          "words": 397143,
+          "edits": 29254,
+          "seconds": 222.63536189729348,
+          "rtfx": 568.2619100660397
+        },
+        "one_pass": {
+          "wer": 7.339925417293015,
+          "words": 397143,
+          "edits": 29150,
+          "seconds": 756.7856725181919,
+          "rtfx": 167.1744069612507
+        },
+        "conditional": {
+          "wer": 7.337911029528407,
+          "words": 397143,
+          "edits": 29142,
+          "seconds": 970.2694808503147,
+          "rtfx": 130.39181227170613
+        }
+      },
+      "spgispeech": {
+        "clips": 39341,
+        "audio_samples": 5760119992,
+        "order_sha256": "f7893d4a4d79917371af3f8b0c21c944e0e3f080b60dcaf5e6d3ebb0987979d7",
+        "original": {
+          "wer": 1.6571425621647853,
+          "words": 968595,
+          "edits": 16051,
+          "seconds": 467.5031888131052,
+          "rtfx": 770.064265045946
+        },
+        "one_pass": {
+          "wer": 1.6735580918753452,
+          "words": 968595,
+          "edits": 16210,
+          "seconds": 1588.6051262314431,
+          "rtfx": 226.61861878415635
+        },
+        "conditional": {
+          "wer": 1.6737645765257925,
+          "words": 968595,
+          "edits": 16212,
+          "seconds": 2035.7036072241608,
+          "rtfx": 176.84671689062733
+        }
+      },
+      "urgent2024": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 8.83796171474791,
+          "words": 18545,
+          "edits": 1639,
+          "seconds": 11.572369441855699,
+          "rtfx": 598.7228758390685
+        },
+        "one_pass": {
+          "wer": 8.697762200053923,
+          "words": 18545,
+          "edits": 1613,
+          "seconds": 39.98896719748154,
+          "rtfx": 173.26384745781476
+        },
+        "conditional": {
+          "wer": 8.697762200053923,
+          "words": 18545,
+          "edits": 1613,
+          "seconds": 51.34742226405069,
+          "rtfx": 134.93651690770218
+        }
+      },
+      "monsoon_en_in": {
+        "clips": 2102,
+        "audio_samples": 323961719,
+        "order_sha256": "c196a113f5fa7bd653dda7d6f747092cb333cd60c3f2924dd45f9b33711cdb72",
+        "original": {
+          "wer": 3.317031246802676,
+          "words": 48869,
+          "edits": 1621,
+          "seconds": 24.640769629506394,
+          "rtfx": 821.7116487000573
+        },
+        "one_pass": {
+          "wer": 3.136957989727639,
+          "words": 48869,
+          "edits": 1533,
+          "seconds": 84.56798285013065,
+          "rtfx": 239.42403206402975
+        },
+        "conditional": {
+          "wer": 3.1390042767398554,
+          "words": 48869,
+          "edits": 1534,
+          "seconds": 108.4850499194581,
+          "rtfx": 186.6396102737871
+        }
+      },
+      "voxpopuli_cleaned_aa": {
+        "clips": 628,
+        "audio_samples": 113958054,
+        "order_sha256": "cac22093655553ad3c1fda57588298d9444baded059f2362a4e4c30af7da6b37",
+        "original": {
+          "wer": 1.670322254091446,
+          "words": 17781,
+          "edits": 297,
+          "seconds": 7.961838255636394,
+          "rtfx": 894.5645649053322
+        },
+        "one_pass": {
+          "wer": 1.6928181767054722,
+          "words": 17781,
+          "edits": 301,
+          "seconds": 26.151370809413493,
+          "rtfx": 272.3520088834585
+        },
+        "conditional": {
+          "wer": 1.7153140993194982,
+          "words": 17781,
+          "edits": 305,
+          "seconds": 33.30274034361355,
+          "rtfx": 213.86763676238598
+        }
+      },
+      "urgent2024_clean": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 4.06578592612564,
+          "words": 18545,
+          "edits": 754,
+          "seconds": 11.538556147832423,
+          "rtfx": 600.4774101481996
+        },
+        "one_pass": {
+          "wer": 4.119708816392559,
+          "words": 18545,
+          "edits": 764,
+          "seconds": 40.030675693647936,
+          "rtfx": 173.0833215388227
+        },
+        "conditional": {
+          "wer": 4.114316527365867,
+          "words": 18545,
+          "edits": 763,
+          "seconds": 51.38322169450112,
+          "rtfx": 134.84250469334592
+        }
+      },
+      "librispeech_test_clean": {
+        "clips": 2620,
+        "audio_samples": 311239690,
+        "order_sha256": "b69f6119f7e4f62dba6537e386ee4ee50e542b47b64d9924ceb86481e741317b",
+        "original": {
+          "wer": 1.3773584905660377,
+          "words": 53000,
+          "edits": 730,
+          "seconds": 31.51751292566769,
+          "rtfx": 617.1959275745393
+        },
+        "one_pass": {
+          "wer": 1.4075471698113207,
+          "words": 53000,
+          "edits": 746,
+          "seconds": 106.92537259822711,
+          "rtfx": 181.9257689013892
+        },
+        "conditional": {
+          "wer": 1.4075471698113207,
+          "words": 53000,
+          "edits": 746,
+          "seconds": 136.83308910019696,
+          "rtfx": 142.16210971277414
+        }
+      },
+      "librispeech_test_other": {
+        "clips": 2939,
+        "audio_samples": 307673122,
+        "order_sha256": "2ed51547fb9754f8fe92aaecb1cae9b65f5c5cc9df71c725ff9a5e5bf7f85595",
+        "original": {
+          "wer": 3.1736719592740483,
+          "words": 52841,
+          "edits": 1677,
+          "seconds": 34.80562218441628,
+          "rtfx": 552.4845963997668
+        },
+        "one_pass": {
+          "wer": 3.175564429136466,
+          "words": 52841,
+          "edits": 1678,
+          "seconds": 119.100957803661,
+          "rtfx": 161.4560493854308
+        },
+        "conditional": {
+          "wer": 3.1414999716129524,
+          "words": 52841,
+          "edits": 1660,
+          "seconds": 152.62037378153764,
+          "rtfx": 125.99608852043175
+        }
+      },
+      "treble10_snr5db": {
+        "clips": 3085,
+        "audio_samples": 388949048,
+        "order_sha256": "8309d354cde04e3eedceccabe46251f7b48da59f8725f0431f77af33e5b9938b",
+        "original": {
+          "wer": 9.489038699926981,
+          "words": 58889,
+          "edits": 5588,
+          "seconds": 38.26004898012616,
+          "rtfx": 635.3707365253834
+        },
+        "one_pass": {
+          "wer": 8.998284908896398,
+          "words": 58889,
+          "edits": 5299,
+          "seconds": 128.20560665568337,
+          "rtfx": 189.61195328443435
+        },
+        "conditional": {
+          "wer": 9.076397969060435,
+          "words": 58889,
+          "edits": 5345,
+          "seconds": 162.50080491509289,
+          "rtfx": 149.5950466996252
+        }
+      }
+    },
+    "settings": {
+      "model": "stageai",
+      "original": "TheStageAI/thewhisper-large-v3-turbo",
+      "revision": "6990767a4b1c15bd7d3a77ba6953236bc8acdb1d",
+      "checkpoint": "best_v3_stageai_all_dca_s101_full_cdr_ppc.pt",
+      "threshold": 0.24,
+      "batch": 64,
+      "torch": "2.8.0+cu128",
+      "transformers": "5.28.0.dev0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "arch": "whisper",
+      "selected": "conditional",
+      "control_prefix": null
+    },
+    "summary": {
+      "original": {
+        "public7": 4.997281962293249,
+        "public10": 4.359779011201846,
+        "treble5": 9.489038699926981,
+        "seconds": 902.8999954648316,
+        "rtfx": 666.8075619106042
+      },
+      "one_pass": {
+        "public7": 4.970129491965464,
+        "public10": 4.349372685909859,
+        "treble5": 8.998284908896398,
+        "seconds": 3081.2141790359747,
+        "rtfx": 195.3971745039054
+      },
+      "conditional": {
+        "public7": 4.967402495871479,
+        "public10": 4.343518113989049,
+        "treble5": 9.076397969060435,
+        "seconds": 3950.5685094774235,
+        "rtfx": 152.3984568754232
+      }
+    },
+    "conditions": {
+      "ls_other_codec_8khz": {
+        "audio_text_sha256": "6601ccc135427b06a914d2a01f3c55661c5658f1575b1ac8fa8214b15fa4e791",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 1824,
+          "wer": 3.451865029049413
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 1847,
+          "wer": 3.495391835885014
+        }
+      },
+      "ls_other_snr5db": {
+        "audio_text_sha256": "b89116651739c1f5eff00e5df8d4a80a7d337633bb77ba764851f3636ae88a74",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 3379,
+          "wer": 6.394655665108533
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 3192,
+          "wer": 6.040763800836472
+        }
+      },
+      "treble10_farfield": {
+        "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 1861,
+          "wer": 3.160182716636384
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 1882,
+          "wer": 3.1958430267112705
+        }
+      },
+      "treble10_snr10db": {
+        "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 3060,
+          "wer": 5.196216610912055
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 2974,
+          "wer": 5.050179150605376
+        }
+      }
+    }
+  },
+  "whisper": {
+    "sets": {
+      "ami_cleaned": {
+        "clips": 7715,
+        "audio_samples": 459641445,
+        "order_sha256": "bc9dab474db0eff96b9d35204a78e959cf67dd5ca71e58d9c4616f1ad22a53e5",
+        "original": {
+          "wer": 13.623888861903144,
+          "words": 82348,
+          "edits": 11219,
+          "seconds": 85.55002981820144,
+          "rtfx": 335.7987177041051
+        },
+        "one_pass": {
+          "wer": 7.629814931753049,
+          "words": 82348,
+          "edits": 6283,
+          "seconds": 173.34608315862715,
+          "rtfx": 165.72390785554518
+        },
+        "conditional": {
+          "wer": 7.629814931753049,
+          "words": 82348,
+          "edits": 6283,
+          "seconds": 177.71791847259738,
+          "rtfx": 161.64712348310312
+        },
+        "lora": {
+          "wer": 7.843542041093894,
+          "words": 82348,
+          "edits": 6459,
+          "seconds": 85.9278133388143,
+          "rtfx": 334.32237125861445
+        },
+        "scalar": {
+          "wer": 7.68446106766406,
+          "words": 82348,
+          "edits": 6328,
+          "seconds": 155.07300360384397,
+          "rtfx": 185.2520402963801
+        }
+      },
+      "earnings22_cleaned_aa_chunked": {
+        "clips": 341,
+        "audio_samples": 110415002,
+        "order_sha256": "3befb87d20befd2dd697456ac1fcf635410fa0466b954aa8cb1b370b10370868",
+        "original": {
+          "wer": 7.885164977916342,
+          "words": 15396,
+          "edits": 1214,
+          "seconds": 4.690355573082343,
+          "rtfx": 1471.3037247333762
+        },
+        "one_pass": {
+          "wer": 5.644323200831384,
+          "words": 15396,
+          "edits": 869,
+          "seconds": 8.741652906872332,
+          "rtfx": 789.4316668160964
+        },
+        "conditional": {
+          "wer": 5.644323200831384,
+          "words": 15396,
+          "edits": 869,
+          "seconds": 8.917768344050273,
+          "rtfx": 773.8413197965772
+        },
+        "lora": {
+          "wer": 5.761236684853208,
+          "words": 15396,
+          "edits": 887,
+          "seconds": 4.684472468215972,
+          "rtfx": 1473.151496101789
+        },
+        "scalar": {
+          "wer": 5.572876071706937,
+          "words": 15396,
+          "edits": 858,
+          "seconds": 7.7214999930001795,
+          "rtfx": 893.7301860073756
+        }
+      },
+      "gigaspeech_cleaned": {
+        "clips": 18757,
+        "audio_samples": 2024243136,
+        "order_sha256": "c298b1e15d164cef9bcbe21d59ebf240b25f5cbe2876b64fde2f1bdf488132b8",
+        "original": {
+          "wer": 8.457910626650854,
+          "words": 397143,
+          "edits": 33590,
+          "seconds": 221.37288028746843,
+          "rtfx": 571.5026873920193
+        },
+        "one_pass": {
+          "wer": 7.201939855417318,
+          "words": 397143,
+          "edits": 28602,
+          "seconds": 437.50669416668825,
+          "rtfx": 289.1731662322822
+        },
+        "conditional": {
+          "wer": 7.201939855417318,
+          "words": 397143,
+          "edits": 28602,
+          "seconds": 447.8532298344653,
+          "rtfx": 282.4925390105198
+        },
+        "lora": {
+          "wer": 7.201939855417318,
+          "words": 397143,
+          "edits": 28602,
+          "seconds": 221.94322395534255,
+          "rtfx": 570.0340553107234
+        },
+        "scalar": {
+          "wer": 7.151328362831524,
+          "words": 397143,
+          "edits": 28401,
+          "seconds": 390.0135936981533,
+          "rtfx": 324.38663175908437
+        }
+      },
+      "spgispeech": {
+        "clips": 39341,
+        "audio_samples": 5760119992,
+        "order_sha256": "f7893d4a4d79917371af3f8b0c21c944e0e3f080b60dcaf5e6d3ebb0987979d7",
+        "original": {
+          "wer": 2.6803772474563674,
+          "words": 968595,
+          "edits": 25962,
+          "seconds": 466.85672724433243,
+          "rtfx": 771.1305813776735
+        },
+        "one_pass": {
+          "wer": 1.942194622107279,
+          "words": 968595,
+          "edits": 18812,
+          "seconds": 919.0927611761726,
+          "rtfx": 391.6987650292171
+        },
+        "conditional": {
+          "wer": 1.942194622107279,
+          "words": 968595,
+          "edits": 18812,
+          "seconds": 939.4880631854758,
+          "rtfx": 383.1953950317797
+        },
+        "lora": {
+          "wer": 2.1140930936046542,
+          "words": 968595,
+          "edits": 20477,
+          "seconds": 466.9787703396287,
+          "rtfx": 770.9290493830595
+        },
+        "scalar": {
+          "wer": 1.9326963281867036,
+          "words": 968595,
+          "edits": 18720,
+          "seconds": 818.9556443775073,
+          "rtfx": 439.5934040770226
+        }
+      },
+      "urgent2024": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 13.739552440010785,
+          "words": 18545,
+          "edits": 2548,
+          "seconds": 11.465378711232916,
+          "rtfx": 604.3099392531917
+        },
+        "one_pass": {
+          "wer": 11.356160690212995,
+          "words": 18545,
+          "edits": 2106,
+          "seconds": 22.985943420557305,
+          "rtfx": 301.42953829353905
+        },
+        "conditional": {
+          "wer": 11.39929900242653,
+          "words": 18545,
+          "edits": 2114,
+          "seconds": 23.677815719274804,
+          "rtfx": 292.62168413870097
+        },
+        "lora": {
+          "wer": 11.474791048800217,
+          "words": 18545,
+          "edits": 2128,
+          "seconds": 11.492621933110058,
+          "rtfx": 602.8774245621613
+        },
+        "scalar": {
+          "wer": 11.787543812348341,
+          "words": 18545,
+          "edits": 2186,
+          "seconds": 20.432728429557756,
+          "rtfx": 339.0953066491651
+        }
+      },
+      "monsoon_en_in": {
+        "clips": 2102,
+        "audio_samples": 323961719,
+        "order_sha256": "c196a113f5fa7bd653dda7d6f747092cb333cd60c3f2924dd45f9b33711cdb72",
+        "original": {
+          "wer": 4.780126460537355,
+          "words": 48869,
+          "edits": 2336,
+          "seconds": 24.48530673258938,
+          "rtfx": 826.9288867249884
+        },
+        "one_pass": {
+          "wer": 3.3067998117415947,
+          "words": 48869,
+          "edits": 1616,
+          "seconds": 48.727796220453456,
+          "rtfx": 415.5247929928151
+        },
+        "conditional": {
+          "wer": 3.3067998117415947,
+          "words": 48869,
+          "edits": 1616,
+          "seconds": 49.84874898358248,
+          "rtfx": 406.1808540906108
+        },
+        "lora": {
+          "wer": 3.2617814974728354,
+          "words": 48869,
+          "edits": 1594,
+          "seconds": 24.58507763571106,
+          "rtfx": 823.5730526264165
+        },
+        "scalar": {
+          "wer": 3.3497718389981377,
+          "words": 48869,
+          "edits": 1637,
+          "seconds": 43.4320022019092,
+          "rtfx": 466.19097464979285
+        }
+      },
+      "voxpopuli_cleaned_aa": {
+        "clips": 628,
+        "audio_samples": 113958054,
+        "order_sha256": "cac22093655553ad3c1fda57588298d9444baded059f2362a4e4c30af7da6b37",
+        "original": {
+          "wer": 6.585681345256172,
+          "words": 17781,
+          "edits": 1171,
+          "seconds": 7.920799147803336,
+          "rtfx": 899.1994673889993
+        },
+        "one_pass": {
+          "wer": 2.0358809965693716,
+          "words": 17781,
+          "edits": 362,
+          "seconds": 15.391635354375467,
+          "rtfx": 462.743445450407
+        },
+        "conditional": {
+          "wer": 2.0358809965693716,
+          "words": 17781,
+          "edits": 362,
+          "seconds": 15.699541562236845,
+          "rtfx": 453.66792060552467
+        },
+        "lora": {
+          "wer": 1.9402733254597606,
+          "words": 17781,
+          "edits": 345,
+          "seconds": 7.917429788038135,
+          "rtfx": 899.5821327977775
+        },
+        "scalar": {
+          "wer": 1.8502896350036557,
+          "words": 17781,
+          "edits": 329,
+          "seconds": 13.59156900481321,
+          "rtfx": 524.0291516364107
+        }
+      },
+      "urgent2024_clean": {
+        "clips": 1000,
+        "audio_samples": 110858277,
+        "order_sha256": "5a8d842f708cd5e38f73d34937fd2659744edd9ceb1ff16e862b6dddbcb69856",
+        "original": {
+          "wer": 5.7751415475869505,
+          "words": 18545,
+          "edits": 1071,
+          "seconds": 11.464433001121506,
+          "rtfx": 604.3597892562333
+        },
+        "one_pass": {
+          "wer": 4.529522782421138,
+          "words": 18545,
+          "edits": 840,
+          "seconds": 22.96741868276149,
+          "rtfx": 301.6726610944915
+        },
+        "conditional": {
+          "wer": 4.529522782421138,
+          "words": 18545,
+          "edits": 840,
+          "seconds": 23.5047412160784,
+          "rtfx": 294.7763708098376
+        },
+        "lora": {
+          "wer": 4.8099218118091125,
+          "words": 18545,
+          "edits": 892,
+          "seconds": 11.506707137217745,
+          "rtfx": 602.1394504853372
+        },
+        "scalar": {
+          "wer": 4.6966837422485845,
+          "words": 18545,
+          "edits": 871,
+          "seconds": 20.480642028152943,
+          "rtfx": 338.3020074749514
+        }
+      },
+      "librispeech_test_clean": {
+        "clips": 2620,
+        "audio_samples": 311239690,
+        "order_sha256": "b69f6119f7e4f62dba6537e386ee4ee50e542b47b64d9924ceb86481e741317b",
+        "original": {
+          "wer": 1.6150943396226414,
+          "words": 53000,
+          "edits": 856,
+          "seconds": 31.57756147137843,
+          "rtfx": 616.0222550000108
+        },
+        "one_pass": {
+          "wer": 1.4471698113207547,
+          "words": 53000,
+          "edits": 767,
+          "seconds": 62.29614894883707,
+          "rtfx": 312.2581564548403
+        },
+        "conditional": {
+          "wer": 1.4471698113207547,
+          "words": 53000,
+          "edits": 767,
+          "seconds": 63.701351017924026,
+          "rtfx": 305.3699853167406
+        },
+        "lora": {
+          "wer": 1.4886792452830189,
+          "words": 53000,
+          "edits": 789,
+          "seconds": 31.5143483185675,
+          "rtfx": 617.257905140912
+        },
+        "scalar": {
+          "wer": 1.569811320754717,
+          "words": 53000,
+          "edits": 832,
+          "seconds": 55.05427197087556,
+          "rtfx": 353.33281012762495
+        }
+      },
+      "librispeech_test_other": {
+        "clips": 2939,
+        "audio_samples": 307673122,
+        "order_sha256": "2ed51547fb9754f8fe92aaecb1cae9b65f5c5cc9df71c725ff9a5e5bf7f85595",
+        "original": {
+          "wer": 3.391305993452054,
+          "words": 52841,
+          "edits": 1792,
+          "seconds": 34.59042989904992,
+          "rtfx": 555.921686464156
+        },
+        "one_pass": {
+          "wer": 3.4007683427641413,
+          "words": 52841,
+          "edits": 1797,
+          "seconds": 69.16123390919529,
+          "rtfx": 278.0397202029003
+        },
+        "conditional": {
+          "wer": 3.4007683427641413,
+          "words": 52841,
+          "edits": 1797,
+          "seconds": 70.75868900772184,
+          "rtfx": 271.76266822724045
+        },
+        "lora": {
+          "wer": 3.4783596071232568,
+          "words": 52841,
+          "edits": 1838,
+          "seconds": 34.77418006793596,
+          "rtfx": 552.984141895869
+        },
+        "scalar": {
+          "wer": 3.484037016710509,
+          "words": 52841,
+          "edits": 1841,
+          "seconds": 61.19318295060657,
+          "rtfx": 314.2436656795835
+        }
+      },
+      "treble10_snr5db": {
+        "clips": 3085,
+        "audio_samples": 388949048,
+        "order_sha256": "8309d354cde04e3eedceccabe46251f7b48da59f8725f0431f77af33e5b9938b",
+        "original": {
+          "wer": 16.220346754062728,
+          "words": 58889,
+          "edits": 9552,
+          "seconds": 38.7827997719869,
+          "rtfx": 626.8066164103706
+        },
+        "one_pass": {
+          "wer": 12.572806466402895,
+          "words": 58889,
+          "edits": 7404,
+          "seconds": 75.70634584641084,
+          "rtfx": 321.1001036731781
+        },
+        "conditional": {
+          "wer": 12.57450457640646,
+          "words": 58889,
+          "edits": 7405,
+          "seconds": 81.87051848159172,
+          "rtfx": 296.92392268733295
+        },
+        "lora": {
+          "wer": 13.639219548642362,
+          "words": 58889,
+          "edits": 8032,
+          "seconds": 38.2848925141152,
+          "rtfx": 634.9584367002581
+        },
+        "scalar": {
+          "wer": 13.491483978332116,
+          "words": 58889,
+          "edits": 7945,
+          "seconds": 66.13303503161296,
+          "rtfx": 367.58203352348255
+        }
+      }
+    },
+    "settings": {
+      "model": "whisper",
+      "original": "openai/whisper-large-v3-turbo",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "checkpoint": "best_v3_openai_whisper_turbo_abl_full_cdr_ppc.pt",
+      "threshold": 0.3,
+      "batch": 64,
+      "torch": "2.8.0+cu128",
+      "transformers": "5.28.0.dev0",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "arch": "whisper",
+      "selected": "conditional",
+      "control_prefix": "v3_whisper_turbo_v11_abl_s101"
+    },
+    "summary": {
+      "original": {
+        "public7": 8.250385994247289,
+        "public10": 6.853424384039267,
+        "treble5": 16.220346754062728,
+        "seconds": 899.9739018862601,
+        "rtfx": 668.9755595836035
+      },
+      "one_pass": {
+        "public7": 5.588159158376142,
+        "public10": 4.849457504513903,
+        "treble5": 12.572806466402895,
+        "seconds": 1780.2173679445405,
+        "rtfx": 338.1949617310756
+      },
+      "conditional": {
+        "public7": 5.594321774406646,
+        "public10": 4.853771335735256,
+        "treble5": 12.57450457640646,
+        "seconds": 1821.1678673434071,
+        "rtfx": 330.59036205335866
+      },
+      "lora": {
+        "public7": 5.656808220957412,
+        "public10": 4.937461821091728,
+        "treble5": 13.639219548642362,
+        "seconds": 901.324644982582,
+        "rtfx": 667.9730194625209
+      },
+      "scalar": {
+        "public7": 5.618423873819909,
+        "public10": 4.907949919645317,
+        "treble5": 13.491483978332116,
+        "seconds": 1585.94813825842,
+        "rtfx": 379.6218363648018
+      }
+    },
+    "conditions": {
+      "ls_other_codec_8khz": {
+        "audio_text_sha256": "6601ccc135427b06a914d2a01f3c55661c5658f1575b1ac8fa8214b15fa4e791",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 2132,
+          "wer": 4.034745746673984
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 2109,
+          "wer": 3.9912189398383835
+        }
+      },
+      "ls_other_snr5db": {
+        "audio_text_sha256": "b89116651739c1f5eff00e5df8d4a80a7d337633bb77ba764851f3636ae88a74",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 4199,
+          "wer": 7.946480952290836
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 3769,
+          "wer": 7.132718911451335
+        }
+      },
+      "treble10_farfield": {
+        "audio_text_sha256": "35092a77cf834bdf46bc4473879cbb15e714565b7c36c5a34382a69cab5e1d6d",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 2453,
+          "wer": 4.165463838747474
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 2372,
+          "wer": 4.027916928458626
+        }
+      },
+      "treble10_snr10db": {
+        "audio_text_sha256": "633c48d0ce3f7855378133189aa31cbe30bb04e42f99fa6b11cbe0a53a0975f9",
+        "clips": 3085,
+        "original": {
+          "words": 58889,
+          "edits": 5335,
+          "wer": 9.059416869024774
+        },
+        "conditional": {
+          "words": 58889,
+          "edits": 4584,
+          "wer": 7.784136256346687
+        }
+      },
+      "ls_other_codec_5khz": {
+        "audio_text_sha256": "440b00d2c7349fd40aa706b8574523352d1b0f058e49c91150fe69d4f7c48d45",
+        "clips": 2939,
+        "original": {
+          "words": 52841,
+          "edits": 3030,
+          "wer": 5.734183683124846
+        },
+        "conditional": {
+          "words": 52841,
+          "edits": 3007,
+          "wer": 5.690656876289244
+        }
+      }
+    }
+  }
+}

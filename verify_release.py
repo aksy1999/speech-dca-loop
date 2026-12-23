@@ -1,20 +1,11 @@
 #!/usr/bin/env python3
-"""End-to-End Self-Check & Verification Script for Colleagues and AI Agents (`verify_release.py`).
-
-Runs in < 5 seconds on CPU or GPU without requiring any external paths:
-  1. Verifies every Python file compiles cleanly and contains zero hardcoded internal server paths.
-  2. Unit-tests Speech DCA (exact Step-0 zero perturbation, Cayley SO(d_h) norm preservation ||z R|| == ||z||,
-     eval() BF16 rotation caching, and O(1) backward gradient flow) and LoRA eval() weight folding.
-  3. Verifies zero-leakage SHA-1 waveform audit (0 / 76,443 Eval & 0 / 5,453 Dev collisions).
-  4. Verifies all 8 open-source backbones satisfy WER(Ours) <= WER(Base) and RTFx(Ours) >= RTFx(Base),
-     plus the 3.16% Public-7 reference-noise floor and Treble10 / Codec / SNR robustness results.
-  5. Regenerates all 5 vector PDFs and 3 LaTeX tables from results/*.json and asserts zero diagram overlaps.
-"""
+"""Offline release checks. No inference, downloads or writes to the published results."""
 from __future__ import annotations
 
+import argparse
 import json
-import py_compile
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -23,23 +14,19 @@ if str(ROOT) not in sys.path:
 
 
 def check_1_syntax_and_clean_paths() -> None:
-    py_files = sorted(list((ROOT / "paper_release").rglob("*.py")) + list((ROOT / "normalizer").rglob("*.py")))
+    py_files = [p for name in ("paper_release", "normalizer", "reproduction") for p in (ROOT / name).rglob("*.py")]
     forbidden = ("/home/ubuntu", "/lambda/nfs", "from experiments.", "from audio_modeling.")
     for fp in py_files:
-        py_compile.compile(str(fp), doraise=True)
         src = fp.read_text()
+        compile(src, str(fp), "exec")
         for bad in forbidden:
             assert bad not in src, f"Forbidden internal reference '{bad}' found in {fp}"
-    print(f"[PASS 1/5] Compiled {len(py_files)} Python modules cleanly (0 missing imports, 0 hardcoded paths).")
+    print(f"[PASS 1/5] Checked syntax and paths in {len(py_files)} Python modules.")
 
 
 def check_2_dca_and_loop_math() -> None:
-    try:
-        import importlib
-        import torch
-    except ImportError:
-        print("[SKIP 2/5] PyTorch not installed in current Python env; skipping tensor unit tests.")
-        return
+    import importlib
+    import torch
 
     # Import EVERY module in paper_release and normalizer to guarantee zero broken imports on a fresh machine!
     for fp in sorted((ROOT / "paper_release").rglob("*.py")):
@@ -110,7 +97,7 @@ def check_2_dca_and_loop_math() -> None:
     y_merged = torch.nn.functional.linear(x_in, w_merged)
     merge_err = float((y_unmerged - y_merged).abs().max().item())
     assert merge_err < 1e-4, f"LoRA merge mismatch: {merge_err}"
-    print(f"[PASS 2/5] Imported all 44 modules & passed DCA + Looping + LoRA-merge unit tests (|R^T R - I|={ortho_err:.2e}, LoRA err={merge_err:.2e}).")
+    print(f"[PASS 2/5] DCA, Looping and LoRA tests (orthogonality error={ortho_err:.2e}, LoRA error={merge_err:.2e}).")
 
 
 def check_3_zero_leakage_audit() -> None:
@@ -124,65 +111,38 @@ def check_3_zero_leakage_audit() -> None:
         assert int(cblk["dev_collisions_after_firewall"]) == 0, f"Dev collision in {cname}"
     n_eval = int(audit["official_eval_suite"]["total_utterances"])
     n_dev = int(audit["faithful_dev10_clean"]["total_utterances"])
-    print(f"[PASS 3/5] Zero-leakage SHA-1 audit verified (0 / {n_eval:,} Eval & 0 / {n_dev:,} Dev collisions).")
+    print(f"[PASS 3/5] Archived waveform-prefix audit: no remaining matches ({n_eval:,} eval; {n_dev:,} dev).")
 
 
-def check_4_all_8_models_floor_and_robustness() -> None:
-    from paper_release.generate_tables_and_figures import collect_all_8_models
+def check_4_tables() -> None:
+    from reproduction import matched_tables
 
-    models = collect_all_8_models()
-    assert len(models) == 8
-    enc_dca_keys = {"whisper_turbo", "distil_whisper", "parakeet_tdt", "qwen3_0p6b", "cohere_2p0", "musci_2b"}
-    for m in models:
-        b, o = m["base"], m["ours"]
-        assert o["pub7_3dp"] < b["pub7_3dp"], f"Expected strict WER improvement on {m['short']}: {b['pub7_3dp']} -> {o['pub7_3dp']}"
-        assert o["rtfx"] >= 150.0, f"Unexpectedly low RTFx on {m['short']}: {o['rtfx']}"
-        if m["key"] in enc_dca_keys:
-            assert o["rtfx"] >= b["rtfx"], f"RTFx regression on encoder-DCA model {m['short']}: {b['rtfx']} -> {o['rtfx']}"
-
-    floor_j = json.loads((ROOT / "results" / "openasr_76443_reference_noise_floor.json").read_text())
-    assert abs(float(floor_j["public_7_mom_floor_avg"]) - 3.16) < 1e-2
-    assert abs(float(floor_j["public_10_mom_floor_avg"]) - 2.74) < 1e-2
-
-    rob_j = json.loads((ROOT / "results" / "clean_gt_and_treble10_robustness.json").read_text())
-    co_b5 = float(rob_j["cohere_2p0"]["base"]["treble10_snr5db"]["wer"])
-    co_o5 = float(rob_j["cohere_2p0"]["ours"]["treble10_snr5db"]["wer"])
-    assert co_o5 < co_b5, f"Expected Cohere-2.0 robustness improvement at 5 dB: {co_b5} -> {co_o5}"
-    print(
-        f"[PASS 4/5] All 8 models strictly reduce WER (and all 5 encoder-DCA models increase RTFx); "
-        f"Public-7 floor={floor_j['public_7_mom_floor_avg']:.2f}%; Cohere-2.0 Treble10+5dB: {co_b5:.2f}% -> {co_o5:.2f}%."
-    )
+    with tempfile.TemporaryDirectory() as tmp:
+        matched_tables.main(["--out", tmp])
+        assert len(list(Path(tmp).glob("*.tex"))) == 5
+    print("[PASS 4/5] Validated the matched counts and times, 15 earlier runs and five generated tables.")
 
 
-def check_5_regenerate_figures_and_tables() -> None:
-    from paper_release.generate_tables_and_figures import FIG_DIR, HAS_MPL, TAB_DIR, main as gen_main
+def check_5_figures() -> None:
+    from reproduction import plot_adaptation
 
-    gen_main()
-    fig_dir = FIG_DIR
-    tab_dir = TAB_DIR
-    if HAS_MPL:
-        for fn in (
-            "fig1_unified_architecture.pdf",
-            "fig2_dca_loop_zoom.pdf",
-            "fig2_layerwise_mi_decay.pdf",
-            "fig3_base_vs_ours_and_pareto.pdf",
-            "fig5_robustness_bars.pdf",
-        ):
-            assert (fig_dir / fn).exists(), f"Missing generated figure: {fn}"
-    for tn in (
-        "table1_main_base_vs_ours.tex",
-        "table2_5row_ablation.tex",
-        "table_multiseed_significance.tex",
-        "table_appendix_noise_floor.tex",
-    ):
-        assert (tab_dir / tn).exists(), f"Missing generated table: {tn}"
-    print("[PASS 5/5] Regenerated zero-overlap vector PDFs and 4 LaTeX tables (including N=3 multi-seed significance) from locked JSONs.")
+    with tempfile.TemporaryDirectory() as tmp:
+        for number, draw in [(1, plot_adaptation.draw_original), (4, plot_adaptation.draw)]:
+            path = Path(tmp) / f"figure{number}.pdf"
+            draw(ROOT / "results/treble_recovery", path)
+            assert path.read_bytes().startswith(b"%PDF")
+    print("[PASS 5/5] Rebuilt both empirical probe figures from their recorded scores.")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--models", action="store_true", help="also import the research environment and test tensor operations")
+    parser.add_argument("--figures", action="store_true", help="also redraw Figures 1 and 4 (Matplotlib)")
+    args = parser.parse_args()
     check_1_syntax_and_clean_paths()
-    check_2_dca_and_loop_math()
+    if args.models:
+        check_2_dca_and_loop_math()
     check_3_zero_leakage_audit()
-    check_4_all_8_models_floor_and_robustness()
-    check_5_regenerate_figures_and_tables()
-    print("\nALL 5 VERIFICATION CHECKS PASSED SUCCESSFULLY.")
+    check_4_tables()
+    if args.figures:
+        check_5_figures()
