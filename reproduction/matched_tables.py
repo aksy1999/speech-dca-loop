@@ -95,8 +95,8 @@ def pair(a, b, metric="wer"):
     return left + " & " + right
 
 
-def previous_sds(path=Path(__file__).with_name("previous_adapted_wer.csv")):
-    """Descriptive spread across the earlier settings, not repeats of the timed run."""
+def previous_stats(path=Path(__file__).with_name("previous_adapted_wer.csv")):
+    """Compute both statistics from the same three runs, never from the timed result."""
     runs = {name: {} for name in MAIN}
     with path.open(newline="") as f:
         for row in csv.DictReader(f):
@@ -117,44 +117,46 @@ def previous_sds(path=Path(__file__).with_name("previous_adapted_wer.csv")):
     for name, group in runs.items():
         if len(group) != 3:
             raise ValueError(f"{name}: expected three earlier runs")
-        result[name] = {k: stdev(v[k] for v in group.values()) for k in (*COUNTS, "public7", "public10")}
+        result[name] = {}
+        for key in (*COUNTS, "public7", "public10"):
+            values = [run[key] for run in group.values()]
+            result[name][key] = mean(values), stdev(values)
     return result
 
 
 def main_table(data):
-    spread = previous_sds()
+    stats = previous_stats()
+
+    def wer_pair(name, key):
+        if key in COUNTS:
+            base = data[name]["sets"][key]["original"]["wer"]
+        else:
+            base = data[name]["summary"]["original"][key]
+        avg, sd = stats[name][key]
+        return pair(base, avg) + rf"{{\footnotesize$\,\pm\,${sd:.2f}}}"
+
     lines = [r"\begin{table*}[t]", r"\centering",
-             r"\caption{OpenASR WER (\%) and Public-10 RTFx from the matched evaluation. "
-             r"SD is the sample standard deviation of adapted WER across three earlier runs with different settings.}",
-             r"\label{tab:main_results}", r"\small", r"\setlength{\tabcolsep}{1.6pt}",
+             r"\caption{OpenASR WER (\%). We report the mean $\pm$ sample standard deviation over three adapted runs.}",
+             r"\label{tab:main_results}", r"\small", r"\setlength{\tabcolsep}{2pt}",
              r"\renewcommand{\arraystretch}{1.08}",
-             r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{5}{rrr}@{}}", r"\toprule",
-             "Test set & " + " & ".join(r"\multicolumn{3}{c}{" + highlight(NAMES[n]) + "}" for n in MAIN) + ROW,
-             "".join(r"\cmidrule(lr){%d-%d}" % (i, i+2) for i in range(2, 17, 3)),
-             " & ".join([""] + ["Base & Adapted & SD"] * 5) + ROW, r"\midrule"]
+             r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{5}{rr}@{}}", r"\toprule",
+             "Test set & " + " & ".join(r"\multicolumn{2}{c}{" + highlight(NAMES[n]) + "}" for n in MAIN) + ROW,
+             "".join(r"\cmidrule(lr){%d-%d}" % (i, i+1) for i in range(2, 12, 2)),
+             " & ".join([""] + ["Base & Adapted"] * 5) + ROW, r"\midrule"]
     for index, (key, title) in enumerate(zip(COUNTS, SETS)):
-        cells = [title]
-        for name in MAIN:
-            split = data[name]["sets"][key]
-            cells.append(pair(split["original"]["wer"], split[SELECTED[name]]["wer"]))
-            cells.append(f"{spread[name][key]:.2f}")
-        lines.append(" & ".join(cells) + ROW)
+        lines.append(" & ".join([title, *(wer_pair(n, key) for n in MAIN)]) + ROW)
         if index in (6, 9):
             metric = "public7" if index == 6 else "public10"
-            cells = [highlight(f"Public-{index + 1} average")]
-            for name in MAIN:
-                values = data[name]["summary"]
-                cells.append(pair(values["original"][metric], values[SELECTED[name]][metric]))
-                cells.append(f"{spread[name][metric]:.2f}")
-            lines.extend([r"\midrule", " & ".join(cells) + ROW])
-            if index == 6:
-                lines.append(r"\midrule")
-    speed = [highlight("Public-10 RTFx")]
-    for name in MAIN:
-        values = data[name]["summary"]
-        speed.append(pair(values["original"]["rtfx"], values[SELECTED[name]]["rtfx"], "rtfx"))
-        speed.append("")
-    lines.extend([" & ".join(speed) + ROW, r"\bottomrule", r"\end{tabular*}", r"\end{table*}"])
+            cells = [highlight(f"Public-{index + 1} average"), *(wer_pair(n, metric) for n in MAIN)]
+            lines.extend([r"\midrule", " & ".join(cells) + ROW, r"\midrule"])
+    lines.append(r"\multicolumn{11}{l}{\textit{Selected configurations (WER and speed from the same run)}}" + ROW)
+    for metric, title in (("public7", "Public-7 WER"), ("public10", "Public-10 WER"), ("rtfx", "Public-10 RTFx")):
+        cells = [title]
+        for name in MAIN:
+            values = data[name]["summary"]
+            cells.append(pair(values["original"][metric], values[SELECTED[name]][metric], metric))
+        lines.append(" & ".join(cells) + ROW)
+    lines.extend([r"\bottomrule", r"\end{tabular*}", r"\end{table*}"])
     return "\n".join(lines) + "\n"
 
 

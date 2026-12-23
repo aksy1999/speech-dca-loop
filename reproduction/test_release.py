@@ -35,13 +35,20 @@ class ReleaseTests(unittest.TestCase):
         main = tables.main_table(self.data)
         self.assertIn("Qwen3-ASR", main)
         self.assertIn("669.0 & 330.6", main)
-        self.assertIn(r"8.25 & \textbf{5.59} & 0.08", main)
+        self.assertEqual(main.count(r"\pm"), 61)  # Caption plus 12 WER rows for five models.
+        self.assertIn(r"8.25 & \textbf{5.63}{\footnotesize$\,\pm\,$0.08}", main)
+        self.assertIn(r"Public-7 WER & 8.25 & \textbf{5.59} &", main)
+        self.assertNotIn(r"\pm", main.split("Selected configurations")[-1])
         self.assertNotIn("Qwen3-ASR", tables.ablation_table(self.data))
         self.assertIn("Qwen3-ASR", tables.robustness_table(self.data))
         self.assertIn("Public-10 & 76,108 & 1,673,063 & 4.38 & 3.30 & 2.87 & 2.74", tables.agreement_table())
-        sd = tables.previous_sds()
-        for key, values in [("public7", [.08, .05, .04, .05, .05]), ("public10", [.07, .04, .02, .01, .03])]:
-            self.assertEqual([round(sd[k][key], 2) for k in tables.MAIN], values)
+        stats = tables.previous_stats()
+        expected = {
+            "public7": [(5.63, .08), (5.74, .05), (6.07, .04), (6.43, .05), (4.36, .05)],
+            "public10": [(4.91, .07), (5.11, .04), (5.20, .02), (5.58, .01), (3.75, .03)],
+        }
+        for key, pairs in expected.items():
+            self.assertEqual([tuple(round(x, 2) for x in stats[k][key]) for k in tables.MAIN], pairs)
 
     def test_reject_wrong_order_or_counts(self):
         self.data["whisper"]["sets"]["ami_cleaned"]["order_sha256"] = "bad"
