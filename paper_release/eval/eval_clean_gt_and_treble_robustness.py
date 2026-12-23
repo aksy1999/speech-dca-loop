@@ -129,7 +129,16 @@ def ensure_shm_robustness_suites() -> None:
     print(f"[ROBUSTNESS] Cached all 6 suites ({len(payload['treble10_farfield'])} Treble10 + {len(ls_other)} LS-Other) -> {suites_pt}", flush=True)
 
 
-def treble_suites(noise_bank: List[np.ndarray]) -> Dict[str, List[dict]]:
+def treble_shard(filename, folder=None):
+    """Use the same two mono files for the waveform, speaker and alignment paths."""
+    local = (folder or DATA_ROOT / "treble-technologies__Treble10-Speech") / filename
+    if folder is not None or local.is_file():
+        return str(local)
+    return hf_hub_download("treble-technologies/Treble10-Speech", filename, repo_type="dataset",
+                           revision="ecbe24d87ac4225e4da0cffa598c3cdd9a7a9de9", cache_dir=CACHE_DIR)
+
+
+def treble_suites(noise_bank: List[np.ndarray], *, folder=None) -> Dict[str, List[dict]]:
     """Rebuild only the paired Treble10 conditions, preserving shard order and noise seeds."""
     if not noise_bank:
         raise ValueError("MUSAN clips are required; refusing to label unmodified audio as noisy")
@@ -137,7 +146,7 @@ def treble_suites(noise_bank: List[np.ndarray]) -> Dict[str, List[dict]]:
     treble_rows: List[dict] = []
     g_idx = 0
     for sn in shard_names:
-        fp = hf_hub_download("treble-technologies/Treble10-Speech", sn, repo_type="dataset", cache_dir=CACHE_DIR)
+        fp = treble_shard(sn, folder)
         t = pq.read_table(fp, columns=["audio", "transcript", "filename"])
         auds = t["audio"].to_pylist()
         txts = t["transcript"].to_pylist()

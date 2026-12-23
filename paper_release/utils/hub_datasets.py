@@ -13,7 +13,7 @@ import os
 import random
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import numpy as np
 import pyarrow.parquet as pq
@@ -21,10 +21,11 @@ import soundfile as sf
 import torch
 import torch.distributed as dist
 import torchaudio.functional as AF
-from huggingface_hub import snapshot_download
-from transformers import WhisperForConditionalGeneration
 
 from normalizer import EnglishTextNormalizer
+
+if TYPE_CHECKING:
+    from transformers import WhisperForConditionalGeneration
 
 ROOT = Path(__file__).resolve().parents[2]
 EN_NORM = EnglishTextNormalizer()
@@ -104,12 +105,14 @@ _HF_HUB_ALLOW_PATTERNS = {
     "voxpopuli_cleaned_aa": ("hf-audio/open-asr-leaderboard", "hf-audio__open-asr-leaderboard", ["voxpopuli_cleaned_aa/test-*.parquet"]),
     "librispeech_test_clean": ("hf-audio/open-asr-leaderboard", "hf-audio__open-asr-leaderboard", ["librispeech/test.clean-*.parquet"]),
     "librispeech_test_other": ("hf-audio/open-asr-leaderboard", "hf-audio__open-asr-leaderboard", ["librispeech/test.other-*.parquet"]),
-    "monsoon_en_in": ("VoiceArena/Monsoon_en_IN_test", "VoiceArena__Monsoon_en_IN_test", ["data/test-*.parquet"]),
+    "monsoon_en_in": ("VoiceArena/MonsoonASR-Open-ASR-leaderboard-en-IN", "VoiceArena__Monsoon_en_IN_test", ["data/test-*.parquet"]),
 }
 
 
 def ensure_openasr_split_downloaded(name: str, data_root: Path = DATA_ROOT) -> None:
     """Automatically downloads a missing OpenASR split from Hugging Face Hub into `data_root`."""
+    from huggingface_hub import snapshot_download
+
     tok = get_hf_token()
     data_root.mkdir(parents=True, exist_ok=True)
     if name == "earnings22_cleaned_aa_chunked":
@@ -159,14 +162,16 @@ def _decode_audio_16k(aud_obj: object) -> Optional[np.ndarray]:
     return wav.astype(np.float32)
 
 
-def load_full_test_split(name: str, kind: str, pattern: str, rank: int = 0, world_size: int = 1) -> List[dict]:
-    """Loads 100% of an Official OpenASR test split, auto-downloading from HF Hub if not yet cached locally."""
+def load_full_test_split(
+    name: str, kind: str, pattern: str, rank: int = 0, world_size: int = 1, *, local_files_only: bool = False
+) -> List[dict]:
+    """Load a full split; opt out of the automatic Hub fallback for pinned or offline inputs."""
     rows: List[dict] = []
     if kind == "chunked":
         base_dir = Path(pattern)
         parents_fp = base_dir / "ArtificialAnalysis__Earnings22-Cleaned-AA/earnings22_cleaned_aa_v1.jsonl"
         chunks_fp = base_dir / "ArtificialAnalysis__Earnings22-Cleaned-AA-chunked/earnings22_cleaned_aa_chunked_v1.jsonl"
-        if not parents_fp.exists() or not chunks_fp.exists():
+        if not local_files_only and (not parents_fp.exists() or not chunks_fp.exists()):
             ensure_openasr_split_downloaded(name, base_dir)
         aud_dir = base_dir / "ArtificialAnalysis__Earnings22-Cleaned-AA-chunked/audio"
         parents = [json.loads(ln) for ln in parents_fp.read_text().splitlines() if ln.strip()]
@@ -194,7 +199,7 @@ def load_full_test_split(name: str, kind: str, pattern: str, rank: int = 0, worl
         return rows
 
     files = sorted(glob.glob(pattern))
-    if not files:
+    if not files and not local_files_only:
         ensure_openasr_split_downloaded(name, DATA_ROOT)
         files = sorted(glob.glob(pattern))
     if not files:

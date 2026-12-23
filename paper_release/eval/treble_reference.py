@@ -4,21 +4,20 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from huggingface_hub import hf_hub_download
 import pyarrow.parquet as pq
 import torch
 import torchaudio
 
 from paper_release.eval.probe_alignment import ALIGNER, align, transcript
-from paper_release.eval.treble_paired import CACHE_DIR, CONDITIONS, N, digest, load
+from paper_release.eval.eval_clean_gt_and_treble_robustness import treble_shard
+from paper_release.eval.treble_paired import CONDITIONS, N, digest, load
 from paper_release.eval.treble_states import chunks
 
 
 def metadata(rows):
     table = []
     for i in range(2):
-        path = hf_hub_download("treble-technologies/Treble10-Speech", f"data/speech_mono-{i:05d}-of-00002.parquet",
-                               repo_type="dataset", cache_dir=CACHE_DIR)
+        path = treble_shard(f"data/speech_mono-{i:05d}-of-00002.parquet")
         table.extend(pq.read_table(path, columns=["filename", "librispeech_file", "librispeech_split"]).to_pylist())
     if len(set(r["librispeech_file"] for r in table)) != N:
         raise ValueError("Expected distinct underlying recordings")

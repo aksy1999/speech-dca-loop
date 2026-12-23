@@ -9,7 +9,11 @@ dist/
 venv/
 hf_cache/
 data_cache/
-checkpoints/*.pt
-checkpoints/*.safetensors
+checkpoints/
+reproduction-output/
+*.pt
+*.safetensors
+*.pt.zst
+*.delta.zst
 paper/
 .DS_Store
