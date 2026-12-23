@@ -127,7 +127,7 @@ def check_5_figures() -> None:
     from reproduction import plot_adaptation
 
     with tempfile.TemporaryDirectory() as tmp:
-        for number, draw in [(1, plot_adaptation.draw_original), (4, plot_adaptation.draw)]:
+        for number, draw in [(1, plot_adaptation.draw_original), (5, plot_adaptation.draw)]:
             path = Path(tmp) / f"figure{number}.pdf"
             draw(ROOT / "results/treble_recovery", path)
             assert path.read_bytes().startswith(b"%PDF")
@@ -137,7 +137,7 @@ def check_5_figures() -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--models", action="store_true", help="also import the research environment and test tensor operations")
-    parser.add_argument("--figures", action="store_true", help="also redraw Figures 1 and 4 (Matplotlib)")
+    parser.add_argument("--figures", action="store_true", help="also redraw Figures 1 and 5 (Matplotlib)")
     args = parser.parse_args()
     check_1_syntax_and_clean_paths()
     if args.models:

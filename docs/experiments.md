@@ -4,8 +4,8 @@ For the matched WER and speed tables, model weights and evaluation inputs, start
 with the [repository README](../README.md). You do **not** need to retrain the
 recognizers to measure those results.
 
-* [Figures 1 and 4](#figures-1-and-4-encoder-probes): redraw the measurements from
-  four public JSON files, or fit new probes with the original models and audio.
+* [Figures 1 and 5](#figures-1-and-5-encoder-probes): redraw the measurements from
+  four included JSON files, or fit new probes with the original models and audio.
 * [Table V](#table-v-whisper-threshold-sweep): run the available Whisper development
   sweep. The original three-decode comparison is not in this harness.
 * [Table VI](#table-vi-appendix-a-disagreement): check the published aggregates or
@@ -37,7 +37,7 @@ multi-GPU training and the matching Triton build for the fast TDT loss.
 Use an isolated job with writable `/dev/shm`: several scripts reuse fixed cache
 and result names there across invocations.
 
-## Figures 1 and 4: encoder probes
+## Figures 1 and 5: encoder probes
 
 ### Redraw from the published scores
 
@@ -46,13 +46,13 @@ The inputs are [`depth_{whisper,parakeet}.json` and
 
 ```bash
 reports=results/treble_recovery
-python -m reproduction.plot_adaptation "$reports" "$EXP_WORK/figure4.pdf" --original "$EXP_WORK/figure1.pdf"
+python -m reproduction.plot_adaptation "$reports" "$EXP_WORK/figure5.pdf" --original "$EXP_WORK/figure1.pdf"
 ```
 
 Figure 1 compares **numbered blocks**, not the separate `out` entry. In
 Whisper the acoustic score goes from 55.79 to 47.53 and the character score
 from 6.84 to 29.64. In Parakeet the corresponding changes are 56.28 to 41.02
-and 7.63 to 12.25. Figure 4 shows first-pass block differences, then two
+and 7.63 to 12.25. Figure 5 shows first-pass block differences, then two
 outputs relative to the original: the same trained encoder with its block and
 readout DCA updates disabled (`bypass`) or enabled (`adapted`). The gated
 output may include a second pass. The final acoustic/character gains are

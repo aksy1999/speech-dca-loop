@@ -2,15 +2,27 @@
 
 Deep Cross-Layer Attention (DCA) lets later encoder blocks use speech features from earlier blocks. Looping repeats part of the network when the first pass is uncertain. This repository contains the models, the evaluation code and the measurements behind the paper.
 
+## Get the paper code
+
+The paper links to the reproduction branch, which differs from `main`. With repository access, use Python 3.12 and run:
+
+```bash
+git clone --branch cursor/paper-reproduction-3830 --single-branch https://github.com/aksy1999/speech-dca-loop.git
+cd speech-dca-loop
+python3 -m reproduction.matched_tables
+```
+
+For the exact revision cited in the PDF, use **Code → Download ZIP** on the linked commit, extract it and run the Python command from the extracted directory.
+
 | What you want to do | What you need |
 |---|---|
-| [Check the paper numbers](#check-the-paper-numbers) | Python only. No GPU, account, audio or checkpoints. |
+| [Check the paper numbers](#check-the-paper-numbers) | After checkout, Python only. No GPU, audio or checkpoints. |
 | [Evaluate a public model](#evaluate-a-public-model) | A BF16 CUDA GPU, public test audio and the upstream model. |
 | [Evaluate an adapted model](#evaluate-an-adapted-model) | Access to the private checkpoint archive or the restored weights. |
 | [Repeat the matched comparison](#repeat-the-matched-comparison) | One idle H100, the selected weights, controls and the original noise bank. |
 | [Train or repeat the other experiments](docs/experiments.md) | See the [data sources](#data-sources) and experiment-specific requirements. |
 
-**Access:** The original model links below are upstream releases. The adapted weights and prepared train/dev shards are private. A private Hub link may appear as a 404 without permission. The aggregate checks and public-model example do not require those archives. For research access questions, contact [research@ishikilabs.ai](mailto:research@ishikilabs.ai). Upstream terms still apply.
+**Access:** The original model links below are upstream releases. The adapted weights and prepared train/dev shards are private. A private Hub link may appear as a 404 without permission. The aggregate checks and public-model example do not require those archives. For research access questions, contact [Amit Kumar Singh Yadav](mailto:yadav48@purdue.edu). Upstream terms still apply.
 
 ## Check the paper numbers
 
@@ -34,7 +46,7 @@ Redraw the measured encoder curves from the [probe scores](results/treble_recove
 ```bash
 python3 -m pip install matplotlib
 python3 -m reproduction.plot_adaptation results/treble_recovery \
-  reproduction-output/figure4.pdf --original reproduction-output/figure1.pdf
+  reproduction-output/figure5.pdf --original reproduction-output/figure1.pdf
 ```
 
 ## Adapted checkpoints and results
