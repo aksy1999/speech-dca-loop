@@ -1,0 +1,90 @@
+{
+  "bases": {
+    "CohereLabs/cohere-transcribe-2.0": "e7a14c47621a0b2f905fe22e42f601ac0e218201",
+    "Musci-research/Musci-ASR-qwen-1019-hf": "90caacb67144e9f105dc1b66964789ae803b6b29",
+    "Qwen/Qwen3-ASR-0.6B-hf": "7f1569a48a89f3e3f4dc3a5c9d28bddd903bc76c",
+    "TheStageAI/thewhisper-large-v3-turbo": "6990767a4b1c15bd7d3a77ba6953236bc8acdb1d",
+    "distil-whisper/distil-large-v3.5": "728a7691f3ff1d3d971528d3203a6e9559165d41",
+    "nvidia/parakeet-tdt-0.6b-v3": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+    "openai/whisper-large-v3-turbo": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+    "oruk/oruk-fourier-2b": "f6380e78e53e25c29f011548dcb86fee7548e10a"
+  },
+  "archives": [
+    {
+      "repo_id": "fern-ishiki/speech-dca-loop-checkpoints",
+      "repo_type": "model",
+      "revision": "efa199c33d0bee25cc02c882a72488edd3b06c97",
+      "sha256": {
+        "checkpoints_delta/best_cohere_v5_v9_controlled_abl_data_only.pt.delta.zst": "891d4012d8f8123a01fd00c78ad4044b02711d6d311ab97c794b185962389114",
+        "checkpoints_delta/best_cohere_v5_v9_controlled_abl_vanilla_dca_loop.pt.delta.zst": "c4b2a1a5bd447c55e163512c172a5c67b8cb6b00c079ce01673fa73bd6fe0036",
+        "checkpoints_delta/best_cohere_v9_r1_hollow.pt.delta.zst": "fd8f0de705a3228fc5e55a2bca1fd159b0f7395caf765278bbc829b8e8a5748f",
+        "checkpoints_delta/best_cohere_v9_stage1_enc_pure_r1_hollow.pt.delta.zst": "dbb74f67114e577c370e7c8eae8d28da9dec723b36d2810431352acaebffa1af",
+        "checkpoints_delta/best_oruk_fourier_2b_stage2.pt.delta.zst": "a7244b2618dc51fce12b23f3535645152981a28f165e86512572c9ab7c1b7d02",
+        "checkpoints_delta/best_v3_distil_whisper_v3p5_data_only.pt.delta.zst": "d7291a8dae858018f89e1a8085a049501337c705b8e1a69f8a20c75a7f7510c0",
+        "checkpoints_delta/best_v3_distil_whisper_v3p5_v34_full_cdr_ppc.pt.delta.zst": "5893a3727038963bde4f75fe826fa1be7c63780a0107ce456b5dccf6572005da",
+        "checkpoints_delta/best_v3_distil_whisper_v3p5_vanilla_dca_loop.pt.delta.zst": "22ad81d65ffccb04eff06b00d300723b627d3fe6696a1757452590bfa3ab6bb4",
+        "checkpoints_delta/best_v3_musci2b_all_dca_s101_full_cdr_ppc.pt.delta.zst": "795a2c7dc6b4ca49af5d33cb748a525b032686cdfa7db0002bdb3a5851c0ed24",
+        "checkpoints_delta/best_v3_openai_whisper_turbo_abl_full_cdr_ppc.pt.delta.zst": "ee56dc8a8cc2b93f4af2dae2c6edd0a737bca5239393a26c86c8f308c2e69c9c",
+        "checkpoints_delta/best_v3_parakeet06b_v11_abl_s101_data_only.pt.delta.zst": "3739e7436cd8457e5c34b3df00e6b147d1b91326878c7910fd1393c73acb95a8",
+        "checkpoints_delta/best_v3_parakeet06b_v11_abl_s101_vanilla_dca_loop.pt.delta.zst": "f681809dd26c0feb9617370a679d390d992b2608a37087d155759f2d207c0cf7",
+        "checkpoints_delta/best_v3_parakeet_0p6b_v3_full_cdr_ppc.pt.delta.zst": "ebf7e87dbbf58a3b7a774c848d2c46ab69eb7f468ce0df2da63a8d0ff27aea3a",
+        "checkpoints_delta/best_v3_qwen06b_v11_s101_full_cdr_ppc.pt.delta.zst": "1bacbd2c542ff71bade5d3c40f8894935222ea77abea254fc634207205bbc709",
+        "checkpoints_delta/best_v3_stageai_all_dca_s101_full_cdr_ppc.pt.delta.zst": "0d9204309a2e33d9928026347f661f6b9a97d2a477dd7e024c870d00bfa281e2",
+        "checkpoints_delta/best_v3_whisper_turbo_v11_abl_s101_data_only.pt.delta.zst": "361489d106ccb80d8b7b013d97c9d50f08c353ea2b5de6539c7d95d4858bc495",
+        "checkpoints_delta/best_v3_whisper_turbo_v11_abl_s101_vanilla_dca_loop.pt.delta.zst": "8017c391c3c369ff30fa28c9966b94546a7878bfc9074d34360a97651423c9bc"
+      }
+    },
+    {
+      "repo_id": "fern-ishiki/speech-dca-loop-datasets",
+      "repo_type": "dataset",
+      "revision": "97918ca7bbd8fd5d5a1c08f5e7156c2ec8919346",
+      "sha256": {
+        "noise_and_eval/cached_rir_noise_bank_v16.pt.zst": "66a2646208902787edede8c33deb63512db9c4a804faee75a9e956fd28432c42",
+        "noise_and_eval/musan_1000_cache.pt.zst": "38acfdcc2deac383b30b65a3c5d06ebaf6f4116e7334f6580e5dbaa422c80fc5",
+        "noise_and_eval/wham_2000_cache_v3.pt.zst": "87444358612dfb1d1459e201fb9011e8caa000f22be1bf11bb92cb2f36782c8b",
+        "noise_and_eval/openasr_faithful_dev10_clean.pt.flac.zst": "f52b997abd55d3147c366f50e9b2898120660ab366d906c2a6a396df5c04c1dc",
+        "noise_and_eval/openasr_faithful_dev10_v3.pt.flac.zst": "f482deb619531e53f08d828354f7e76387a5396ce790ca741e36f640b3f4eabc",
+        "manifests/clean_openasr_v2_train_36k_manifest.pt.zst": "b60b5d7a102d64a9d08bbd980ab953ea21011e12ca49fc23267bb972e4081268",
+        "manifests/cohere_v10_verified_ws3_manifest.pt.zst": "9b8639d475d6c9564ed3c6ff651c928540d89dc213ded6e4dd6b0dfaa0902745",
+        "manifests/cohere_v11_scaled_verified_ws3_manifest.pt.zst": "39604761647d1c827b4b0907032305600ec404f478320d1b02ff320607568fdc",
+        "manifests/cohere_v7_aligned_ws3_manifest.pt.zst": "e44778f37c35274ae0d451e5d08078444f2b40b90bbdbf16ef86a632922aeb39",
+        "manifests/openasr_v2_rover_hardmined_44k_manifest.pt.zst": "5acebb70ac82aee575e9952da305f1919eff68345dd10d5b149f91b8da952c21",
+        "manifests/openasr_v3_cortical_rover_80k_manifest.pt.zst": "34a60d0f2e829e21e3f8df4d32829f4659d5c3e49e6498b50eee9b7131ec1ae6",
+        "audio_pool_flac/audio_pool_012.pt.zst": "ea4e6b575893288a7c097aaff8812d44bb180c130750ab72486418fa0a5b7918",
+        "audio_pool_flac/audio_pool_013.pt.zst": "87bd664e125c54f10e63c1f06b36964c443c1afc6c8ac7cb3e9813f7f0656fab",
+        "audio_pool_flac/audio_pool_014.pt.zst": "26cf56070d4996d2eef949e9fea279a7194c2e1365bee10848032ba9779df9e9",
+        "audio_pool_flac/audio_pool_015.pt.zst": "cbb353510b72ccb43a9ceb11d239b746c408e3730e08d2227098c356908bf6c0",
+        "audio_pool_flac/audio_pool_016.pt.zst": "a70fc89b5ca20d0b75b5debc7a074901bcef4c4f5b1523d6591d2ecf433f5aa0"
+      }
+    },
+    {
+      "repo_id": "ishiki-labs/speech-dca-loop-datasets",
+      "repo_type": "dataset",
+      "revision": "a8ef773f3e5fd6e0cc04d000b87bfd9ac1153456",
+      "sha256": {
+        "audio_pool_flac/audio_pool_000.pt.zst": "301d619cb42ce7cc9d5881dd4ab24a7f0c81d2936d53af5400879851789115e3",
+        "audio_pool_flac/audio_pool_001.pt.zst": "148e46d0b3d8a60860340142e0f51c22ab915f25e4016feefe89c912a074bb74",
+        "audio_pool_flac/audio_pool_002.pt.zst": "87bd807f3e1ef2100a08b30ea8116582b347c58b4760143f55ba88d38c5a8543",
+        "audio_pool_flac/audio_pool_003.pt.zst": "e77d651b3af71bf244f1cdabbcb03740ff7350f927dd89ea8643548c74f85e99",
+        "audio_pool_flac/audio_pool_004.pt.zst": "d04e7c44fda2d103716f87c67a47134d6f860f78c021684065e6cddbf99039e7",
+        "audio_pool_flac/audio_pool_005.pt.zst": "6ff49f9474695353d09e5498491390c085152f9480b2b5fdd310185d3ef8dcbe",
+        "audio_pool_flac/audio_pool_006.pt.zst": "8ccbb80eb6abe085fc9cddd6ab96c1dc78745580a0f1849002307addca65831a",
+        "audio_pool_flac/audio_pool_007.pt.zst": "3772bf13f3cf57001d991178252282c20e7f821c24efc55d250bd1eeff686d09",
+        "audio_pool_flac/audio_pool_008.pt.zst": "85987464ce7067beb03168e0413380f68bb383dd97e6b915f166ed2912bb5cd4",
+        "audio_pool_flac/audio_pool_009.pt.zst": "88934eda34b625953c15c699d6d452fff340b5fa5e9f1df9739a1714048d8708",
+        "audio_pool_flac/audio_pool_010.pt.zst": "6e27b4f3828c7ebe0862ff9450ca9d89f61a953bbca3f6516989ecce4a0ed0e4",
+        "audio_pool_flac/audio_pool_011.pt.zst": "adf93ec3f8930a39761dfde68467e622716f4a7c3e5aa81ad32750b9787b4d35",
+        "audio_pool_flac/audio_pool_020.pt.zst": "ffd6c9ee18fbf499e89e2334c2da0e5b8617085ab44ce8a24936b0becc4a4b5b"
+      }
+    }
+  ],
+  "supplement": {
+    "audio_pool_flac/audio_pool_017.pt.zst": "3107fdf9ddddc7fe4b9bd89862513ba9d3b3129af4188feddfc03c917055f87f",
+    "audio_pool_flac/audio_pool_018.pt.zst": "64de94f56556d2c84ed57ff36c3d203119665d9a8be237358db234863a2457eb",
+    "audio_pool_flac/audio_pool_019.pt.zst": "0b73ff859c9fa3388f01b92f1665776391d71bcc936e36e03a1c7f3c8ee22644",
+    "layouts/v2_clean_80k_ws1_manifest.pt.zst": "23267baa3086ef6f40593ade35e5b64259dbadb4faea0393205621054ad951e7",
+    "layouts/v2_clean_80k_ws3_manifest.pt.zst": "45b61e2fafd76e1a3bc803bb444f227fed69eb466d15618dadcb30ac5788d430",
+    "layouts/v3_merged_144k_ws3_manifest.pt.zst": "9e90c5f7003af9f43e04faefe869874ef930badad731ed56b72f3c3109200074",
+    "layouts/v3_merged_144k_ws4_manifest.pt.zst": "d27ddc9420e728b17bc9d089c9f5fd27fc0015db5dee78f4f05a2aed48e4f2f8"
+  }
+}
