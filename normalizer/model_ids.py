@@ -1,3 +1,4 @@
+# Modified from Hugging Face Open ASR Leaderboard: recognize the ishiki-labs organization.
 """Recover a model's Hub id from the name the results bucket uses.
 
 A manifest filename cannot carry the ``/`` of a Hub id, so the eval scripts write

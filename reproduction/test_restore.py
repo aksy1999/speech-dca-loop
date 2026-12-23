@@ -48,6 +48,12 @@ class RestoreTests(unittest.TestCase):
             self.assertRegex(digest, r"^[0-9a-f]{64}$")
         self.assertFalse(self.hub.mock_calls)
 
+    def test_model_notices_cover_the_exact_base_revisions(self):
+        notice = (Path(r.__file__).resolve().parents[1] / "NOTICE.md").read_text(encoding="utf-8")
+        for model_id, revision in r.BASES.items():
+            with self.subTest(model=model_id):
+                self.assertIn(f"https://huggingface.co/{model_id}/blob/{revision}/README.md", notice)
+
     def test_opt_in_and_all_local_supplements_required_before_download(self):
         args = ["--models", "whisper", "--train", "--out", str(self.out)]
         with redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit):

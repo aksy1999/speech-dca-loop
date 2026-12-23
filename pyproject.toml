@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "1.0.0"
 description = "Improving Speech Recognition with Deep Cross-Layer Attention (DCA) and Uncertainty-Gated Encoder Looping"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE.md", "licenses/*.txt"]
 
 [tool.setuptools.packages.find]
 include = ["paper_release*", "normalizer*"]

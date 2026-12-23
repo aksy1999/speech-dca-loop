@@ -1,6 +1,8 @@
 # Improving Speech Recognition with Deep Cross-Layer Attention and Encoder Looping
 
-Deep Cross-Layer Attention (DCA) lets later encoder blocks use speech features from earlier blocks. Looping repeats part of the network when the first pass is uncertain. This repository contains the models, the evaluation code and the measurements behind the paper.
+Deep Cross-Layer Attention (DCA) lets later encoder blocks use speech features from earlier blocks. Looping repeats part of the network when the first pass is uncertain. This repository contains the model implementations, evaluation code and measurements behind the paper.
+
+**Licensing:** [Apache 2.0](LICENSE) covers the project code, not the weights or data. See [all eight base-model licenses and credits](NOTICE.md#base-models) before using a model. The private adapted checkpoints are not cleared for commercial use by this repository.
 
 ## Get the paper code
 
@@ -53,6 +55,8 @@ python3 -m reproduction.plot_adaptation results/treble_recovery \
 
 Click a model name for the **original** Hub snapshot and a CLI alias for the **private adapted** archive. The restore command verifies and expands the `.delta.zst` files; these are not standalone `from_pretrained` models. The table reports original → selected adapted values. Lower WER and higher RTFx are better.
 
+**Oruk Fourier 2B is noncommercial (CC BY-NC 4.0).** Oruk requires a separate license for hosted/API serving or commercial use here. This also matters when running `--models all`. [Terms and exceptions](NOTICE.md#base-models).
+
 | Original model | Adapted checkpoint · CLI alias | Selected pass | Public-7 WER (%) | Public-10 WER (%) | Public-10 RTFx | Treble10 WER, 5 dB (%) |
 |---|---|---|---:|---:|---:|---:|
 | [Whisper Turbo](https://huggingface.co/openai/whisper-large-v3-turbo/tree/41f01f3fe87f28c78e2fbf8b568835947dd65ed9) | [`whisper`](https://huggingface.co/fern-ishiki/speech-dca-loop-checkpoints/blob/efa199c33d0bee25cc02c882a72488edd3b06c97/checkpoints_delta/best_v3_openai_whisper_turbo_abl_full_cdr_ppc.pt.delta.zst "best_v3_openai_whisper_turbo_abl_full_cdr_ppc.pt") | Conditional | 8.25 → 5.59 | 6.85 → 4.85 | 669.0 → 330.6 | 16.22 → 12.57 |
@@ -69,6 +73,8 @@ Cohere needs its [stage-1 checkpoint](https://huggingface.co/fern-ishiki/speech-
 The adapted models reduce WER on noisy Treble10 by **1.28 percentage points at 10 dB** and **2.72 at 5 dB** on average. All five selected configurations in Table II have lower throughput than their original models. RTFx is total Public-10 audio duration divided by total synchronized transcription time, not the mean of per-set RTFx values.
 
 ## Data sources
+
+The [training pools](results/unified_zero_leakage_audit.json) include SPGISpeech, which has separate research and redistribution restrictions. [Check the data terms before sharing](NOTICE.md#before-sharing).
 
 | Split | Source and preparation |
 |---|---|
@@ -133,4 +139,4 @@ For one model, replace `all` with its alias in the first and last commands. The 
 - `"$WORK/fresh-tables/"` contains the combined report and tables after all eight models finish. To rebuild them use `python -m reproduction.matched_tables --work "$WORK/runs" --out "$WORK/fresh-tables"`. The three-run means and SDs and the separate Appendix A table still use historical measurements. The launcher does not rerun the earlier training configurations.
 - [Detailed experiments](docs/experiments.md) covers training, dev thresholds, character alignment, acoustic probes, model agreement and limits of the historical records. The older `paper_release/generate_tables_and_figures.py` predates this evaluation; do not use it to regenerate the current paper.
 
-The [Apache 2.0 license](LICENSE) applies to this code. Model and dataset licenses, access conditions and attribution requirements remain with their respective providers.
+See [NOTICE.md](NOTICE.md) for the upstream model cards, license texts, required credits and bundled evaluation code.
