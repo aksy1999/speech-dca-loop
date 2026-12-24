@@ -1,6 +1,16 @@
 # Improving Speech Recognition with Deep Cross-Layer Attention and Encoder Looping
 
-Deep Cross-Layer Attention (DCA) lets later encoder blocks use speech features from earlier blocks. Looping repeats part of the network when the first pass is uncertain. This repository contains the model implementations, evaluation code and measurements behind the paper.
+Amit Kumar Singh Yadav · Kratika Bhagtani · Yu Chen (Robert) Xu
+
+[arXiv:2612.39586](https://arxiv.org/abs/2612.39586) · [Paper (PDF)](https://arxiv.org/pdf/2612.39586) · [DOI: 10.48550/arXiv.2612.39586](https://doi.org/10.48550/arXiv.2612.39586) · [Results and checkpoints](#adapted-checkpoints-and-results) · [BibTeX](#citation)
+
+<a href="https://arxiv.org/html/2612.39586v1#S1.F2">
+  <img src="https://arxiv.org/html/2612.39586v1/fig1_unified_architecture.svg" width="100%" alt="Figure 2. The baseline passes speech through the encoder once. DCA reuses earlier speech features, and Looping repeats the last encoder blocks when uncertainty reaches a threshold.">
+</a>
+
+**Deep Cross-Layer Attention (DCA)** gives later encoder blocks access to speech features from earlier blocks. **Looping** repeats the last few blocks when the model is uncertain about its first prediction.
+
+On Treble10 with background noise added at a signal-to-noise ratio of 5 dB, **word error rate (WER) fell for all eight models** after adaptation. The average reduction was 2.72 percentage points. On the seven standard OpenASR test sets, average WER fell by 0.14 to 2.66 percentage points for six models.
 
 **Licensing:** [Apache 2.0](LICENSE) covers the project code, not the weights or data. See [all eight base-model licenses and credits](NOTICE.md#base-models) before using a model. The private adapted checkpoints are not cleared for commercial use by this repository.
 
@@ -24,7 +34,7 @@ For a [fixed snapshot of the paper code and results](https://github.com/aksy1999
 | [Repeat the matched comparison](#repeat-the-matched-comparison) | One idle H100, the selected weights, controls and the original noise bank. |
 | [Train or repeat the other experiments](docs/experiments.md) | See the [data sources](#data-sources) and experiment-specific requirements. |
 
-**Access:** The original model links below are upstream releases. The adapted weights and prepared train/dev shards are private. A private Hub link may appear as a 404 without permission. The aggregate checks and public-model example do not require those archives. For research access questions, contact [Amit Kumar Singh Yadav](mailto:yadav48@purdue.edu). Upstream terms still apply.
+**Access:** The original model links below are upstream releases. The adapted weights and prepared train/dev shards are private. A private Hub link may appear as a 404 without permission. The aggregate checks and public-model example do not require those archives. For correspondence and research access questions, contact [founders@ishikilabs.ai](mailto:founders@ishikilabs.ai). Upstream terms still apply.
 
 ## Check the paper numbers
 
@@ -39,11 +49,12 @@ python3 -m unittest discover -s reproduction
 The first command prints all eight models and writes LaTeX to `reproduction-output/tables/`. It checks the [recorded counts and times](reproduction/matched_results.json) before rendering Tables II, III, IV and VII, and uses the separate [agreement study](results/openasr_76443_reference_noise_floor.json) for Table VI. This is a replay of measurements, not new inference. Use Python 3.12 for the instructions and tests below.
 
 - WER is 100 × (substitutions + insertions + deletions) / reference words. Public-7 and Public-10 average test-set WERs equally. Earnings-22 joins 341 chunks into six calls before scoring.
-- Table II reports adapted WER as **mean ± sample SD** across [three runs per model](reproduction/previous_adapted_wer.csv). Training settings or pass counts varied. For Public-7 and Public-10, average the test sets within each run first, then compute both statistics across runs. The bottom rows report WER and speed from the same selected run.
-- Table III uses only the four models with all five conditions. The Qwen3-ASR training job ran `full_cdr_ppc` only; it did not produce the two control weights. The one-pass and conditional columns share the same adapted checkpoint.
-- Table V is a separate Whisper development experiment, batch size 32. The [available sweep and its limits](docs/experiments.md#table-v-whisper-threshold-sweep) are documented separately. The original three-decode timing and repeat-rate logs are not available.
+- [Table II](https://arxiv.org/html/2612.39586v1#S4.T2) reports adapted WER as **mean ± sample SD** across [three runs per model](reproduction/previous_adapted_wer.csv). Training settings or pass counts varied. For Public-7 and Public-10, average the test sets within each run first, then compute both statistics across runs. The bottom rows report WER and speed from the same selected run.
+- [Table III](https://arxiv.org/html/2612.39586v1#S4.T3) compares all eight models on LibriSpeech test-other and Treble10, including the added-noise conditions.
+- [Table IV](https://arxiv.org/html/2612.39586v1#S5.T4) uses only the four models with all five ablation conditions. The Qwen3-ASR training job ran `full_cdr_ppc` only; it did not produce the two control weights. The one-pass and conditional columns share the same adapted checkpoint.
+- [Table V](https://arxiv.org/html/2612.39586v1#S5.T5) is a separate Whisper development experiment, batch size 32. The [available sweep and its limits](docs/experiments.md#table-v-whisper-threshold-sweep) are documented separately. The original three-decode timing and repeat-rate logs are not available.
 
-Redraw the measured encoder curves from the [probe scores](results/treble_recovery/):
+Redraw [Figure 1](https://arxiv.org/html/2612.39586v1#S1.F1) and [Figure 5](https://arxiv.org/html/2612.39586v1#S5.F5) from the [probe scores](results/treble_recovery/):
 
 ```bash
 python3 -m pip install matplotlib
@@ -140,3 +151,18 @@ For one model, replace `all` with its alias in the first and last commands. The 
 - [Detailed experiments](docs/experiments.md) covers training, dev thresholds, character alignment, acoustic probes, model agreement and limits of the historical records. The older `paper_release/generate_tables_and_figures.py` predates this evaluation; do not use it to regenerate the current paper.
 
 See [NOTICE.md](NOTICE.md) for the upstream model cards, license texts, required credits and bundled evaluation code.
+
+## Citation
+
+```bibtex
+@misc{yadav2026improvingspeechrecognitiondeep,
+  title         = {Improving Speech Recognition with Deep Cross-Layer Attention and Encoder Looping},
+  author        = {Amit Kumar Singh Yadav and Kratika Bhagtani and Robert Xu},
+  year          = {2026},
+  eprint        = {2612.39586},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.AS},
+  doi           = {10.48550/arXiv.2612.39586},
+  url           = {https://arxiv.org/abs/2612.39586}
+}
+```
