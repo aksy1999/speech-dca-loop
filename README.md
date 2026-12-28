@@ -12,7 +12,7 @@ Amit Kumar Singh Yadav · Kratika Bhagtani · Yu Chen (Robert) Xu
 
 On Treble10 with background noise added at a signal-to-noise ratio of 5 dB, **word error rate (WER) fell for all eight models** after adaptation. The average reduction was 2.72 percentage points. On the seven standard OpenASR test sets, average WER fell by 0.14 to 2.66 percentage points for six models.
 
-**Licensing:** [Apache 2.0](LICENSE) covers the project code, not the weights or data. See [all eight base-model licenses and credits](NOTICE.md#base-models) before using a model. The private adapted checkpoints are not cleared for commercial use by this repository.
+**Licensing:** [Apache 2.0](LICENSE) covers the project code, not the weights or data. Public access to the adapted checkpoints does not grant commercial or redistribution rights. See the [model licenses and credits](NOTICE.md#base-models) and [data terms](NOTICE.md#before-sharing).
 
 ## Get the paper code
 
@@ -30,11 +30,11 @@ For a [fixed snapshot of the paper code and results](https://github.com/aksy1999
 |---|---|
 | [Check the paper numbers](#check-the-paper-numbers) | After checkout, Python only. No GPU, audio or checkpoints. |
 | [Evaluate a public model](#evaluate-a-public-model) | A BF16 CUDA GPU, public test audio and the upstream model. |
-| [Evaluate an adapted model](#evaluate-an-adapted-model) | Access to the private checkpoint archive or the restored weights. |
-| [Repeat the matched comparison](#repeat-the-matched-comparison) | One idle H100, the selected weights, controls and the original noise bank. |
+| [Evaluate an adapted model](#evaluate-an-adapted-model) | The same setup as for the original model, plus `zstd` to restore the public checkpoint. |
+| [Repeat the matched comparison](#repeat-the-matched-comparison) | One idle H100, the public checkpoints and controls, and access to the private noise bank. |
 | [Train or repeat the other experiments](docs/experiments.md) | See the [data sources](#data-sources) and experiment-specific requirements. |
 
-**Access:** The original model links below are upstream releases. The adapted weights and prepared train/dev shards are private. A private Hub link may appear as a 404 without permission. The aggregate checks and public-model example do not require those archives. For correspondence and research access questions, contact [founders@ishikilabs.ai](mailto:founders@ishikilabs.ai). Upstream terms still apply.
+**Access:** The [adapted checkpoints on Hugging Face](https://huggingface.co/fern-ishiki/speech-dca-loop-checkpoints/tree/efa199c33d0bee25cc02c882a72488edd3b06c97/checkpoints_delta) are public. No sign-in is required to download them. The prepared training and development data and the original noise bank remain private. Those dataset links may return a 404 without permission. For research access questions, contact [founders@ishikilabs.ai](mailto:founders@ishikilabs.ai).
 
 ## Check the paper numbers
 
@@ -64,7 +64,7 @@ python3 -m reproduction.plot_adaptation results/treble_recovery \
 
 ## Adapted checkpoints and results
 
-Click a model name for the **original** Hub snapshot and a CLI alias for the **private adapted** archive. The restore command verifies and expands the `.delta.zst` files; these are not standalone `from_pretrained` models. The table reports original → selected adapted values. Lower WER and higher RTFx are better.
+Click a model name for the **original** weights or its CLI alias for the **adapted checkpoint**. The `.delta.zst` files are not standalone `from_pretrained` models. [Restore a checkpoint](#evaluate-an-adapted-model) with its pinned base model before evaluation. The table reports original → selected adapted values. Lower WER and higher RTFx are better.
 
 **Oruk Fourier 2B is noncommercial (CC BY-NC 4.0).** Oruk requires a separate license for hosted/API serving or commercial use here. This also matters when running `--models all`. [Terms and exceptions](NOTICE.md#base-models).
 
@@ -123,7 +123,7 @@ The [cache builder](reproduction/prepare_eval.py) checks pinned input hashes, cl
 
 ## Evaluate an adapted model
 
-The [checkpoint archive](https://huggingface.co/fern-ishiki/speech-dca-loop-checkpoints/tree/efa199c33d0bee25cc02c882a72488edd3b06c97/checkpoints_delta) and data archives require prior authorization. Use normal Hugging Face authentication in the dedicated environment. Do not put credentials in a command or a repository. The following uses the public split prepared above. `--dry-run` lists the exact inputs with no downloads. Use `--trust-archives` only for a trusted publisher: PyTorch pickle files can execute code.
+This Whisper example uses the [public split and environment prepared above](#evaluate-a-public-model). It does not require the private datasets. `--dry-run` lists the inputs without downloading them. The restore command verifies each checkpoint against the [SHA-256 manifest](reproduction/restore.json) before loading it. Use `--trust-archives` only for a trusted publisher: PyTorch pickle files can execute code.
 
 ```bash
 python -m reproduction.restore --models whisper --dry-run
@@ -134,9 +134,11 @@ HF_HUB_OFFLINE=1 python -m reproduction.evaluate whisper --adapted \
 
 The last command reports original, one-pass and conditional WER using the same first-pass decoder. You can also supply a trusted directory of already restored files with `--weights DIR` and the pinned base models cached. `restore --local DIR` uses a local archive tree and cached base snapshots without downloading. Existing outputs are never overwritten; `--resume` skips them and assumes you already verified them.
 
+To list all 17 public files used by the paper's evaluation (eight selected checkpoints, Cohere stage 1 and eight ablation controls), run `python -m reproduction.restore --models all --controls --dry-run`. Other files in the backup are not needed.
+
 ## Repeat the matched comparison
 
-Use one idle H100 per process. These commands require authorized checkpoints and the original MUSAN bank, **not** training data. Start with a clean `WORK` directory per measurement and use the same environment variables as above. A restored single model can be reused with `--resume`.
+Use one idle H100 per process. The `--musan` option requires access to the [private noise bank](#data-sources) used for the exact mixtures, **not** training data. Sign in to Hugging Face with an authorized account for this step. Start with a clean `WORK` directory per measurement and use the same environment variables as above. A restored single model can be reused with `--resume`.
 
 ```bash
 python -m reproduction.restore --models all --controls --musan --resume --trust-archives
